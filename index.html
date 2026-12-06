@@ -542,8 +542,10 @@ h2.t{font:800 30px/1.1 var(--display);letter-spacing:-.025em;text-wrap:balance}
 .card.wc .wpic .pic{font-size:88px}
 .card.wc .wpic .pic.svg svg{width:210px;height:140px;border-radius:20px}
 .card.wc.back .big~.big{color:var(--lc,var(--blue))}
-.card.wc.flp{animation:cardflip .36s ease-out;transform-origin:50% 50%}
-@keyframes cardflip{from{transform:perspective(900px) rotateY(-78deg);opacity:.25}to{transform:perspective(900px) rotateY(0);opacity:1}}
+.card.wc.flp{animation:cardflip .34s cubic-bezier(.16,.85,.3,1) both;transform-origin:50% 50%;backface-visibility:hidden}
+.card.wc{will-change:transform}
+.card.wc.flpo{transform:perspective(1000px) rotateY(90deg) scale(.97);transition:transform .19s cubic-bezier(.5,0,.9,.6),opacity .19s ease-in;opacity:.7;pointer-events:none}
+@keyframes cardflip{from{transform:perspective(1000px) rotateY(-90deg) scale(.97);opacity:.7}60%{opacity:1}to{transform:perspective(1000px) rotateY(0) scale(1)}}
 @media (prefers-reduced-motion:reduce){.card.wc.flp{animation:none}}
 
 /* animation off switch */
@@ -2230,7 +2232,13 @@ function renderCard(){
   window.scrollTo(0,0);
   if(!R.flipped)setTimeout(()=>{if(R&&view==='learn'&&R.cards[R.i]===w&&!R.flipped)say(w.en);},300);
 }
-function flip(){if(view!=='learn'||R.flipped)return;R.flipped=true;R.anim=true;renderCard();}
+function flip(){
+  if(view!=='learn'||!R||R.flipped||R.flipping)return;
+  const go=()=>{R.flipping=false;if(view!=='learn'||R.flipped)return;R.flipped=true;R.anim=true;renderCard();};
+  const c=document.querySelector('.card.wc'),still=SET.noanim||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if(!c||still){go();return;}
+  R.flipping=true;c.classList.add('flpo');setTimeout(go,190);
+}
 function know(k){
   if(view!=='learn'||!R.flipped)return;
   const w=R.cards[R.i];
