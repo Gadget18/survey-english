@@ -1447,7 +1447,7 @@ const sayIco=(t,name)=>canTalk()?`<button class="btn small ico" data-act="say" d
 const sayBtn=(t,label,slow,acc)=>canTalk()?`<button class="btn small" data-act="say" data-t="${esc(t)}"${slow?' data-slow="1"':''}${acc?` data-acc="${acc}"`:''}>${label||'Слухати'}</button>`:'';
 
 /* ---------- tap-a-word ---------- */
-const PHX={'at the moment':'зараз, у цей момент','these days':'нині, у наш час','every day':'щодня','all evening':'увесь вечір','at that time':'у той час','last week':'минулого тижня','next week':'наступного тижня','two days ago':'два дні тому','on mondays':'по понеділках','at the weekend':'на вихідних','right now':'просто зараз','all the time':'постійно','from time to time':'час від часу','in the morning':'вранці','in the evening':'ввечері','at night':'уночі','last year':'минулого року','next year':'наступного року','as soon as':'щойно','by the time':'до того часу, як','as well as':'а також','as a result':'як наслідок, отже','as a result of':'унаслідок','because of':'через','due to':'через, унаслідок','owing to':'через, завдяки','along with':'разом із','even though':'хоча, попри те що','so that':'щоб, так що','in order that':'щоб, для того щоб','provided that':'за умови, що','in case':'на випадок, якщо','for example':'наприклад','for instance':'наприклад','in addition':'крім того','in conclusion':'на завершення','in contrast':'натомість, на противагу','on the other hand':'з іншого боку','to sum up':'підсумовуючи','yours sincerely':'з повагою','lead to':'призводити до','result in':'призводити до','result from':'виникати внаслідок','arise from':'виникати внаслідок','stem from':'походити від, випливати з','bring about':'спричиняти','give rise to':'спричиняти, породжувати','contribute to':'сприяти','be due to':'бути зумовленим','be attributable to':'пояснюватися, бути зумовленим','play a role in':'відігравати роль у','tend to':'мати тенденцію, схильний','appear to':'здаватися, видаватися','seem to':'здаватися','ought to':'слід, мав би','it is likely that':'ймовірно, що','there is some evidence that':'є певні докази того, що','a considerable proportion of':'значна частка','a limited number of':'обмежена кількість','a small minority of':'невелика меншість','the vast majority of':'переважна більшість','a quarter of':'чверть','two thirds of':'дві третини','half as much as':'удвічі менше, ніж','twice as many as':'удвічі більше, ніж','just over':'трохи більше ніж','a sharp rise':'різке зростання','a steady decline':'стабільне зниження','a slight fluctuation':'незначне коливання','level off':'стабілізуватися, вирівнятися','lake baikal':'озеро Байкал','mount everest':'гора Еверест','the alps':'Альпи','the black sea':'Чорне море','the dnipro':'Дніпро','the great lakes':'Великі озера','the netherlands':'Нідерланди','the pacific ocean':'Тихий океан','the panama canal':'Панамський канал','the sahara':'Сахара','the uk':'Велика Британія','the usa':'США'};
+const PHX={'stative verbs':'статичні дієслова (стан, а не дія)','dynamic verbs':'динамічні дієслова (дія)','at the moment':'зараз, у цей момент','these days':'нині, у наш час','every day':'щодня','all evening':'увесь вечір','at that time':'у той час','last week':'минулого тижня','next week':'наступного тижня','two days ago':'два дні тому','on mondays':'по понеділках','at the weekend':'на вихідних','right now':'просто зараз','all the time':'постійно','from time to time':'час від часу','in the morning':'вранці','in the evening':'ввечері','at night':'уночі','last year':'минулого року','next year':'наступного року','as soon as':'щойно','by the time':'до того часу, як','as well as':'а також','as a result':'як наслідок, отже','as a result of':'унаслідок','because of':'через','due to':'через, унаслідок','owing to':'через, завдяки','along with':'разом із','even though':'хоча, попри те що','so that':'щоб, так що','in order that':'щоб, для того щоб','provided that':'за умови, що','in case':'на випадок, якщо','for example':'наприклад','for instance':'наприклад','in addition':'крім того','in conclusion':'на завершення','in contrast':'натомість, на противагу','on the other hand':'з іншого боку','to sum up':'підсумовуючи','yours sincerely':'з повагою','lead to':'призводити до','result in':'призводити до','result from':'виникати внаслідок','arise from':'виникати внаслідок','stem from':'походити від, випливати з','bring about':'спричиняти','give rise to':'спричиняти, породжувати','contribute to':'сприяти','be due to':'бути зумовленим','be attributable to':'пояснюватися, бути зумовленим','play a role in':'відігравати роль у','tend to':'мати тенденцію, схильний','appear to':'здаватися, видаватися','seem to':'здаватися','ought to':'слід, мав би','it is likely that':'ймовірно, що','there is some evidence that':'є певні докази того, що','a considerable proportion of':'значна частка','a limited number of':'обмежена кількість','a small minority of':'невелика меншість','the vast majority of':'переважна більшість','a quarter of':'чверть','two thirds of':'дві третини','half as much as':'удвічі менше, ніж','twice as many as':'удвічі більше, ніж','just over':'трохи більше ніж','a sharp rise':'різке зростання','a steady decline':'стабільне зниження','a slight fluctuation':'незначне коливання','level off':'стабілізуватися, вирівнятися','lake baikal':'озеро Байкал','mount everest':'гора Еверест','the alps':'Альпи','the black sea':'Чорне море','the dnipro':'Дніпро','the great lakes':'Великі озера','the netherlands':'Нідерланди','the pacific ocean':'Тихий океан','the panama canal':'Панамський канал','the sahara':'Сахара','the uk':'Велика Британія','the usa':'США'};
 const PHXRE=new RegExp("(?<![A-Za-z'\u2019-])(?:"+Object.keys(PHX).sort((a,b)=>b.length-a.length).map(k=>k.replace(/ /g,'[ \\u00a0]+')).join('|')+")(?![A-Za-z'\u2019-])");
 const TAPRE=/(<[^>]*>)|(&[#a-zA-Z0-9]+;)|([A-Za-z]+(?:(?:&#39;|'|\u2019)[A-Za-z]+)*(?:-[A-Za-z]+)*)/g;
 const TAPRE_P=new RegExp(TAPRE.source.replace(/^\(<\[\^>\]\*>\)\|\(&\[#a-zA-Z0-9\]\+;\)\|/,'(<[^>]*>)|(&[#a-zA-Z0-9]+;)|('+PHXRE.source+')|'),'gi');
@@ -1469,16 +1469,25 @@ function sfxMark(html){
     return o1+s[0]+sfxU(s[1])+c1+ar+o2+s[0]+sfxU(s[2])+c2;
   });
 }
+/* pieces of words (-ing, +es, un-) are not words: they are underlined, not tappable */
+function sfxFrag(s,i,w){
+  const pv=s[i-1]||'',pp=s[i-2]||' ',nx=s[i+w.length]||'';
+  if((pv==='-'||pv==='+')&&!/[A-Za-z]/.test(pp))return true;
+  if(nx==='-'&&!/[A-Za-z]/.test(pv))return true;
+  if(/[\u0250-\u02FF\u1D00-\u1DBF]/.test(pv+nx))return true;
+  return false;
+}
 function tapify(html,phrases){
   if(phrases){
     html=sfxTxt(html);
-    return sfxMark(html.replace(TAPRE_P,(m,tag,ent,ph,w)=>{
+    return sfxMark(html.replace(TAPRE_P,(m,tag,ent,ph,w,off,str)=>{
     if(tag||ent)return m;
     const t=ph||w;if(!t)return m;
+    if(w&&sfxFrag(str,off,w))return m;
     const key=ph?ph.replace(/[\s\u00a0]+/g,' '):t.replace(/&#39;|\u2019/g,"'");
     return `<span class="tw" role="button" tabindex="0" data-act="tw" data-w="${key}">${t}</span>`;
   }));}
-  return html.replace(TAPRE,(m,tag,ent,w)=>w?`<span class="tw" role="button" tabindex="0" data-act="tw" data-w="${w.replace(/&#39;|\u2019/g,"'")}">${w}</span>`:m);
+  return html.replace(TAPRE,(m,tag,ent,w,off,str)=>w&&!sfxFrag(str,off,w)?`<span class="tw" role="button" tabindex="0" data-act="tw" data-w="${w.replace(/&#39;|\u2019/g,"'")}">${w}</span>`:m);
 }
 function phrLookup(w){
   const k=w.toLowerCase().replace(/\s+/g,' ');
@@ -1496,14 +1505,15 @@ function wpRender(){
        :`<div class="wnone">Цього слова немає у вбудованому словнику. <a href="https://translate.google.com/?sl=en&amp;tl=uk&amp;text=${encodeURIComponent(w)}&amp;op=translate" target="_blank" rel="noopener noreferrer">Відкрити в Google Translate</a></div>`}
     ${inRev&&lapses(id)?`<div class="hot">Забуто ${lapses(id)} р. · повтор ${nextText(id)}</div>`:''}
     <div class="row">${canTalk()?`<button class="btn small" data-wp="say">Слухати</button><button class="btn small" data-wp="slow">Повільно</button>`:''}
-      ${r?`<button class="btn small primary" data-wp="add">${inRev?'Забув знову':'У повторення'}</button>`:''}
+      ${r&&!r.letter?`<button class="btn small primary" data-wp="add">${inRev?'Забув знову':'У повторення'}</button>`:''}
       <button class="btn small" data-wp="close" aria-label="Закрити">Закрити</button></div>`;
   el.hidden=false;
 }
 function showWord(raw,node){
   const w=String(raw).toLowerCase().replace(/\u2019/g,"'");
   const isP=/\s/.test(w);
-  const r=isP?phrLookup(w):lookup(w);
+  let r=isP?phrLookup(w):lookup(w);
+  if(!r&&/^[a-z]$/.test(w))r={lemma:w,ua:'літера «'+w.toUpperCase()+'»',form:false,letter:true};
   let id=null;
   if(r){const cw=isP?null:WORDS.find(x=>x.en.toLowerCase()===r.lemma);id=cw?cw.id:(r.pid||('m:'+r.lemma.replace(/[^a-z0-9]+/g,'_')));}
   WP={w,r,id,base:r?r.lemma:w};
