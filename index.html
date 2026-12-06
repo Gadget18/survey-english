@@ -414,8 +414,8 @@ h2.t{font:800 30px/1.1 var(--display);letter-spacing:-.025em;text-wrap:balance}
 .xbtn{min-width:36px}
 .tsub{margin:16px 0 4px;font-size:15px;color:var(--mute);font-weight:700}
 /* tap-a-word */
-.tw{border-bottom:2px dotted var(--mute);cursor:pointer;border-radius:3px}
-.tw:hover,.tw.on{background:var(--yellow);color:var(--on-yellow);border-bottom-color:var(--on-yellow)}
+.tw{border-bottom:0;cursor:pointer;border-radius:3px}
+.tw:hover,.tw.on{background:var(--yellow);color:var(--on-yellow)}
 .q .tw,#fb .tw{border-bottom:0}
 .wp{position:fixed;left:50%;bottom:calc(var(--navh) + 12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 24px));z-index:40;background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:24px;padding:14px 18px 16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 22px 50px -16px rgba(15,26,60,.55)}
 .wp[hidden]{display:none}
@@ -1446,9 +1446,25 @@ const sayIco=(t,name)=>canTalk()?`<button class="btn small ico" data-act="say" d
 const sayBtn=(t,label,slow,acc)=>canTalk()?`<button class="btn small" data-act="say" data-t="${esc(t)}"${slow?' data-slow="1"':''}${acc?` data-acc="${acc}"`:''}>${label||'Слухати'}</button>`:'';
 
 /* ---------- tap-a-word ---------- */
+const PHX={'at the moment':'зараз, у цей момент','these days':'нині, у наш час','every day':'щодня','all evening':'увесь вечір','at that time':'у той час','last week':'минулого тижня','next week':'наступного тижня','two days ago':'два дні тому','on mondays':'по понеділках','at the weekend':'на вихідних','right now':'просто зараз','all the time':'постійно','from time to time':'час від часу','in the morning':'вранці','in the evening':'ввечері','at night':'уночі','last year':'минулого року','next year':'наступного року','as soon as':'щойно','by the time':'до того часу, як','as well as':'а також','as a result':'як наслідок, отже','as a result of':'унаслідок','because of':'через','due to':'через, унаслідок','owing to':'через, завдяки','along with':'разом із','even though':'хоча, попри те що','so that':'щоб, так що','in order that':'щоб, для того щоб','provided that':'за умови, що','in case':'на випадок, якщо','for example':'наприклад','for instance':'наприклад','in addition':'крім того','in conclusion':'на завершення','in contrast':'натомість, на противагу','on the other hand':'з іншого боку','to sum up':'підсумовуючи','yours sincerely':'з повагою','lead to':'призводити до','result in':'призводити до','result from':'виникати внаслідок','arise from':'виникати внаслідок','stem from':'походити від, випливати з','bring about':'спричиняти','give rise to':'спричиняти, породжувати','contribute to':'сприяти','be due to':'бути зумовленим','be attributable to':'пояснюватися, бути зумовленим','play a role in':'відігравати роль у','tend to':'мати тенденцію, схильний','appear to':'здаватися, видаватися','seem to':'здаватися','ought to':'слід, мав би','it is likely that':'ймовірно, що','there is some evidence that':'є певні докази того, що','a considerable proportion of':'значна частка','a limited number of':'обмежена кількість','a small minority of':'невелика меншість','the vast majority of':'переважна більшість','a quarter of':'чверть','two thirds of':'дві третини','half as much as':'удвічі менше, ніж','twice as many as':'удвічі більше, ніж','just over':'трохи більше ніж','a sharp rise':'різке зростання','a steady decline':'стабільне зниження','a slight fluctuation':'незначне коливання','level off':'стабілізуватися, вирівнятися','lake baikal':'озеро Байкал','mount everest':'гора Еверест','the alps':'Альпи','the black sea':'Чорне море','the dnipro':'Дніпро','the great lakes':'Великі озера','the netherlands':'Нідерланди','the pacific ocean':'Тихий океан','the panama canal':'Панамський канал','the sahara':'Сахара','the uk':'Велика Британія','the usa':'США'};
+const PHXRE=new RegExp("(?<![A-Za-z'\u2019-])(?:"+Object.keys(PHX).sort((a,b)=>b.length-a.length).map(k=>k.replace(/ /g,'[ \\u00a0]+')).join('|')+")(?![A-Za-z'\u2019-])");
 const TAPRE=/(<[^>]*>)|(&[#a-zA-Z0-9]+;)|([A-Za-z]+(?:(?:&#39;|'|\u2019)[A-Za-z]+)*(?:-[A-Za-z]+)*)/g;
-function tapify(html){
+const TAPRE_P=new RegExp(TAPRE.source.replace(/^\(<\[\^>\]\*>\)\|\(&\[#a-zA-Z0-9\]\+;\)\|/,'(<[^>]*>)|(&[#a-zA-Z0-9]+;)|('+PHXRE.source+')|'),'gi');
+/* phrases=true (lesson rules): fixed expressions such as "at the moment" become one tappable unit */
+function tapify(html,phrases){
+  if(phrases)return html.replace(TAPRE_P,(m,tag,ent,ph,w)=>{
+    if(tag||ent)return m;
+    const t=ph||w;if(!t)return m;
+    const key=ph?ph.replace(/[\s\u00a0]+/g,' '):t.replace(/&#39;|\u2019/g,"'");
+    return `<span class="tw" role="button" tabindex="0" data-act="tw" data-w="${key}">${t}</span>`;
+  });
   return html.replace(TAPRE,(m,tag,ent,w)=>w?`<span class="tw" role="button" tabindex="0" data-act="tw" data-w="${w.replace(/&#39;|\u2019/g,"'")}">${w}</span>`:m);
+}
+function phrLookup(w){
+  const k=w.toLowerCase().replace(/\s+/g,' ');
+  const p=PHR.find(x=>x.en.toLowerCase().replace(/[.!?]+$/,'')===k);
+  const ua=p?p.ua:PHX[k];
+  return ua?{lemma:k,ua,form:false,pid:p?p.id:null}:null;
 }
 let WP=null;
 function wpRender(){
@@ -1466,9 +1482,10 @@ function wpRender(){
 }
 function showWord(raw,node){
   const w=String(raw).toLowerCase().replace(/\u2019/g,"'");
-  const r=lookup(w);
+  const isP=/\s/.test(w);
+  const r=isP?phrLookup(w):lookup(w);
   let id=null;
-  if(r){const cw=WORDS.find(x=>x.en.toLowerCase()===r.lemma);id=cw?cw.id:('m:'+r.lemma.replace(/[^a-z0-9]+/g,'_'));}
+  if(r){const cw=isP?null:WORDS.find(x=>x.en.toLowerCase()===r.lemma);id=cw?cw.id:(r.pid||('m:'+r.lemma.replace(/[^a-z0-9]+/g,'_')));}
   WP={w,r,id,base:r?r.lemma:w};
   document.querySelectorAll('.tw.on').forEach(e=>e.classList.remove('on'));
   if(node)node.classList.add('on');
@@ -1506,7 +1523,7 @@ function lessonHTML(u){
   if(m==='uk')h=ukx;
   else if(m==='both')h=u.en+'<hr class="sep">'+ukx;
   else h=u.en+(ukx?`<details><summary>Пояснення українською</summary>${ukx}</details>`:'');
-  let body=u.track==='pn'?h:tapify(h),bar='';
+  let body=u.track==='pn'?h:tapify(h,true),bar='';
   if(u.track!=='pn'){
     const T=window.LEX_TR||{};let n=0;
     body=body.replace(/<i>((?:(?!<\/i>)[\s\S])*)<\/i>/g,(m,inner)=>{const k=inner.replace(/<[^>]+>/g,'').trim(),t=T[k];if(!t)return m;n++;return m+'<span class="xt"> → '+t+'</span>';});
