@@ -1927,7 +1927,7 @@ function gainPop(gain){
   }catch(_){}
 }
 /* dictation hints by level: A1–A2 one dash per letter, B1–B2 only the number of words, C1+ nothing */
-function dTier(q){const s=(q.item&&q.item.set)||'';return /^(A1|A2)$/.test(s)?'let':/^(B2|C2)$/.test(s)?'none':'words';}
+function dTier(q){const s=(q.item&&q.item.set)||'';return /^(A1|A2)$/.test(s)?'let':/^C2$/.test(s)?'none':'words';}
 function patternOf(q){
   if(q.kind==='dict'){
     const ws=q.answer.replace(/[.,!?;:"“”()]/g,'').split(/\s+/).filter(Boolean),t=dTier(q),nb='\u00a0',isL=c=>/[A-Za-z0-9]/.test(c);
