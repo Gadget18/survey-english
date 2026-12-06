@@ -400,6 +400,7 @@ h2.t{font:800 30px/1.1 var(--display);letter-spacing:-.025em;text-wrap:balance}
 .passage{margin:0 0 12px}
 .rdp{margin:0 0 12px}.rdp .row{margin-top:4px}.rdp .tw,.passage .tw{border-bottom:0}
 .lesson .rdp p{margin:0 0 4px}
+.xfbox{width:100%;border:2px solid var(--line2);border-radius:12px;padding:10px 12px;font:12px/1.4 'IBM Plex Mono',monospace;background:var(--card);color:var(--ink);margin:10px 0 0;word-break:break-all;resize:vertical}
 .addmy textarea{width:100%;min-height:110px;border:2px solid var(--line2);border-radius:12px;padding:10px 12px;font:inherit;background:var(--card);color:var(--ink);margin:8px 0}
 .addmy summary{cursor:pointer;font-weight:700}
 .xbtn{min-width:36px}
@@ -1119,9 +1120,10 @@ function pwaExport(){
     toastMsg('Файл збережено.');
   }catch(e){toastMsg('Не вдалося зберегти файл.');}
 }
-async function pwaImport(file){
+async function pwaImport(file){return pwaImportText(await file.text());}
+async function pwaImportText(txt){
   try{
-    const j=JSON.parse(await file.text());
+    const j=JSON.parse(String(txt).trim());
     const r=typeof j.s==='string'?JSON.parse(j.s):(j.s||j);
     if(!r||typeof r!=='object'||!r.box||!r.units)throw new Error('shape');
     S=mergeS(S,r);saveLocal();queueSync();toastMsg('Прогрес відновлено з файлу.');
@@ -3166,6 +3168,7 @@ function settingsView(){
       <p class="note">Знайшли помилку, двозначне питання чи маєте ідею? Напишіть: текст потрапить до автора гри. Під час вправ те саме робить кнопка ⚑ угорі.</p>
       <div class="row"><button class="btn small" data-act="rep" data-t="idea">Залишити відгук</button></div></div></section>
     ${(()=>{const n=Object.keys(S.bp||{}).filter(k=>S.bp[k]>0).length;return n?`<section class="sec"><h2>Сховані малюнки</h2><div class="panel"><p class="note">Ви позначили малюнків, що не підходять: ${n}. Вони не показуються в грі.</p><div class="row"><button class="btn small" data-act="badreset">Повернути всі малюнки</button></div></div></section>`:'';})()}
+    ${window.PWA?'':xfHTML()}
     <section class="sec"><h2>Скинути прогрес</h2><div class="panel"><p class="note">Видаляє весь прогрес, серію, статистику й ачівки. Дію не можна скасувати.</p><div class="row"><button class="btn small" data-act="reset">Скинути прогрес…</button></div>${confirmHTML()}</div></section>
     <section class="sec"><h2>Синхронізація</h2><div class="panel">${syncHTML()}
       ${window.PWA.user?`<p class="note">Ви увійшли як <b>${esc(window.PWA.user.email||window.PWA.user.name)}</b>. Прогрес зберігається у вашому приватному сховищі й підтягується на інших пристроях, де ви увійдете в той самий акаунт. Без мережі гра працює, а зміни відправляться пізніше.</p>
@@ -3174,9 +3177,34 @@ function settingsView(){
       <div class="row"><button class="btn primary" data-act="pwa-in">Увійти через Google</button></div>`}</div></section>
     <section class="sec"><h2>Копія у файл</h2><div class="panel"><p class="note">Збережіть прогрес у файл як страховку або для перенесення. Відновлення зливається з поточним прогресом і нічого не стирає.</p>
       <div class="row"><button class="btn small" data-act="pwa-export">Зберегти файл</button><button class="btn small" data-act="pwa-import">Відновити з файлу</button></div>
-      <input type="file" id="pwafile" accept=".json,application/json" hidden></div></section>
+      <input type="file" id="pwafile" accept=".json,application/json" hidden>
+      <h3>Відновити з коду</h3><p class="note">Вставте код, скопійований у версії гри на claude.ai.</p>
+      <textarea class="xfbox" id="pwacode" rows="4" aria-label="Код прогресу" spellcheck="false" placeholder="Вставте код тут"></textarea>
+      <div class="row"><button class="btn small" data-act="pwa-paste">Відновити з коду</button></div></div></section>
     ${pwaInstallHTML()}</div>`;
   window.scrollTo(0,0);
+}
+
+/* ---------- transfer of progress (file or code) ---------- */
+const xfCode=()=>JSON.stringify({app:'survey-english',v:2,t:Date.now(),s:JSON.stringify(S)});
+function xfHTML(){
+  return `<section class="sec"><h2>Перенесення прогресу</h2><div class="panel"><p class="note">Збережіть прогрес у файл або скопіюйте код. Це резервна копія, а ще так прогрес можна перенести в застосунок на телефоні.</p>
+    <div class="row"><button class="btn small" data-act="xf-file">Зберегти файл</button><button class="btn small" data-act="xf-copy">Показати код</button></div>
+    ${ui.xf?`<textarea class="xfbox" id="xfcode" readonly rows="5" aria-label="Код прогресу" spellcheck="false">${esc(ui.xf)}</textarea><p class="note">${ui.xfmsg||''}</p>`:''}</div></section>`;
+}
+function xfFile(){
+  try{
+    const blob=new Blob([xfCode()],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='survey-english-progress-'+dkey()+'.json';
+    document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);
+    toastMsg('Файл збережено. Якщо він не зʼявився, натисніть «Показати код».');
+  }catch(e){toastMsg('Не вдалося зберегти файл. Натисніть «Показати код».');}
+}
+async function xfCopy(){
+  const c=xfCode();ui.xf=c;ui.xfmsg='Натисніть на поле, виділіть усе й скопіюйте.';
+  try{await navigator.clipboard.writeText(c);ui.xfmsg='Код скопійовано. Вставте його в застосунку на телефоні.';}catch(e){}
+  settingsView();
+  const t=document.getElementById('xfcode');if(t){try{t.focus();t.select();}catch(e){}}
 }
 
 /* ---------- zoom for lesson diagrams ---------- */
@@ -3264,6 +3292,8 @@ function zoomClose(){
     case 'stats':statsView();break;
     case 'plan':planView();break;
     case 'settings':goalMsg='';settingsView();break;
+    case 'xf-file':xfFile();break;
+    case 'xf-copy':xfCopy();break;
     case 'scen':ui.sc=b.dataset.s;planView();break;
     case 'pm':ui.pm=+b.dataset.m;planView();break;
     case 'eng':SET.eng=b.dataset.e;saveSet();settingsView();break;
@@ -3281,6 +3311,7 @@ function zoomClose(){
     case 'pwa-out':window.PWA.signOut();break;
     case 'pwa-export':pwaExport();break;
     case 'pwa-import':{const f=$('#pwafile');if(f)f.click();break;}
+    case 'pwa-paste':{const t=$('#pwacode');if(t&&t.value.trim())pwaImportText(t.value);else toastMsg('Спершу вставте код у поле.');break;}
     case 'pwa-install':window.PWA.install().then(()=>{if(view==='set')settingsView();});break;
     case 'syncnow':SY.dirty=true;flush();break;
     case 'opt':answerChoice(+b.dataset.i);break;
@@ -3462,6 +3493,6 @@ if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.r
 else start((window.claude&&window.claude.hot&&window.claude.hot.data)||{});
 })();
 </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+<script>if('serviceWorker' in navigator){(function(){var had=!!navigator.serviceWorker.controller,fresh=false,reg=null; navigator.serviceWorker.addEventListener('controllerchange',function(){if(had)fresh=true;had=true;}); document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){if(fresh){location.reload();}}else if(reg){reg.update().catch(function(){});}}); window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(r){reg=r;setInterval(function(){r.update().catch(function(){});},3600000);}).catch(function(){});});})();}</script>
 </body>
 </html>
