@@ -415,6 +415,7 @@ h2.t{font:800 30px/1.1 var(--display);letter-spacing:-.025em;text-wrap:balance}
 .tsub{margin:16px 0 4px;font-size:15px;color:var(--mute);font-weight:700}
 /* tap-a-word */
 .tw{border-bottom:0;cursor:pointer;border-radius:3px}
+.lesson .sfx,.sfx{text-decoration:underline;text-decoration-color:currentColor;text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-skip-ink:none}
 .tw:hover,.tw.on{background:var(--yellow);color:var(--on-yellow)}
 .q .tw,#fb .tw{border-bottom:0}
 .wp{position:fixed;left:50%;bottom:calc(var(--navh) + 12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 24px));z-index:40;background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:24px;padding:14px 18px 16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 22px 50px -16px rgba(15,26,60,.55)}
@@ -1451,13 +1452,32 @@ const PHXRE=new RegExp("(?<![A-Za-z'\u2019-])(?:"+Object.keys(PHX).sort((a,b)=>b
 const TAPRE=/(<[^>]*>)|(&[#a-zA-Z0-9]+;)|([A-Za-z]+(?:(?:&#39;|'|\u2019)[A-Za-z]+)*(?:-[A-Za-z]+)*)/g;
 const TAPRE_P=new RegExp(TAPRE.source.replace(/^\(<\[\^>\]\*>\)\|\(&\[#a-zA-Z0-9\]\+;\)\|/,'(<[^>]*>)|(&[#a-zA-Z0-9]+;)|('+PHXRE.source+')|'),'gi');
 /* phrases=true (lesson rules): fixed expressions such as "at the moment" become one tappable unit */
+/* word-change hints in rules: underline the ending that appears or is replaced */
+const SFXTXT=/(^|[\s(,])([-+][a-z]{1,5})(?=[\s,.;:)\/]|$)/g;
+function sfxTxt(html){return html.replace(/(^|>)([^<]+)/g,(m,g,t)=>g+t.replace(SFXTXT,'$1<span class="sfx">$2</span>'));}
+const SFXPAIR=/(<span class="tw"[^>]*>)([a-z]+)(<\/span>)( → )(<span class="tw"[^>]*>)([a-z]+)(<\/span>)/g;
+function sfxSplit(a,b){
+  let k=0;while(k<a.length&&k<b.length&&a[k]===b[k])k++;
+  const ra=a.slice(k),rb=b.slice(k);
+  if(!rb||k<1||(k<2&&Math.max(a.length,b.length)>6)||ra.length>4||rb.length>4)return null;
+  return [a.slice(0,k),ra,rb];
+}
+const sfxU=t=>t?'<span class="sfx">'+t+'</span>':'';
+function sfxMark(html){
+  return html.replace(SFXPAIR,(m,o1,a,c1,ar,o2,b,c2)=>{
+    const s=sfxSplit(a,b);if(!s)return m;
+    return o1+s[0]+sfxU(s[1])+c1+ar+o2+s[0]+sfxU(s[2])+c2;
+  });
+}
 function tapify(html,phrases){
-  if(phrases)return html.replace(TAPRE_P,(m,tag,ent,ph,w)=>{
+  if(phrases){
+    html=sfxTxt(html);
+    return sfxMark(html.replace(TAPRE_P,(m,tag,ent,ph,w)=>{
     if(tag||ent)return m;
     const t=ph||w;if(!t)return m;
     const key=ph?ph.replace(/[\s\u00a0]+/g,' '):t.replace(/&#39;|\u2019/g,"'");
     return `<span class="tw" role="button" tabindex="0" data-act="tw" data-w="${key}">${t}</span>`;
-  });
+  }));}
   return html.replace(TAPRE,(m,tag,ent,w)=>w?`<span class="tw" role="button" tabindex="0" data-act="tw" data-w="${w.replace(/&#39;|\u2019/g,"'")}">${w}</span>`:m);
 }
 function phrLookup(w){
