@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <style>html{touch-action:manipulation;-webkit-text-size-adjust:100%}.search,.addmy textarea,.xfbox,#goalinp,.sel,.field{font-size:16px!important}.field{font-size:20px!important}</style>
-<script>["gesturestart","gesturechange","gestureend"].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault();},{passive:false});});</script>
+<script>["gesturestart","gesturechange","gestureend"].forEach(function(n){document.addEventListener(n,function(e){if(!window.__zoomOn)e.preventDefault();},{passive:false});});</script>
 <meta name="theme-color" content="#2d50f0">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -872,6 +872,19 @@ html.fs1 .wrap.qpg{min-height:calc(100dvh / 1.12)}html.fs2 .wrap.qpg{min-height:
 
 .opt.gone{opacity:.28;filter:grayscale(1);pointer-events:none}
 .pichint{margin-top:12px;justify-content:center}
+.qpg .qpic svg{width:min(100%,300px,32vh);transition:width .2s ease}
+.qpg.pa .qpic{margin:0 0 10px}
+.qpg.pa .qpic svg{width:min(100%,96px)}
+.qpg.pa .fb .badbox{margin:0}
+.qpg.pa .pichint{display:none}
+.qpg.pa .q .tag{margin-bottom:4px}
+.qpg.pa .opt{padding-top:8px;padding-bottom:8px;min-height:0}
+.qpg.pa .opts{gap:8px}
+.qpg.pa .fb{padding:12px 16px;gap:6px}
+.qpg.pa .fb .exs{font-size:14px}
+.qpg.pa .fb .row{gap:8px}
+.qpg.pa #fb{margin-top:10px}
+@media (prefers-reduced-motion:reduce){.qpg .qpic svg{transition:none}}
 .badbox{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .ghostbtn{background:transparent;color:var(--mute)}
 
@@ -2053,7 +2066,12 @@ function finish(ok,q,extra){
   if(ok)gainPop(gain);
   if(ok){vib((R.combo===3||R.combo===5||R.combo===10||(R.combo>10&&R.combo%10===0))?[20,40,20,40,70]:14);}else vib([45,55,45]);
   $('#fb').innerHTML=fbHTML(ok,q,gain,extra);
-  const nx=$('#next');if(nx)nx.focus();
+  const nx=$('#next');if(nx)nx.focus({preventScroll:true});
+  if(q.picQ){
+    const pg=document.querySelector('.qpg');if(pg)pg.classList.add('pa');
+    const fit=()=>{const f=$('#fb');if(!f)return;const r=f.getBoundingClientRect(),lim=innerHeight-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--navh'))||0)-8;if(r.bottom>lim)window.scrollBy({top:r.bottom-lim,behavior:'smooth'});};
+    requestAnimationFrame(()=>{fit();setTimeout(fit,260);});
+  }
 }
 function fbHTML(ok,q,gain,extra){
   const it=q.item;let info,sayRow='',badRow='';
@@ -2091,7 +2109,7 @@ function fbHTML(ok,q,gain,extra){
     info=`<div class="en">${esc(it.en)}</div><div class="ua">${esc(it.ua)}</div>`;
     sayRow=sayBtn(it.en,'Слухати');
   }else{
-    info=`<div class="en">${picHTML(it.en)}${esc(it.en)} <span class="pos">${POS[it.pos]}</span></div><div class="ua">${esc(it.ua)}</div>
+    info=`<div class="en">${q.picQ?'':picHTML(it.en)}${esc(it.en)} <span class="pos">${POS[it.pos]}</span></div><div class="ua">${esc(it.ua)}</div>
       <div class="exs">${tapify(esc(full(it.ex)))}<span>${esc(it.exUa)}</span></div>`;
     sayRow=sayBtn(it.en,'Слово')+sayBtn(full(it.ex),'Речення');
     if(it.pos&&picHTML(it.en))badRow=`<div class="badbox"><button class="btn small ghostbtn" data-act="badpic" data-w="${esc(it.en)}">Малюнок не підходить</button></div>`;
@@ -2099,7 +2117,7 @@ function fbHTML(ok,q,gain,extra){
   const head=it.gram&&q.kind==='free'?(ok?`Текст зараховано · +${gain} м`:'Є що поправити'):ok?`Вірно · +${gain} м`:'Правильна відповідь';
   const last=R.i>=R.qs.length-1&&!(R.key==='diag');
   return `<div class="fb ${ok?'good':'bad'}"><div class="fbh">${head}</div>${extra?`<div>${esc(extra)}</div>`:''}${info}
-    ${sayRow?`<div class="row">${sayRow}</div>`:''}${badRow}
+    ${q.picQ?`<div class="row">${sayRow}${badRow}</div>`:`${sayRow?`<div class="row">${sayRow}</div>`:''}${badRow}`}
     <button class="btn primary block" id="next" data-act="next">${last?'Завершити':'Далі'}</button></div>`;
 }
 function next(){
@@ -3177,6 +3195,8 @@ function settingsView(){
       <div class="row"><button class="btn small" data-act="syncnow"${SY.ref&&!SY.ro?'':' disabled'}>Синхронізувати зараз</button><button class="btn small" data-act="pwa-out">Вийти</button></div>`
       :`<p class="note">Увійдіть через Google, і прогрес зберігатиметься в приватному сховищі та підтягуватиметься на інших пристроях. Без входу гра працює, але прогрес лишається лише на цьому пристрої.</p>
       <div class="row"><button class="btn primary" data-act="pwa-in">Увійти через Google</button></div>`}</div></section>
+    <section class="sec"><h2>Масштаб</h2><div class="panel"><div class="chips"><button class="chip" data-act="pwa-zoom" data-z="0" aria-pressed="${!SET.zoom}">Зум вимкнено</button><button class="chip" data-act="pwa-zoom" data-z="1" aria-pressed="${!!SET.zoom}">Дозволити зум</button></div>
+      <p class="note">За замовчуванням збільшення двома пальцями й подвійним дотиком вимкнене, щоб екран не зсувався випадково. Якщо вам треба збільшувати текст, дозвольте зум тут.</p></div></section>
     <section class="sec"><h2>Копія у файл</h2><div class="panel"><p class="note">Збережіть прогрес у файл як страховку або для перенесення. Відновлення зливається з поточним прогресом і нічого не стирає.</p>
       <div class="row"><button class="btn small" data-act="pwa-export">Зберегти файл</button><button class="btn small" data-act="pwa-import">Відновити з файлу</button></div>
       <input type="file" id="pwafile" accept=".json,application/json" hidden>
@@ -3303,6 +3323,7 @@ function zoomClose(){
     case 'pwa-in':pwaSignIn();break;
     case 'pwa-out':window.PWA.signOut();break;
     case 'auth-in':pwaSignIn();break;
+    case 'pwa-zoom':SET.zoom=b.dataset.z==='1';saveSet();applyZoom();settingsView();break;
     case 'auth-skip':SET.authSkip=true;saveSet();pwaGo();break;
     case 'pwa-export':pwaExport();break;
     case 'pwa-import':{const f=$('#pwafile');if(f)f.click();break;}
@@ -3466,7 +3487,14 @@ function initTts(){
   }).catch(()=>{});
 }
 function pwaGo(){if(!SET.welcomed&&!S.ans&&!S.diag&&!Object.keys(S.units).length)welcomeView();else home();}
+function applyZoom(){
+  window.__zoomOn=!!SET.zoom;
+  const m=document.querySelector('meta[name=viewport]');
+  if(m)m.setAttribute('content','width=device-width, initial-scale=1, viewport-fit=cover'+(SET.zoom?'':', maximum-scale=1, user-scalable=no'));
+  document.documentElement.style.touchAction=SET.zoom?'auto':'manipulation';
+}
 function pwaBoot(){
+  applyZoom();
   const P=window.PWA;
   const decide=()=>{if(P.user||SET.authSkip)pwaGo();else authView();};
   if(P.ready){decide();return;}
