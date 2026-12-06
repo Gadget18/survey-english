@@ -298,7 +298,9 @@ h2.t{font:800 30px/1.1 var(--display);letter-spacing:-.025em;text-wrap:balance}
 .opt.ok::after{content:"✓";margin-left:auto;color:var(--good);font-weight:800}
 .opt.no::after{content:"✕";margin-left:auto;color:var(--bad);font-weight:800}
 .opt:disabled{cursor:default;color:inherit}
-.pat{font:500 26px/1.2 var(--mono);letter-spacing:.12em;white-space:pre-wrap;overflow-wrap:anywhere}
+.pat{font:500 24px/1.55 var(--mono);letter-spacing:.1em;white-space:pre-wrap;overflow-wrap:break-word}
+.pat.pt{font-size:20px;letter-spacing:.04em;color:var(--mute)}
+.pat:empty{display:none}
 .field,.sel{width:100%;padding:12px 16px;border:1.5px solid var(--line2);background:var(--card);border-radius:16px;font-size:20px;min-height:56px}
 .area{min-height:9em;resize:vertical;font:inherit;font-size:18px;line-height:1.45}
 .chk{list-style:none;margin:10px 0;padding:0;display:grid;gap:6px}.chk label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}.chk input{margin-top:5px;width:18px;height:18px;flex:none}
@@ -541,7 +543,11 @@ h2.t{font:800 30px/1.1 var(--display);letter-spacing:-.025em;text-wrap:balance}
 .card.wc .hint{text-align:center}
 .card.wc .wpic .pic{font-size:88px}
 .card.wc .wpic .pic.svg svg{width:210px;height:140px;border-radius:20px}
-.card.wc.back .big~.big{color:var(--lc,var(--blue))}
+.card.wc .cb .big{color:var(--lc,var(--blue))}
+.card.wc .cstack{display:grid;width:100%}
+.card.wc .cstack>div{grid-area:1/1;display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0}
+.card.wc:not(.back) .cb{visibility:hidden}
+.card.wc.back .cf{visibility:hidden}
 .card.wc.flp{animation:cardflip .34s cubic-bezier(.16,.85,.3,1) both;transform-origin:50% 50%;backface-visibility:hidden}
 .card.wc{will-change:transform}
 .card.wc.flpo{transform:perspective(1000px) rotateY(90deg) scale(.97);transition:transform .19s cubic-bezier(.5,0,.9,.6),opacity .19s ease-in;opacity:.7;pointer-events:none}
@@ -975,6 +981,7 @@ COURSE.WORDS.forEach(r=>{if(!/[\s\/]/.test(r[0]))DICT.set(r[0].toLowerCase(),r[1
 function lookup(w){
   const c=window.lemmaCandidates?window.lemmaCandidates(w.replace(/'s$/,'')):[w];
   for(const x of c){const v=DICT.get(x);if(v)return {lemma:x,ua:v,form:x!==w};}
+  if(w.indexOf('-')>0&&!w.includes('--')){const j=w.replace(/-/g,'');if(j.length>2){const r=lookup(j);if(r)return r;}}
   return null;
 }
 const VERBS=(window.VERBS_TXT||'').split('\n').filter(Boolean).map((l,i)=>{const q=l.split('|');return {id:'v'+i,en:q[0],v2:q[1],v3:q[2],ua:q[3],verb:true};});
@@ -1883,8 +1890,15 @@ function gainPop(gain){
     q.appendChild(e);setTimeout(()=>{if(e.parentNode)e.parentNode.removeChild(e);},1100);
   }catch(_){}
 }
+/* dictation hints by level: A1–A2 one dash per letter, B1–B2 only the number of words, C1+ nothing */
+function dTier(q){const s=(q.item&&q.item.set)||'';return /^(A1|A2)$/.test(s)?'let':/^(C1|C2)$/.test(s)?'none':'words';}
 function patternOf(q){
-  if(q.kind==='dict'){return q.answer.replace(/[.,!?;:"“”()]/g,'').split(/\s+/).map(w=>q.hinted?w[0]+'_'.repeat(Math.max(0,w.length-1)):'___').join('   ');}
+  if(q.kind==='dict'){
+    const ws=q.answer.replace(/[.,!?;:"“”()]/g,'').split(/\s+/).filter(Boolean),t=dTier(q),nb='\u00a0',isL=c=>/[A-Za-z0-9]/.test(c);
+    if(t==='let')return ws.map(w=>[...w].map((c,i)=>isL(c)?(q.hinted&&i===0?c:'_'):c).join(nb)).join('   ');
+    if(q.hinted)return ws.map(w=>w[0]+'…').join('   ');
+    return t==='words'?'Слів: '+ws.length:'';
+  }
   if(q.verb){const f=x=>valts(x)[0].split('').map((c,i)=>q.hinted&&i===0?c.toUpperCase():'_').join(' ');return f(q.item.v2)+'     '+f(q.item.v3);}
   return q.item.en.split('').map((c,i)=>c===' '?'  ':(q.hinted&&i===0?c.toUpperCase():'_')).join(' ');
 }
@@ -1940,7 +1954,7 @@ function renderQ(){
     if(q.kind==='dict'){
       body+=`<p class="hint">Прослухайте речення й запишіть його. Регістр і розділові знаки не враховуємо.</p>
         ${canTalk()?'':'<p class="note">У цьому браузері немає озвучення, тож диктант тут недоступний. Спробуйте Chrome або Safari.</p>'}
-        <div class="pat" id="pat">${patternOf(q)}</div>
+        <div class="pat${dTier(q)==='let'?'':' pt'}" id="pat">${patternOf(q)}</div>
         <input class="field" id="ans" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" lang="en" placeholder="Напишіть речення" aria-label="Ваше речення англійською">
         <div class="row stk"><button class="btn primary" id="submit" data-act="submit">Перевірити</button><button class="btn" id="hintbtn" data-act="hint">Підказка: перші літери</button></div>`;
     }
@@ -1964,7 +1978,7 @@ function renderQ(){
     <p class="qfoot">Сьогодні: ${Math.min(todayCount(),GOAL)} з ${GOAL} завдань${streakNow()>0?' · серія '+streakNow()+' '+pl(streakNow(),'день','дні','днів'):''}</p></div>`;
   window.scrollTo(0,0);
   if(q.kind==='order')paintOrder();
-  const a=$('#ans');if(a)a.focus();
+  const a=$('#ans');if(a)a.focus({preventScroll:true});
   if(q.kind==='free'&&a)a.addEventListener('input',()=>{const n=a.value.trim()?a.value.trim().split(/\s+/).length:0,w=$('#wc');if(w){w.textContent='Слів: '+n+' з '+q.min;w.classList.remove('warn');}});
   if(q.listen||(q.kind==='dict'&&canTalk()))setTimeout(()=>{if(R&&view==='q'&&R.qs[R.i]===q)say(q.speak);},300);
   if(q.gsp&&q.gls&&canTalk())setTimeout(()=>{if(R&&view==='q'&&R.qs[R.i]===q)say(q.gsp);},300);
@@ -2055,7 +2069,7 @@ function submitAnswer(){
   if(!R||R.answered)return;
   const q=R.qs[R.i];
   if(q.kind==='dict'){
-    const inp=$('#ans');if(!inp||!inp.value.trim()){if(inp)inp.focus();return;}
+    const inp=$('#ans');if(!inp||!inp.value.trim()){if(inp)inp.focus({preventScroll:true});return;}
     q.userInp=inp.value;
     const sb=$('#submit');if(sb)sb.disabled=true;inp.readOnly=true;
     finish(dnorm(inp.value)===dnorm(q.answer),q);
@@ -2081,7 +2095,7 @@ function submitAnswer(){
     finish(q.wres.ok,q);return;
   }
   const inp=$('#ans');const v=norm(q.verb?inp.value.replace(/[,;\/]+/g,' '):inp.value);
-  if(!v){inp.focus();return;}
+  if(!v){inp.focus({preventScroll:true});return;}
   const targets=(q.gram||q.verb)?q.answers:[q.item.en];
   const ok=targets.some(a=>norm(a)===v);
   inp.disabled=true;
@@ -2218,15 +2232,16 @@ function renderCard(){
   view='learn';
   const w=R.cards[R.i];
   const seg=Array.from({length:R.n},(_,k)=>`<i class="seg ${k<R.i?'done':k===R.i?'cur':''}"></i>`).join('');
-  const back=R.flipped?(w.gloss?`<div class="big" style="font-size:30px">${esc(w.ua)}</div><p class="sent">${tapify(esc(w.def))}</p>${sayBtn(w.def,'Слухати визначення')}`:w.verb?`<div class="big" style="font-size:34px">${esc(showV(w.v2))} · ${esc(showV(w.v3))}</div><p class="hint">${esc(w.ua)}</p>`:`<div class="big" style="font-size:34px">${esc(w.ua)}</div>
-    <p class="sent">${tapify(esc(full(w.ex)))}</p><p class="hint">${esc(w.exUa)}</p>`):`<p class="hint">Спробуйте згадати переклад, потім відкрийте картку.</p>`;
+  const backIn=w.gloss?`<div class="big" style="font-size:30px">${esc(w.ua)}</div><p class="sent">${tapify(esc(w.def))}</p>${sayBtn(w.def,'Слухати визначення')}`:w.verb?`<div class="big" style="font-size:34px">${esc(showV(w.v2))} · ${esc(showV(w.v3))}</div><p class="hint">${esc(w.ua)}</p>`:`<div class="big" style="font-size:34px">${esc(w.ua)}</div>
+    <p class="sent">${tapify(esc(full(w.ex)))}</p><p class="hint">${esc(w.exUa)}</p>`;
+  const back=`<div class="cstack"><div class="cf">${R.flipped?'':'<p class="hint">Спробуйте згадати переклад, потім відкрийте картку.</p>'}</div><div class="cb"${R.flipped?'':' aria-hidden="true"'}>${backIn}</div></div>`;
   const btns=R.flipped
     ?`<div class="row" style="flex-wrap:nowrap"><button class="btn block" data-act="know" data-k="0">Ще не знаю</button><button class="btn block know-y" data-act="know" data-k="1">Знаю</button></div>`
     :`<button class="btn primary block" data-act="flip">Показати переклад</button>`;
   app.innerHTML=`<div class="wrap">
     <div class="top"><button class="ghost" data-act="home" aria-label="Вийти в меню">← Меню</button><div class="bar">${seg}</div><div class="combo">${R.i+1}/${R.n}</div></div>
     <section class="card wc${R.flipped?' back':''}${R.anim?' flp':''} l-${w.lv||''}"${R.flipped?'':' data-act="flip" role="button" tabindex="0" aria-label="Показати переклад"'}><div class="tag">${w.lv?`<span class="lvp">${esc(w.lv)}</span>`:''}${w.gloss?esc(GCATBY[w.cat].n)+' · термін':w.verb?'Неправильне дієслово':'нове слово'}</div>${w.verb||w.gloss?'':`<div class="wpic">${picHTML(w.en)}</div>`}<div class="big">${esc(w.en)}</div><div class="pos">${w.gloss?'':w.verb?'три форми: V1 · V2 · V3':esc(POS[w.pos]||'')}</div>
-      <div class="row">${sayBtn(w.verb&&R.flipped?w.en+', '+valts(w.v2)[0]+', '+valts(w.v3)[0]:w.en,w.verb&&R.flipped?'Слухати три форми':'Слухати')}${sayBtn(w.en,'Повільно',true)}</div>${back}</section>
+      <div class="row">${sayBtn(w.verb&&R.flipped?w.en+', '+valts(w.v2)[0]+', '+valts(w.v3)[0]:w.en,'Слухати')}${sayBtn(w.en,'Повільно',true)}</div>${back}</section>
     ${btns}</div>`;
   R.anim=false;
   window.scrollTo(0,0);
@@ -3424,6 +3439,25 @@ function zoomClose(){
     if(ZV&&!e.ctrlKey&&!e.metaKey&&ZV.key(e.key))e.preventDefault();
   });
 })();
+/* keyboard: do not let the browser pan the page away from the start of the task while the field stays visible */
+(function(){
+  const vv=window.visualViewport;let y0=0,t0=0,inp=null;
+  const fix=()=>{
+    if(!inp||!document.contains(inp)||Date.now()-t0>1100)return;
+    const vh=vv?vv.height:innerHeight,r=inp.getBoundingClientRect();
+    const bottomAt0=r.bottom+scrollY-y0+(vv?vv.offsetTop:0)-(vv?vv.offsetTop:0);
+    if(bottomAt0>vh-14)return;
+    if(Math.abs(scrollY-y0)>1||(vv&&vv.offsetTop>1))window.scrollTo(0,y0);
+  };
+  document.addEventListener('focusin',e=>{
+    const t=e.target;
+    if(t&&t.matches&&t.matches('input:not([type=checkbox]):not([type=radio]),textarea')&&t.closest('.q,.qpg')){
+      inp=t;y0=scrollY;t0=Date.now();[0,60,150,300,500,800,1000].forEach(d=>setTimeout(fix,d));
+    }
+  });
+  if(vv){vv.addEventListener('resize',fix);vv.addEventListener('scroll',fix);}
+  window.addEventListener('scroll',fix,{passive:true});
+})();
 /* ---------- events ---------- */
 [app,document.getElementById('nav')].forEach(host=>host&&host.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
@@ -3520,7 +3554,7 @@ function zoomClose(){
     case 'hint':{
       const q=R.qs[R.i];if(R.answered||q.hinted)break;
       q.hinted=true;$('#pat').textContent=patternOf(q);b.disabled=true;
-      const a2=$('#ans');if(a2)a2.focus();break;
+      const a2=$('#ans');if(a2)a2.focus({preventScroll:true});break;
     }
     case 'obank':{const q=R.qs[R.i];if(R.answered)break;const i=+b.dataset.i;if(!q.sel.includes(i)){q.sel.push(i);paintOrder();}break;}
     case 'otray':{const q=R.qs[R.i];if(R.answered)break;q.sel.splice(+b.dataset.k,1);paintOrder();break;}
@@ -3598,7 +3632,7 @@ function openRep(t){
     <div class="row"><button class="btn primary" type="button" data-ra="send">Надіслати</button><button class="btn" type="button" data-ra="copy">Скопіювати текст</button><button class="btn" type="button" data-ra="close">Закрити</button></div>
     <p class="note">Не пишіть тут особистих даних. Відгук бачить лише власник гри. Кнопка «Скопіювати» дає текст, який можна вставити в чат із Claude.</p></div>`;
   el.hidden=false;
-  const ta=$('#reptxt');if(ta)setTimeout(()=>ta.focus(),50);
+  const ta=$('#reptxt');if(ta)setTimeout(()=>ta.focus({preventScroll:true}),50);
 }
 function closeRep(){const el=$('#rep');if(el){el.hidden=true;el.innerHTML='';}repState=null;}
 function repEntry(){
