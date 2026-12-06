@@ -443,6 +443,12 @@ h2.t{font:800 30px/1.1 var(--display);letter-spacing:-.025em;text-wrap:balance}
 #nav button{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;padding:4px 2px;color:var(--mute);font:600 11.5px/1.2 var(--body);min-height:56px;border-radius:14px}
 #nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;padding:0}
 #nav button .ic{display:grid;place-items:center;width:52px;height:30px;border-radius:15px;transition:background .15s}
+#nav .in{align-items:end}
+#nav button.go{color:var(--ink);font-weight:700;gap:0;padding-top:0;overflow:visible}
+#nav button.go .ic{width:58px;height:58px;border-radius:50%;margin-top:-24px;margin-bottom:3px;background:linear-gradient(135deg,#ffd75e,var(--yellow));color:var(--on-yellow);box-shadow:0 10px 22px -8px rgba(255,170,0,.8),0 0 0 5px var(--card);transition:transform .12s}
+#nav button.go svg{width:26px;height:26px;fill:currentColor;stroke:none;margin-left:3px}
+#nav button.go:active .ic{transform:scale(.93)}
+@media (max-width:360px){#nav button{font-size:10px}#nav button .ic{width:46px}}
 #nav button[aria-current="page"]{color:var(--blue)}
 #nav button[aria-current="page"] .ic{background:color-mix(in srgb,var(--blue) 14%,transparent)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #nav button[aria-current="page"]{color:var(--teal)}}
@@ -558,6 +564,7 @@ h2.t{font:800 30px/1.1 var(--display);letter-spacing:-.025em;text-wrap:balance}
 .ring{width:60px;height:60px;flex:none}
 .cta .missions{margin-bottom:0}
 .qrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.qrow.one{grid-template-columns:1fr}.qrow.one .qa{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center;gap:2px 12px;padding:12px 14px}.qrow.one .qa .mi{margin:0}.qrow.one .qa small{flex-basis:100%;padding-left:46px;margin-top:-2px}
 .qa{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 10px 10px;min-height:96px;box-shadow:var(--shadow);transition:transform .12s,border-color .12s}
 .qa:hover{border-color:var(--blue)}
 .qa:active{transform:scale(.97)}
@@ -682,6 +689,8 @@ h2.t{font:800 30px/1.1 var(--display);letter-spacing:-.025em;text-wrap:balance}
 .sgs{display:grid;grid-template-columns:1.35fr repeat(5,1fr);gap:4px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:4px}
 .sg{border:0;background:none;border-radius:10px;min-height:42px;font:700 14px var(--body);color:var(--mute);transition:background .12s,color .12s}
 .sg:hover{color:var(--ink)}
+.ptabs{grid-template-columns:repeat(3,1fr)}
+.cbody{display:flex;flex-direction:column;gap:12px}.cbody>*{margin-top:0}
 .sg[aria-pressed="true"]{background:var(--blue);color:#fff;box-shadow:0 4px 10px -4px color-mix(in srgb,var(--blue) 70%,transparent)}
 
 /* ===== v47 ===== */
@@ -803,9 +812,11 @@ h2.t{font:800 30px/1.1 var(--display);letter-spacing:-.025em;text-wrap:balance}
 .zm[hidden]{display:none}
 .zmh{display:flex;align-items:center;gap:8px;padding:10px 12px calc(6px);border-bottom:1px solid var(--line);background:var(--card)}
 .zmt{flex:1;min-width:0;font-size:13px;line-height:1.3;color:var(--mute)}
-.zmb{flex:1;overflow:auto;display:flex;touch-action:pan-x pan-y pinch-zoom;-webkit-overflow-scrolling:touch;padding:16px 0}
-.zmin{flex:none;width:700px;margin:auto}.zmin svg{display:block;width:100%;height:auto}
-.zmin.fit{width:100%;max-width:720px;padding:0 12px;box-sizing:border-box}
+.zmb{flex:1;position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}.zmb:active{cursor:grabbing}
+.zmin{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}.zmin svg{display:block;width:100%;height:auto}
+.zmh{flex-wrap:wrap}.zmt{flex:1 1 100%}.zmh #zmx{margin-left:auto}
+.zi{min-width:40px;font-size:20px;line-height:1;padding-left:10px;padding-right:10px}
+.zfit{display:inline-flex;align-items:center;gap:6px}.zfit svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .zmf{margin:0;padding:6px 12px calc(8px + env(safe-area-inset-bottom));text-align:center;font-size:13px;color:var(--mute)}
 body.zmopen{overflow:hidden}
 
@@ -841,8 +852,7 @@ html.fs1 #app{zoom:1.12}html.fs2 #app{zoom:1.26}
 }
 .mlist.two li{flex-direction:column;align-items:flex-start;gap:2px}.mlist.two li span:nth-child(2){text-align:left;white-space:normal;font-size:14px}
 .diagp.tlz{border:0;box-shadow:none;padding:0;background:none}
-.zmin.wide{width:780px}
-html.fs1 .wrap.qpg{min-height:calc(100dvh / 1.12)}html.fs2 .wrap.qpg{min-height:calc(100dvh / 1.26)}.zmin.wide.fit{width:100%}
+html.fs1 .wrap.qpg{min-height:calc(100dvh / 1.12)}html.fs2 .wrap.qpg{min-height:calc(100dvh / 1.26)}
 .rdp.talkp{display:flex;gap:10px;align-items:flex-start;margin:0 0 6px}
 .rdp.talkp>p{margin:0;flex:1;min-width:0}
 .rdp.talkp .btn.ico{flex:none;min-width:40px;min-height:40px;margin-top:-4px}
@@ -901,10 +911,10 @@ html.fs1 .wrap.qpg{min-height:calc(100dvh / 1.12)}html.fs2 .wrap.qpg{min-height:
 <div id="app"></div>
 <nav id="nav" aria-label="Основні розділи" hidden><div class="in">
 <button type="button" data-act="home" data-nav="home"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Головна</button>
-<button type="button" data-act="tenses" data-nav="tenses"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg></span>Часи</button>
-<button type="button" data-act="verbs" data-nav="verbs"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2.5 21 6.5l-4 4M3 11V9.5a3 3 0 0 1 3-3h15M7 21.5l-4-4 4-4M21 13v1.5a3 3 0 0 1-3 3H3"/></svg></span>Дієслова</button>
-<button type="button" data-act="words" data-nav="words"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 1 6.5 18H19v3H6.5A2.5 2.5 0 0 1 4 20.5z"/></svg></span>Слова</button>
-<button type="button" data-act="stats" data-nav="stats"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V11M12 21V4M19 21v-7"/></svg></span>Прогрес</button>
+<button type="button" data-act="cat" data-nav="cat"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg></span>Каталог</button>
+<button type="button" class="go" data-act="cont" aria-label="Продовжити: наступний крок маршруту"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L9.7 4.5a.8.8 0 0 0-1.2.7z"/></svg></span>Продовжити</button>
+<button type="button" data-act="stats" data-nav="prog"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V11M12 21V4M19 21v-7"/></svg></span>Прогрес</button>
+<button type="button" data-act="settings" data-nav="prof"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg></span>Профіль</button>
 </div></nav>
 <div id="cel" class="cel" role="dialog" aria-modal="true" aria-labelledby="celt" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -1102,6 +1112,7 @@ function rerender(){
   if(R)return;
   if(view==='welcome'){if(S.ans||S.diag||Object.keys(S.units).length)home();}
   else if(view==='home')home();
+  else if(view==='cat')catView();
   else if(view==='level')levelView(ui.lv);
   else if(view==='ach')achView();
   else if(view==='stats')statsView();
@@ -1306,7 +1317,7 @@ function checkAch(){
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
 const app=document.getElementById('app');
-const NAVV={home:'home',level:'home',lesson:'home',ach:'home',plan:'home',set:'home',tenses:'tenses',verbs:'verbs',words:'words',stats:'stats',trk:'home',gls:'home',dm:'home',path:'home'};
+const NAVV={home:'home',level:'home',lesson:'home',path:'home',cat:'cat',trk:'cat',gls:'cat',dm:'cat',tenses:'cat',verbs:'cat',words:'cat',stats:'prog',ach:'prog',plan:'prog',set:'prof'};
 function renderNav(){
   const nv=document.getElementById('nav');if(!nv)return;
   const k=NAVV[view];
@@ -2571,6 +2582,57 @@ const rerenderCur=()=>{if(view==='set')settingsView();else home();};
 const resetLeft=()=>Math.max(0,Math.ceil(((ui.resetAt||0)-Date.now())/1000));
 const resetLabel=()=>resetLeft()>0?'Так, скинути ('+resetLeft()+')':'Так, скинути';
 function resetTick(){clearInterval(ui.resetT);ui.resetT=setInterval(()=>{const b=$('#resetyes');if(!b||!ui.confirm){clearInterval(ui.resetT);return;}b.textContent=resetLabel();if(resetLeft()<=0){b.disabled=false;clearInterval(ui.resetT);}},250);}
+function catData(){
+  const nw=weakUnits().filter(inFocus).length+weakWords().filter(inFocus).length;
+  const nd=dueList(allItems()).filter(inFocus).length;
+  const tRev=[
+    `<button class="mission" data-act="mode" data-m="weak">${mico('target')}<span class="mname">Слабкі місця</span><span class="mdesc">Раунд з ваших найслабших тем і слів.</span><span class="mmeta">${nw?'Слабких місць: '+nw:'Поки немає'}</span></button>`,
+    `<button class="mission${S.diag?'':' due'}" data-act="diag" data-l="A1">${mico('flag')}<span class="mname">Тест рівня</span><span class="mdesc">${S.diag?'Повторити діагностику з A1, щоб знайти пропущені теми.':'Старт з A1, щоб знайти пропущені теми.'}</span><span class="mmeta">${S.diag?'Пройдено разів: '+S.diag:'≈ 8–10 хв на рівень'}</span></button>`
+  ];
+  const tTr=[
+    `<button class="mission" data-act="trk" data-t="acad">${mico('cap')}<span class="mname">Наукова англійська</span><span class="mdesc">Анотація, вступ, методи, результати: готові звороти.</span><span class="mmeta">${trkPct('acad')}% · C1</span></button>`,
+    `<button class="mission" data-act="trk" data-t="phd">${mico('cap','phd')}<span class="mname">Співбесіда й захист</span><span class="mdesc">Самопрезентація, мотивація, методи, відповіді на питання комісії.</span><span class="mmeta">${trkPct('phd')}% · B2–C1</span></button>`,
+    `<button class="mission" data-act="trk" data-t="read">${mico('book')}<span class="mname">Читання</span><span class="mdesc">Тексти про геодезію й землі; слова можна торкатися.</span><span class="mmeta">${trkPct('read')}% · A1–C1</span></button>`,
+    `<button class="mission" data-act="trk" data-t="talk">${mico('chat')}<span class="mname">Діалоги</span><span class="mdesc">Кафе, готель, лікар, оренда, зустріч із керівником.</span><span class="mmeta">${trkPct('talk')}% · A1–C1</span></button>`,
+    `<button class="mission" data-act="trk" data-t="wr">${mico('pen')}<span class="mname">Письмо</span><span class="mdesc">Речення, листи, абзаци, есе, звіти й мотиваційний лист.</span><span class="mmeta">${trkPct('wr')}% · A1–C1</span></button>`,
+    `<button class="mission" data-act="trk" data-t="pn">${mico('mic')}<span class="mname">Вимова</span><span class="mdesc">Звуки, наголос, інтонація й типові труднощі для українців.</span><span class="mmeta">${trkPct('pn')}% · A1–C1</span></button>`
+  ];
+  const trow=(attrs,ico,name,meta)=>`<button class="trow" ${attrs}>${ico}<span class="trn"><b>${name}</b><small>${meta}</small></span><span class="trc" aria-hidden="true">›</span></button>`;
+  const tTools=[
+    trow('data-act="gls"',mico('list'),'Глосарій',`${GL.length} термінів · ${knownG()} закріплено`),
+    trow('data-act="dictmenu"',mico('ear'),'Диктант','Записано: '+(S.dn||0)),
+    trow('data-act="tenses"',mico('clock'),'Часи',tensePct()+'% · шпаргалка й вправи'),
+    trow('data-act="verbs"',mico('swap'),'Неправильні дієслова',`${knownV()} з ${VERBS.length} закріплено`),
+    trow('data-act="mode" data-m="pair"',mico('globe'),'<span class="pill uk">UK</span> ↔ <span class="pill us">US</span>','британська чи американська · '+PR.length+' пар'),
+    trow('data-act="mode" data-m="phr"',mico('chat'),'Фрази для пар','що сказати, коли не зрозумів'),
+    trow('data-act="words"',mico('book','wd'),'Словник',WORDS.length+' слів за рівнями'),
+    trow('data-act="stats"',mico('bars'),'Статистика',S.ans+' відповідей'),
+    trow('data-act="plan"',mico('cal'),'План і час','за скільки пройдете курс')
+  ];
+  const qa=[
+    `<button class="qa${nd?' due':''}" data-act="mode" data-m="due">${mico('due')}<b>Повторити слова</b><small>${nd?nd+' '+pl(nd,'слово','слова','слів')+' на сьогодні':'усе повторено на сьогодні'}</small>${nd?`<i class="qbadge" aria-hidden="true">${nd>99?'99+':nd}</i>`:''}</button>`,
+    `<button class="qa" data-act="mode" data-m="quick">${mico('bolt')}<b>Міні-тест</b><small>12 питань з пройденого</small></button>`,
+    `<button class="qa" data-act="mode" data-m="mix">${mico('route')}<b>Мікс дня</b><small>10 питань: граматика й слова</small></button>`
+  ];
+  const pick=k=>tTools.find(x=>x.includes(k));
+  return {qa,rev:tRev,tr:tTr,modes:[pick('data-act="dictmenu"'),pick('data-m="pair"'),pick('data-m="phr"')],refs:[pick('data-act="words"'),pick('data-act="tenses"'),pick('data-act="verbs"'),pick('data-act="gls"')]};
+}
+const progTabs=a=>`<div class="sgs ptabs" role="group" aria-label="Розділи прогресу">${[['stats','Статистика'],['ach','Ачівки'],['plan','План і час']].map(x=>`<button class="sg" data-act="${x[0]}" aria-pressed="${a===x[0]}">${x[1]}</button>`).join('')}</div>`;
+function catView(){
+  view='cat';R=null;speechCancel();flushPending();
+  const t=ui.cat||'modes',C=catData();
+  const tabs=[['modes','Режими'],['tracks','Напрямки'],['refs','Довідники']];
+  const meta={modes:['Режими','Швидкі раунди й повторення: обирайте те, що потрібно зараз.'],tracks:['Напрямки','Окремі курси: наука, співбесіда, читання, діалоги, письмо, вимова.'],refs:['Довідники','Словник, часи, неправильні дієслова й глосарій завжди під рукою.']}[t];
+  const body=t==='modes'?`${picCardHTML()}<div class="qrow">${C.qa.join('')}</div><div class="missions">${C.rev.join('')}</div><div class="trows">${C.modes.join('')}</div>`
+    :t==='tracks'?`<div class="missions">${C.tr.join('')}</div>`
+    :`<div class="trows">${C.refs.join('')}</div>`;
+  app.innerHTML=`<div class="wrap cat">
+    <header class="hero compact"><div class="eyebrow">Каталог</div><h2 class="t">${meta[0]}</h2><p class="lead">${meta[1]}</p></header>
+    <div class="sgs ptabs" role="tablist" aria-label="Розділи каталогу">${tabs.map(x=>`<button class="sg" role="tab" data-act="cattab" data-t="${x[0]}" aria-pressed="${t===x[0]}" aria-selected="${t===x[0]}">${x[1]}</button>`).join('')}</div>
+    <section class="sec cbody">${body}</section>
+  </div>`;
+  window.scrollTo(0,0);
+}
 function home(){
   view='home';R=null;speechCancel();flushPending();
   const ci=focusIdx(),cur=LV[ci],cp=lvPct(cur.id),ov=overall(),auto=LV[curLevel()].id;
@@ -2597,30 +2659,6 @@ function home(){
   }).join('');
   const fin=(S.fin||{})[cur.id];
   const grp=(id,title,open,inner,list)=>`<details class="grp" data-g="${id}"${open?' open':''}><summary><span class="gh sh">${esc(title)}</span><span class="gc" aria-hidden="true"></span></summary>${list?`<div class="trows">${inner}</div>`:`<div class="missions tiles">${inner}</div>`}</details>`;
-  const tRev=[
-    `<button class="mission" data-act="mode" data-m="weak">${mico('target')}<span class="mname">Слабкі місця</span><span class="mdesc">Раунд з ваших найслабших тем і слів.</span><span class="mmeta">${nw?'Слабких місць: '+nw:'Поки немає'}</span></button>`,
-    `<button class="mission${S.diag?'':' due'}" data-act="diag" data-l="A1">${mico('flag')}<span class="mname">Тест рівня</span><span class="mdesc">${S.diag?'Повторити діагностику з A1, щоб знайти пропущені теми.':'Старт з A1, щоб знайти пропущені теми.'}</span><span class="mmeta">${S.diag?'Пройдено разів: '+S.diag:'≈ 8–10 хв на рівень'}</span></button>`
-  ];
-  const tTr=[
-    `<button class="mission" data-act="trk" data-t="acad">${mico('cap')}<span class="mname">Наукова англійська</span><span class="mdesc">Анотація, вступ, методи, результати: готові звороти.</span><span class="mmeta">${trkPct('acad')}% · C1</span></button>`,
-    `<button class="mission" data-act="trk" data-t="phd">${mico('cap','phd')}<span class="mname">Співбесіда й захист</span><span class="mdesc">Самопрезентація, мотивація, методи, відповіді на питання комісії.</span><span class="mmeta">${trkPct('phd')}% · B2–C1</span></button>`,
-    `<button class="mission" data-act="trk" data-t="read">${mico('book')}<span class="mname">Читання</span><span class="mdesc">Тексти про геодезію й землі; слова можна торкатися.</span><span class="mmeta">${trkPct('read')}% · A1–C1</span></button>`,
-    `<button class="mission" data-act="trk" data-t="talk">${mico('chat')}<span class="mname">Діалоги</span><span class="mdesc">Кафе, готель, лікар, оренда, зустріч із керівником.</span><span class="mmeta">${trkPct('talk')}% · A1–C1</span></button>`,
-    `<button class="mission" data-act="trk" data-t="wr">${mico('pen')}<span class="mname">Письмо</span><span class="mdesc">Речення, листи, абзаци, есе, звіти й мотиваційний лист.</span><span class="mmeta">${trkPct('wr')}% · A1–C1</span></button>`,
-    `<button class="mission" data-act="trk" data-t="pn">${mico('mic')}<span class="mname">Вимова</span><span class="mdesc">Звуки, наголос, інтонація й типові труднощі для українців.</span><span class="mmeta">${trkPct('pn')}% · A1–C1</span></button>`
-  ];
-  const trow=(attrs,ico,name,meta)=>`<button class="trow" ${attrs}>${ico}<span class="trn"><b>${name}</b><small>${meta}</small></span><span class="trc" aria-hidden="true">›</span></button>`;
-  const tTools=[
-    trow('data-act="gls"',mico('list'),'Глосарій',`${GL.length} термінів · ${knownG()} закріплено`),
-    trow('data-act="dictmenu"',mico('ear'),'Диктант','Записано: '+(S.dn||0)),
-    trow('data-act="tenses"',mico('clock'),'Часи',tensePct()+'% · шпаргалка й вправи'),
-    trow('data-act="verbs"',mico('swap'),'Неправильні дієслова',`${knownV()} з ${VERBS.length} закріплено`),
-    trow('data-act="mode" data-m="pair"',mico('globe'),'<span class="pill uk">UK</span> ↔ <span class="pill us">US</span>','британська чи американська · '+PR.length+' пар'),
-    trow('data-act="mode" data-m="phr"',mico('chat'),'Фрази для пар','що сказати, коли не зрозумів'),
-    trow('data-act="words"',mico('book','wd'),'Словник',WORDS.length+' слів за рівнями'),
-    trow('data-act="stats"',mico('bars'),'Статистика',S.ans+' відповідей'),
-    trow('data-act="plan"',mico('cal'),'План і час','за скільки пройдете курс')
-  ];
   app.innerHTML=`<div class="wrap home">
     <div class="hl">
     <header class="hero compact">
@@ -2640,12 +2678,9 @@ function home(){
       </div>
     </header>
     <section class="sec cta"><div class="missions">${cta}</div>
-      <div class="qrow">
+      <div class="qrow one">
         <button class="qa${nd?' due':''}" data-act="mode" data-m="due">${mico('due')}<b>Повторити слова</b><small>${nd?nd+' '+pl(nd,'слово','слова','слів')+' на сьогодні':'усе повторено на сьогодні'}</small>${nd?`<i class="qbadge" aria-hidden="true">${nd>99?'99+':nd}</i>`:''}</button>
-        <button class="qa" data-act="mode" data-m="quick">${mico('bolt')}<b>Міні-тест</b><small>12 питань з пройденого</small></button>
-        <button class="qa" data-act="mode" data-m="mix">${mico('route')}<b>Мікс дня</b><small>10 питань: граматика й слова</small></button>
       </div>
-      ${picCardHTML()}
     </section>
     <section class="sec lvsec">
       <div class="lvbox"><h2 class="sh">Рівні</h2><div class="lvstrip" role="group" aria-label="Рівні A1–C1">${strip}</div>
@@ -2657,11 +2692,6 @@ function home(){
       </div>
     </section>
     ${achStrip()}
-    </div>
-    <div class="hr">
-      ${grp('rev','Повторення й перевірка',true,tRev.join(''))}
-      ${grp('trk','Напрями навчання',true,tTr.join(''))}
-      ${grp('tools','Інструменти',wide,tTools.join(''),true)}
     </div>
     <div class="hf">
     ${syncHTML()}
@@ -2745,7 +2775,7 @@ function achView(){
   const on=ACH.filter(a=>S.ach[a.id]),off=ACH.filter(a=>!S.ach[a.id]);
   const card=(a,u)=>`<div class="ach ${u?'on':'off'}"><b>${esc(a.n)}</b><span>${esc(a.d)}</span>${u?`<span class="when">Отримано ${esc(S.ach[a.id])}</span>`:''}</div>`;
   app.innerHTML=`<div class="wrap">
-    <div class="top"><button class="ghost" data-act="home">← Меню</button></div>
+    ${progTabs('ach')}
     <header class="hero"><div class="eyebrow">Ачівки</div><h2 class="t">${on.length} з ${ACH.length}</h2>
       <p class="lead">Серія днів зараз: ${streakNow()}. Займайтеся щодня хоча б кілька хвилин, і ачівки за серії відкриються самі.</p></header>
     <section class="sec"><h2>Отримані</h2><div class="achgrid">${on.length?on.map(a=>card(a,true)).join(''):'<p class="note">Поки жодної. Перша чекає після першої правильної відповіді.</p>'}</div></section>
@@ -2756,7 +2786,7 @@ function wordsView(){
   view='words';
   if(!ui.wl)ui.wl=LV[curLevel()].id;
   app.innerHTML=`<div class="wrap">
-    <div class="top"><button class="ghost" data-act="home" aria-label="Назад до меню">← Меню</button></div>
+    <div class="top"><button class="ghost" data-act="cat">← Каталог</button></div>
     <section class="sec"><h2>Словник</h2>
       ${picCardHTML()}
       <input class="search" id="search" type="search" placeholder="Знайти слово" aria-label="Пошук слова" value="${esc(ui.q)}" autocomplete="off">
@@ -2867,7 +2897,7 @@ function dictView(){
   view='dm';speechCancel();
   const rows=dictSets().map(x=>`<button class="mission" data-act="mode" data-m="dict" data-l="${x.id}"><span class="mname">${esc(x.n)}</span><span class="mdesc">${esc(x.d)}</span><span class="mmeta">${dictPool(x.id).length} речень</span></button>`).join('');
   app.innerHTML=`<div class="wrap">
-    <div class="top"><button class="ghost" data-act="home">← Меню</button></div>
+    <div class="top"><button class="ghost" data-act="cat">← Каталог</button></div>
     <header class="hero"><div class="eyebrow">Диктант</div><h2 class="t">Слухайте й пишіть</h2>
       <p class="lead">Гра озвучує речення, а ви записуєте його повністю. Після перевірки видно, які слова пропущено чи написано неправильно. Підказка показує перші літери слів.</p>
       <p class="note">Правильно записано речень: ${S.dn||0}. Регістр і розділові знаки не враховуються. Потрібне озвучення: у Chrome чи Safari воно є, а голос можна змінити в налаштуваннях.</p></header>
@@ -2883,7 +2913,7 @@ function glsView(){
   if(!ui.gc)ui.gc='all';
   const p=Math.round(100*GL.reduce((a,w)=>a+Math.min(S.box[w.id]||0,3)/3,0)/GL.length),sel=glSel();
   app.innerHTML=`<div class="wrap">
-    <div class="top"><button class="ghost" data-act="home">← Меню</button></div>
+    <div class="top"><button class="ghost" data-act="cat">← Каталог</button></div>
     <header class="hero"><div class="eyebrow">Глосарій</div><h2 class="t">Геодезія і землеустрій: ${p}%</h2>
       <p class="lead">${GL.length} термінів із англійськими визначеннями: геодезія, мапи й ГІС, дистанційне зондування, кадастр, ґрунти й відновлення, наукова робота. Закріплено ${knownG()}.</p>
       <span class="meter" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" aria-label="Прогрес глосарію"><i style="width:${p}%"></i></span></header>
@@ -2922,7 +2952,7 @@ function trackView(id){
   else if(id==='wr'||id==='pn')list=LV.map(l=>{const g=us.filter(u=>u.lv===l.id);return g.length?`<h3 class="tsub">Рівень ${l.id}</h3><div class="ulist">${g.map(row).join('')}</div>`:'';}).join('');
   else list=`<div class="ulist">${us.map(row).join('')}</div>`;
   app.innerHTML=`<div class="wrap">
-    <div class="top"><button class="ghost" data-act="home">← Меню</button></div>
+    <div class="top"><button class="ghost" data-act="cat">← Каталог</button></div>
     <header class="hero"><div class="eyebrow">${esc(T0.short)}</div><h2 class="t">${esc(T0.name)}: ${p}%</h2>
       <p class="lead">${esc(T0.blurb)}</p>
       <span class="meter" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" aria-label="Прогрес розділу"><i style="width:${p}%"></i></span>
@@ -2939,7 +2969,7 @@ function verbsView(){
   const list=VERBS.filter(v=>f==='all'||(f==='hard'?trouble(v)||((S.box[v.id]||0)<1&&S.box[v.id]!=null):(S.box[v.id]||0)>=3));
   const vm=(m,label,desc,lv)=>`<button class="mission" data-act="mode" data-m="${m}"${lv?` data-l="${lv}"`:''}><span class="mname">${label}</span><span class="mdesc">${desc}</span></button>`;
   app.innerHTML=`<div class="wrap">
-    <div class="top"><button class="ghost" data-act="home">← Меню</button></div>
+    <div class="top"><button class="ghost" data-act="cat">← Каталог</button></div>
     <header class="hero"><div class="eyebrow">Три форми дієслова</div><h2 class="t">Неправильні дієслова: ${p}%</h2>
       <p class="lead">${VERBS.length} найуживаніших дієслів: V1 (початкова форма), V2 (Past Simple) і V3 (Past Participle). Закріплено ${kn} із ${VERBS.length}.</p>
       <span class="meter" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" aria-label="Прогрес неправильних дієслів"><i style="width:${p}%"></i></span></header>
@@ -2990,7 +3020,7 @@ function tensesView(){
   }).join('');
   const cards=TCARDS.map(c=>`<div class="tcard" style="--tc:${c[5]}"><h3>${c[0]}</h3><div class="tf">${esc(c[1])}</div><div class="tm">Маркери: ${esc(c[2])}</div><div class="sent">${tapify(esc(c[3]))}</div><div class="hint">${esc(c[4])}</div><div class="row">${sayBtn(c[3],'Слухати')}</div></div>`).join('');
   app.innerHTML=`<div class="wrap">
-    <div class="top"><button class="ghost" data-act="home">← Меню</button></div>
+    <div class="top"><button class="ghost" data-act="cat">← Каталог</button></div>
     <header class="hero"><div class="eyebrow">Часи</div><h2 class="t">Часи: ${p}%</h2>
       <p class="lead">${us.length} тем про часи з A1 і A2 в одному місці. ${need?`Ще ${need} з них потребують уваги (менше двох зірок).`:'Усі теми про часи мають щонайменше дві зірки.'}</p>
       <span class="meter" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" aria-label="Прогрес за темами про часи"><i style="width:${p}%"></i></span></header>
@@ -3067,7 +3097,7 @@ function statsView(){
   if(ww.length)rec.push(`Слів і фраз для повторення: ${ww.length}. Кнопка нижче складе з них раунд.`);
   if(!rec.length)rec.push(S.ans<30?'Даних ще мало. Виконайте кілька раундів, і тут з’являться слабкі місця.':'Явних слабких місць немає. Продовжуйте за планом або пройдіть перевірку рівня.');
   app.innerHTML=`<div class="wrap">
-    <div class="top"><button class="ghost" data-act="home">← Меню</button></div>
+    ${progTabs('stats')}
     <header class="hero"><div class="eyebrow">Статистика й аналітика</div><h2 class="t">Точність ${acc}%</h2>
       <p class="lead">${S.ans} відповідей · ${dayCount} днів у грі · найкраща серія ${Math.max(S.best||0,streakNow())} · ${fmtM(dM(S.xp))} висоти</p></header>
     <section class="sec"><h2>Що повторити</h2><div class="panel">${rec.map(r=>`<p>${r}</p>`).join('')}
@@ -3125,7 +3155,7 @@ function planView(){
   const dw=n=>{const a=n%10,b=n%100;return (a===1&&b!==11)?'день':(a>=2&&a<=4&&(b<12||b>14))?'дні':'днів';};
   const wk=d=>d<7?d+' '+dw(d):'≈ '+Math.round(d/7)+' тиж.';
   app.innerHTML=`<div class="wrap">
-    <div class="top"><button class="ghost" data-act="home">← Меню</button></div>
+    ${progTabs('plan')}
     <header class="hero"><div class="eyebrow">План і час</div><h2 class="t">≈ ${fmtMin(total)}</h2>
       <p class="lead">Усього на курс A1 → C1 (${UNITS.length} тем, ${WORDS.length} слів). При ${ui.pm} хв на день це ${days} ${dw(days)} (${wk(days)}), якщо займатися щодня.</p></header>
     <section class="sec"><h2>Темп</h2><div class="chips">${Object.keys(SCEN).map(k=>`<button class="chip" data-act="scen" data-s="${k}" aria-pressed="${ui.sc===k}">${SCEN[k].n}</button>`).join('')}</div>
@@ -3161,11 +3191,18 @@ function settingsView(){
   }else voiceBox='<p class="note">Цей браузер не підтримує озвучення.</p>';
   const cl=T?(ttsDenied?'<p class="note">Озвучення Claude вимкнено в дозволах цієї сторінки. Увімкніть його там, щоб повернути голоси Claude.</p>':''):'<p class="note">Голоси Claude тут недоступні (інший браузер, мобільний застосунок або гість без доступу в організацію). Працює голос пристрою.</p>';
   app.innerHTML=`<div class="wrap">
-    <div class="top"><button class="ghost" data-act="home">← Меню</button></div>
-    <header class="hero"><div class="eyebrow">Налаштування</div><h2 class="t">Навчання, голос і синхронізація</h2></header>
+    
+    <header class="hero"><div class="eyebrow">Профіль</div><h2 class="t">Налаштування, акаунт і копія прогресу</h2></header>
+<section class="sec"><h2>Синхронізація</h2><div class="panel">${syncHTML()}
+      ${window.PWA.user?`<p class="note">Ви увійшли як <b>${esc(window.PWA.user.email||window.PWA.user.name)}</b>. Прогрес зберігається у вашому приватному сховищі й підтягується на інших пристроях, де ви увійдете в той самий акаунт. Без мережі гра працює, а зміни відправляться пізніше.</p>
+      <div class="row"><button class="btn small" data-act="syncnow"${SY.ref&&!SY.ro?'':' disabled'}>Синхронізувати зараз</button><button class="btn small" data-act="pwa-out">Вийти</button></div>`
+      :`<p class="note">Увійдіть через Google, і прогрес зберігатиметься в приватному сховищі та підтягуватиметься на інших пристроях. Без входу гра працює, але прогрес лишається лише на цьому пристрої.</p>
+      <div class="row"><button class="btn primary" data-act="pwa-in">Увійти через Google</button></div>`}</div></section>
     <section class="sec"><h2>Розмір тексту</h2><div class="panel">
       <div class="chips">${[[0,'Звичайний'],[1,'Більший'],[2,'Великий']].map(r=>`<button class="chip" data-act="fs" data-v="${r[0]}" aria-pressed="${(SET.fs||0)===r[0]}">${r[1]}</button>`).join('')}</div>
       <p class="note">Збільшує текст і весь інтерфейс уроків, словника й вправ. Нижнє меню лишається незмінним.</p></div></section>
+    <section class="sec"><h2>Масштаб</h2><div class="panel"><div class="chips"><button class="chip" data-act="pwa-zoom" data-z="0" aria-pressed="${!SET.zoom}">Зум вимкнено</button><button class="chip" data-act="pwa-zoom" data-z="1" aria-pressed="${!!SET.zoom}">Дозволити зум</button></div>
+      <p class="note">За замовчуванням збільшення двома пальцями й подвійним дотиком вимкнене, щоб екран не зсувався випадково. Якщо вам треба збільшувати текст, дозвольте зум тут.</p></div></section>
     <section class="sec"><h2>Анімація</h2><div class="panel">
       <div class="chips"><button class="chip" data-act="anim" data-v="1" aria-pressed="${!SET.noanim}">Увімкнена</button><button class="chip" data-act="anim" data-v="0" aria-pressed="${!!SET.noanim}">Вимкнена</button></div>
       <p class="note">Вимкнена анімація прибирає переверт карток, «+10 м», тремтіння хибної відповіді, конфеті й плавні переходи. Якщо вона вимкнена в налаштуваннях пристрою, гра теж її не показує.</p></div></section>
@@ -3196,14 +3233,7 @@ function settingsView(){
     ${(()=>{const n=Object.keys(S.bp||{}).filter(k=>S.bp[k]>0).length;return n?`<section class="sec"><h2>Сховані малюнки</h2><div class="panel"><p class="note">Ви позначили малюнків, що не підходять: ${n}. Вони не показуються в грі.</p><div class="row"><button class="btn small" data-act="badreset">Повернути всі малюнки</button></div></div></section>`:'';})()}
     ${window.PWA?'':xfHTML()}
     <section class="sec"><h2>Скинути прогрес</h2><div class="panel"><p class="note">Видаляє весь прогрес, серію, статистику й ачівки. Дію не можна скасувати.</p><div class="row"><button class="btn small" data-act="reset">Скинути прогрес…</button></div>${confirmHTML()}</div></section>
-    <section class="sec"><h2>Синхронізація</h2><div class="panel">${syncHTML()}
-      ${window.PWA.user?`<p class="note">Ви увійшли як <b>${esc(window.PWA.user.email||window.PWA.user.name)}</b>. Прогрес зберігається у вашому приватному сховищі й підтягується на інших пристроях, де ви увійдете в той самий акаунт. Без мережі гра працює, а зміни відправляться пізніше.</p>
-      <div class="row"><button class="btn small" data-act="syncnow"${SY.ref&&!SY.ro?'':' disabled'}>Синхронізувати зараз</button><button class="btn small" data-act="pwa-out">Вийти</button></div>`
-      :`<p class="note">Увійдіть через Google, і прогрес зберігатиметься в приватному сховищі та підтягуватиметься на інших пристроях. Без входу гра працює, але прогрес лишається лише на цьому пристрої.</p>
-      <div class="row"><button class="btn primary" data-act="pwa-in">Увійти через Google</button></div>`}</div></section>
-    <section class="sec"><h2>Масштаб</h2><div class="panel"><div class="chips"><button class="chip" data-act="pwa-zoom" data-z="0" aria-pressed="${!SET.zoom}">Зум вимкнено</button><button class="chip" data-act="pwa-zoom" data-z="1" aria-pressed="${!!SET.zoom}">Дозволити зум</button></div>
-      <p class="note">За замовчуванням збільшення двома пальцями й подвійним дотиком вимкнене, щоб екран не зсувався випадково. Якщо вам треба збільшувати текст, дозвольте зум тут.</p></div></section>
-    <section class="sec"><h2>Копія у файл</h2><div class="panel"><p class="note">Збережіть прогрес у файл як страховку або для перенесення. Відновлення зливається з поточним прогресом і нічого не стирає.</p>
+        <section class="sec"><h2>Копія у файл</h2><div class="panel"><p class="note">Збережіть прогрес у файл як страховку або для перенесення. Відновлення зливається з поточним прогресом і нічого не стирає.</p>
       <div class="row"><button class="btn small" data-act="pwa-export">Зберегти файл</button><button class="btn small" data-act="pwa-import">Відновити з файлу</button></div>
       <input type="file" id="pwafile" accept=".json,application/json" hidden>
       <h3>Відновити з коду</h3><p class="note">Вставте код, скопійований у версії гри на claude.ai.</p>
@@ -3228,19 +3258,96 @@ async function xfCopy(){
 }
 
 /* ---------- zoom for lesson diagrams ---------- */
-let ZMF=null;
+let ZMF=null,ZV=null;
+const ZM_FIT_ICO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M20 9V5a1 1 0 0 0-1-1h-4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 1-1 1h-4"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>';
+function zmInit(el){
+  const bd=el.querySelector('.zmb'),inn=el.querySelector('.zmin');
+  const st={s:1,x:0,y:0,min:1,max:6,fit:1};
+  const dims=()=>({bw:bd.clientWidth,bh:bd.clientHeight,iw:inn.offsetWidth,ih:inn.offsetHeight});
+  const clampXY=()=>{const d=dims(),w=d.iw*st.s,hh=d.ih*st.s;
+    st.x=w<=d.bw?(d.bw-w)/2:Math.min(0,Math.max(d.bw-w,st.x));
+    st.y=hh<=d.bh?(d.bh-hh)/2:Math.min(0,Math.max(d.bh-hh,st.y));};
+  const apply=()=>{clampXY();inn.style.transform='translate('+st.x+'px,'+st.y+'px) scale('+st.s+')';};
+  const layout=keep=>{
+    const wasFit=Math.abs(st.s-st.fit)<1e-3;
+    inn.style.width=Math.max(160,Math.min(bd.clientWidth-24,900))+'px';
+    const d=dims();
+    st.fit=Math.min(1,(d.bh-16)/d.ih);st.min=st.fit;st.max=Math.max(st.fit*6,3);
+    if(!keep||wasFit)st.s=st.fit;else st.s=Math.min(st.max,Math.max(st.min,st.s));
+    apply();
+  };
+  const zoomAt=(f,cx,cy)=>{
+    const ns=Math.min(st.max,Math.max(st.min,st.s*f)),k=ns/st.s;
+    st.x=cx-(cx-st.x)*k;st.y=cy-(cy-st.y)*k;st.s=ns;apply();
+  };
+  const ctr=()=>({x:bd.clientWidth/2,y:bd.clientHeight/2});
+  const P=new Map();let last=null,moved=0,lastTap=0;
+  const mid=()=>{const v=[...P.values()];return {x:(v[0].x+v[1].x)/2,y:(v[0].y+v[1].y)/2,d:Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y)};};
+  const rel=(x,y)=>{const r=bd.getBoundingClientRect();return {x:x-r.left,y:y-r.top};};
+  bd.addEventListener('pointerdown',e=>{
+    try{bd.setPointerCapture(e.pointerId);}catch(_){}
+    P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(P.size===1){last={x:e.clientX,y:e.clientY};moved=0;}
+    else if(P.size===2){const m=mid();last={x:m.x,y:m.y,d:m.d};moved=99;}
+  });
+  bd.addEventListener('pointermove',e=>{
+    if(!P.has(e.pointerId))return;
+    P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(P.size===1&&last){
+      const dx=e.clientX-last.x,dy=e.clientY-last.y;moved+=Math.abs(dx)+Math.abs(dy);
+      st.x+=dx;st.y+=dy;last={x:e.clientX,y:e.clientY};apply();
+    }else if(P.size===2&&last&&last.d){
+      const m=mid(),r=rel(m.x,m.y);
+      st.x+=m.x-last.x;st.y+=m.y-last.y;
+      zoomAt(m.d/last.d,r.x,r.y);
+      last={x:m.x,y:m.y,d:m.d};
+    }
+  });
+  const up=e=>{
+    if(!P.has(e.pointerId))return;
+    P.delete(e.pointerId);
+    if(P.size===1){const v=[...P.values()][0];last={x:v.x,y:v.y};}
+    else if(P.size===0){
+      if(moved<8&&e.type==='pointerup'){
+        const t=Date.now();
+        if(t-lastTap<320){
+          const r=rel(e.clientX,e.clientY);
+          if(st.s>st.fit*1.4)zoomAt(st.fit/st.s,r.x,r.y);else zoomAt(Math.min(st.max,st.fit*2.6)/st.s,r.x,r.y);
+          lastTap=0;
+        }else lastTap=t;
+      }
+      last=null;
+    }
+  };
+  bd.addEventListener('pointerup',up);bd.addEventListener('pointercancel',up);
+  bd.addEventListener('wheel',e=>{e.preventDefault();const r=rel(e.clientX,e.clientY);zoomAt(Math.exp(-e.deltaY*(e.ctrlKey?0.01:0.0016)),r.x,r.y);},{passive:false});
+  ['gesturestart','gesturechange','gestureend'].forEach(n=>bd.addEventListener(n,e=>e.preventDefault(),{passive:false}));
+  const onResize=()=>layout(true);
+  window.addEventListener('resize',onResize);
+  layout(false);
+  return {
+    in:()=>{const c=ctr();zoomAt(1.4,c.x,c.y);},
+    out:()=>{const c=ctr();zoomAt(1/1.4,c.x,c.y);},
+    fit:()=>{st.s=st.fit;apply();},
+    key:k=>{if(k==='+'||k==='=')this_.in();else if(k==='-'||k==='_')this_.out();else if(k==='0')this_.fit();else return false;return true;},
+    off:()=>window.removeEventListener('resize',onResize)
+  };
+}
+let this_=null;
 function zoomOpen(uid){
   const el=document.getElementById('zm');if(!el)return;
   const svg=uid==='__tl'?timelineSVG():(window.DIAG&&window.DIAG[uid]);if(!svg)return;
   const cap=uid==='__tl'?'Часова лінія: минуле, теперішнє, майбутнє':((window.DIAGCAP||{})[uid]||'Схема');
   el.setAttribute('aria-label',cap);
-  el.innerHTML=`<div class="zmh"><span class="zmt">${esc(cap)}</span><button class="btn small" data-zm="fit">Вписати</button><button class="btn small primary" data-zm="x" id="zmx">Закрити</button></div><div class="zmb" tabindex="0"><div class="zmin${uid==='__tl'?' wide':''}" role="img" aria-label="${esc(cap)}">${svg}</div></div><p class="zmf">Проведіть пальцем, щоб розглянути деталі</p>`;
+  el.innerHTML=`<div class="zmh"><span class="zmt">${esc(cap)}</span><button class="btn small zi" data-zm="out" aria-label="Зменшити">−</button><button class="btn small zi" data-zm="in" aria-label="Збільшити">+</button><button class="btn small zfit" data-zm="fit">${ZM_FIT_ICO}Вписати</button><button class="btn small primary" data-zm="x" id="zmx">Закрити</button></div><div class="zmb" tabindex="0"><div class="zmin" role="img" aria-label="${esc(cap)}">${svg}</div></div><p class="zmf">Двома пальцями змінюйте масштаб, одним пересувайте. Подвійний дотик наближає.</p>`;
   ZMF=document.activeElement;el.hidden=false;document.body.classList.add('zmopen');
-  const b=el.querySelector('.zmb');b.scrollLeft=Math.max(0,(b.scrollWidth-b.clientWidth)/2);
-  const x=el.querySelector('#zmx');if(x)x.focus();
+  if(ZV)ZV.off();
+  ZV=zmInit(el);this_=ZV;
+  const x=el.querySelector('#zmx');if(x)x.focus({preventScroll:true});
 }
 function zoomClose(){
   const el=document.getElementById('zm');if(!el||el.hidden)return;
+  if(ZV){ZV.off();ZV=null;this_=null;}
   el.hidden=true;el.innerHTML='';document.body.classList.remove('zmopen');
   try{if(ZMF&&ZMF.focus)ZMF.focus();}catch(e){}ZMF=null;
 }
@@ -3248,11 +3355,14 @@ function zoomClose(){
   const el=document.getElementById('zm');if(!el)return;
   el.addEventListener('click',e=>{
     const b=e.target.closest('[data-zm]');if(!b)return;
-    if(b.dataset.zm==='x')zoomClose();
-    else{const inn=el.querySelector('.zmin');const fit=inn.classList.toggle('fit');b.textContent=fit?'Збільшити':'Вписати';
-      const bd=el.querySelector('.zmb');bd.scrollLeft=Math.max(0,(bd.scrollWidth-bd.clientWidth)/2);}
+    const k=b.dataset.zm;
+    if(k==='x')zoomClose();else if(ZV&&ZV[k])ZV[k]();
   });
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!el.hidden)zoomClose();});
+  document.addEventListener('keydown',e=>{
+    if(el.hidden)return;
+    if(e.key==='Escape'){zoomClose();return;}
+    if(ZV&&!e.ctrlKey&&!e.metaKey&&ZV.key(e.key))e.preventDefault();
+  });
 })();
 /* ---------- events ---------- */
 [app,document.getElementById('nav')].forEach(host=>host&&host.addEventListener('click',e=>{
@@ -3269,6 +3379,9 @@ function zoomClose(){
     case 'welcome-test':SET.welcomed=true;saveSet();startRound('diag',{level:'A1'});break;
     case 'welcome-skip':SET.welcomed=true;saveSet();home();break;
     case 'path':{const n=nextStep();if(n)runStep(n.s);else pathView();break;}
+    case 'cont':{const n=nextStep();if(n)runStep(n.s);else pathView();break;}
+    case 'cat':catView();break;
+    case 'cattab':ui.cat=b.dataset.t;catView();break;
     case 'pathview':pathView();break;
     case 'pathgo':{const st=stepById(b.dataset.s);if(st)runStep(st);break;}
     case 'lv':levelView(b.dataset.l);break;
