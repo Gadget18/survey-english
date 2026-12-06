@@ -938,6 +938,7 @@ html.fs1 .wrap.qpg{min-height:calc(100dvh / 1.12)}html.fs2 .wrap.qpg{min-height:
 <script src="lessons3.js"></script>
 <script src="units2.js"></script>
 <script src="dict.js"></script>
+<script src="dtx.js"></script>
 <script src="pics.js"></script>
 <script src="verbs.js"></script>
 <script src="trans.js"></script>
@@ -1891,7 +1892,7 @@ function gainPop(gain){
   }catch(_){}
 }
 /* dictation hints by level: A1–A2 one dash per letter, B1–B2 only the number of words, C1+ nothing */
-function dTier(q){const s=(q.item&&q.item.set)||'';return /^(A1|A2)$/.test(s)?'let':/^(C1|C2)$/.test(s)?'none':'words';}
+function dTier(q){const s=(q.item&&q.item.set)||'';return /^(A1|A2)$/.test(s)?'let':/^(B2|C2)$/.test(s)?'none':'words';}
 function patternOf(q){
   if(q.kind==='dict'){
     const ws=q.answer.replace(/[.,!?;:"“”()]/g,'').split(/\s+/).filter(Boolean),t=dTier(q),nb='\u00a0',isL=c=>/[A-Za-z0-9]/.test(c);
@@ -2176,7 +2177,7 @@ function fbHTML(ok,q,gain,extra){
     sayRow=sayBtn(it.en,'Термін')+sayBtn(it.def,'Визначення');
   }else if(it.dict){
     const d=wdiff(dnorm(q.userInp||''),dnorm(it.fullS)),miss=d.cb.filter(x=>!x[1]).map(x=>x[0]);
-    info=`<div class="en">${tapify(esc(it.fullS))}</div>${ok?'':`<div class="dline">Ви написали: ${d.ua.length?d.ua.map(x=>x[1]?esc(x[0]):'<s>'+esc(x[0])+'</s>').join(' '):'(порожньо)'}</div>${miss.length?`<div class="dline">Пропущено або неправильно: ${miss.map(x=>'<mark>'+esc(x)+'</mark>').join(' ')}</div>`:''}`}`;
+    info=`<div class="en">${tapify(esc(it.fullS))}</div>${dictTr(it.fullS)?`<div class="ua">${esc(dictTr(it.fullS))}</div>`:''}${ok?'':`<div class="dline">Ви написали: ${d.ua.length?d.ua.map(x=>x[1]?esc(x[0]):'<s>'+esc(x[0])+'</s>').join(' '):'(порожньо)'}</div>${miss.length?`<div class="dline">Пропущено або неправильно: ${miss.map(x=>'<mark>'+esc(x)+'</mark>').join(' ')}</div>`:''}`}`;
     sayRow=sayBtn(it.fullS,'Слухати')+sayBtn(it.fullS,'Повільно',true);
   }else if(it.verb){
     info=`<div class="en">${esc(it.en)} — ${esc(showV(it.v2))} — ${esc(showV(it.v3))}</div><div class="ua">${esc(it.ua)}</div>`;
@@ -2940,15 +2941,32 @@ function wdiff(u,c){
 const dictOK=t=>{const n=t.split(' ').length;return n>=4&&n<=18&&!/[0-9%()\/\u0400-\u04FF@#=<>→…_\[\]]/.test(t)&&/^[A-Z]/.test(t)&&/[.!?]$/.test(t);};
 const dictSets=()=>LV.map(l=>({id:l.id,n:'Рівень '+l.id,d:l.name+': речення зі слів і вправ рівня.'})).concat([{id:'acad',n:'Наукові речення',d:'Звороти з розділів наукової англійської.'},{id:'read',n:'Речення з текстів',d:'Речення з текстів для читання.'},{id:'talk',n:'Репліки з діалогів',d:'Репліки з діалогів на щоденні теми.'},{id:'phd',n:'Відповіді для співбесіди',d:'Фрази й відповіді для співбесіди та захисту.'}]);
 const dictCache={};
+const DTR={};
+function dictTr(t){
+  if(DTR[t])return DTR[t];
+  if(window.DTX&&window.DTX[t])return window.DTX[t];
+  try{dictSets().forEach(s=>dictPool(s.id));}catch(e){}
+  return DTR[t]||'';
+}
 function dictPool(set){
   if(dictCache[set])return dictCache[set];
-  const out=new Set();const add=t=>{t=String(t||'').replace(/\s+/g,' ').trim();if(dictOK(t))out.add(t);};
-  const fromUnits=us=>us.forEach(u=>u.items.forEach(it=>{if(it.p)it.p.forEach(add);else{try{add(buildGram(it).item.fullS);}catch(e){}}}));
+  const out=new Set();const add=(t,ua)=>{t=String(t||'').replace(/\s+/g,' ').trim();if(dictOK(t)){out.add(t);if(ua&&!DTR[t])DTR[t]=String(ua).replace(/\s+/g,' ').trim();}};
+  const trOf=it=>{const ix=parseInt(String(it.id).split('#')[1],10),tt=window.TR&&window.TR[it.unit];return tt&&tt[ix]||'';};
+  const fromUnits=us=>us.forEach(u=>u.items.forEach(it=>{if(it.p)it.p.forEach(x=>add(x));else{try{add(buildGram(it).item.fullS,trOf(it));}catch(e){}}}));
+  const txt=s=>s.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+  const fromText=(us,dropB)=>us.forEach(u=>{
+    const en=(dropB?u.en.replace(/<b>[^<]*<\/b>/g,' '):u.en).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
+    const ss=en.match(/[^.!?]+[.!?]/g)||[];
+    const uk=(dropB?(u.uk||'').replace(/<b>[^<]*<\/b>/g,' '):(u.uk||'')).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
+    const us2=uk.match(/[^.!?]+[.!?]/g)||[];
+    const same=ss.length&&ss.length===us2.length;
+    ss.forEach((s,i)=>add(s,same?us2[i]:''));
+  });
   if(set==='acad')fromUnits(TUN.acad||[]);
   else if(set==='phd')fromUnits(TUN.phd||[]);
-  else if(set==='talk')(TUN.talk||[]).forEach(u=>(u.en.replace(/<b>[^<]*<\/b>/g,' ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').match(/[^.!?]+[.!?]/g)||[]).forEach(add));
-  else if(set==='read')(TUN.read||[]).forEach(u=>(u.en.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').match(/[^.!?]+[.!?]/g)||[]).forEach(add));
-  else{WORDS.filter(w=>w.lv===set).forEach(w=>add(full(w.ex)));fromUnits(unitsOf(set));}
+  else if(set==='talk')fromText(TUN.talk||[],true);
+  else if(set==='read')fromText(TUN.read||[],false);
+  else{WORDS.filter(w=>w.lv===set).forEach(w=>add(full(w.ex),w.exUa));fromUnits(unitsOf(set));}
   return (dictCache[set]=[...out]);
 }
 const hashS=t=>{let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return 'd:'+(h>>>0).toString(36);};
