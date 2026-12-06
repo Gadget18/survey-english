@@ -1141,7 +1141,7 @@ function pwaInstallHTML(){
 document.addEventListener('change',e=>{const f=e.target;if(f&&f.id==='pwafile'&&f.files&&f.files[0]){pwaImport(f.files[0]);f.value='';}});
 window.PWA.onInstallReady=()=>{if(view==='set')settingsView();};
 async function initSync(){
-  if(window.PWA){window.PWA.onChange(u=>{stopSync();if(!u){setSy('out');if(view==='set')settingsView();return;}startPwaSync(u);});return;}
+  if(window.PWA){window.PWA.onChange(u=>{stopSync();if(!u){setSy('out');if(view==='set')settingsView();return;}startPwaSync(u);if(view==='auth')pwaGo();});return;}
   if(!(window.claude&&window.claude.use))return;
   setSy('connecting');
   let db=null,user=null;
@@ -3188,17 +3188,9 @@ function settingsView(){
 /* ---------- transfer of progress (file or code) ---------- */
 const xfCode=()=>JSON.stringify({app:'survey-english',v:2,t:Date.now(),s:JSON.stringify(S)});
 function xfHTML(){
-  return `<section class="sec"><h2>Перенесення прогресу</h2><div class="panel"><p class="note">Збережіть прогрес у файл або скопіюйте код. Це резервна копія, а ще так прогрес можна перенести в застосунок на телефоні.</p>
-    <div class="row"><button class="btn small" data-act="xf-file">Зберегти файл</button><button class="btn small" data-act="xf-copy">Показати код</button></div>
+  return `<section class="sec"><h2>Перенесення прогресу</h2><div class="panel"><p class="note">Скопіюйте код прогресу, щоб мати резервну копію або перенести прогрес в застосунок на телефоні.</p>
+    <div class="row"><button class="btn small" data-act="xf-copy">Скопіювати код прогресу</button></div>
     ${ui.xf?`<textarea class="xfbox" id="xfcode" readonly rows="5" aria-label="Код прогресу" spellcheck="false">${esc(ui.xf)}</textarea><p class="note">${ui.xfmsg||''}</p>`:''}</div></section>`;
-}
-function xfFile(){
-  try{
-    const blob=new Blob([xfCode()],{type:'application/json'});
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='survey-english-progress-'+dkey()+'.json';
-    document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);
-    toastMsg('Файл збережено. Якщо він не зʼявився, натисніть «Показати код».');
-  }catch(e){toastMsg('Не вдалося зберегти файл. Натисніть «Показати код».');}
 }
 async function xfCopy(){
   const c=xfCode();ui.xf=c;ui.xfmsg='Натисніть на поле, виділіть усе й скопіюйте.';
@@ -3292,7 +3284,6 @@ function zoomClose(){
     case 'stats':statsView();break;
     case 'plan':planView();break;
     case 'settings':goalMsg='';settingsView();break;
-    case 'xf-file':xfFile();break;
     case 'xf-copy':xfCopy();break;
     case 'scen':ui.sc=b.dataset.s;planView();break;
     case 'pm':ui.pm=+b.dataset.m;planView();break;
@@ -3309,6 +3300,8 @@ function zoomClose(){
     case 'sample-acc':say(SAMPLE,false,b.dataset.a);break;
     case 'pwa-in':pwaSignIn();break;
     case 'pwa-out':window.PWA.signOut();break;
+    case 'auth-in':pwaSignIn();break;
+    case 'auth-skip':SET.authSkip=true;saveSet();pwaGo();break;
     case 'pwa-export':pwaExport();break;
     case 'pwa-import':{const f=$('#pwafile');if(f)f.click();break;}
     case 'pwa-paste':{const t=$('#pwacode');if(t&&t.value.trim())pwaImportText(t.value);else toastMsg('Спершу вставте код у поле.');break;}
@@ -3470,6 +3463,27 @@ function initTts(){
     if(view==='set')settingsView();
   }).catch(()=>{});
 }
+function pwaGo(){if(!SET.welcomed&&!S.ans&&!S.diag&&!Object.keys(S.units).length)welcomeView();else home();}
+function pwaBoot(){
+  const P=window.PWA;
+  const decide=()=>{if(P.user||SET.authSkip)pwaGo();else authView();};
+  if(P.ready){decide();return;}
+  app.innerHTML='<div class="wrap"><p class="note" style="margin-top:40vh;text-align:center">Завантаження…</p></div>';
+  let done=false;const fin=()=>{if(done)return;done=true;decide();};
+  P.onChange(()=>fin());setTimeout(fin,2500);
+}
+function authView(){
+  view='auth';speechCancel();
+  app.innerHTML=`<div class="wrap">
+    <header class="hero"><div class="herotop">${sloganHTML()}</div>
+      <h1>Survey English</h1>
+      <p class="lead">Увійдіть через Google, і прогрес зберігатиметься та підтягуватиметься на всіх ваших пристроях. Гра працює й без входу, а увійти можна пізніше в налаштуваннях.</p></header>
+    <section class="sec"><div class="missions">
+      <button class="mission feature" data-act="auth-in"><span class="mname">Увійти через Google</span><span class="mdesc">Прогрес синхронізується між телефоном і комп’ютером.</span><span class="mmeta">Інтернет потрібен лише для входу</span></button>
+      <button class="mission" data-act="auth-skip"><span class="mname">Грати без входу</span><span class="mdesc">Прогрес зберігається лише на цьому пристрої. Гра працює без інтернету.</span><span class="mmeta">Увійти можна пізніше в налаштуваннях</span></button>
+    </div></section></div>`;
+  window.scrollTo(0,0);
+}
 function welcomeView(){
   view='welcome';speechCancel();
   app.innerHTML=`<div class="wrap">
@@ -3486,7 +3500,7 @@ function start(data){
   load(data);loadSet();applyAnim();applyFs();
   try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(()=>({S}));}catch(e){}
   if(devOK){try{speechSynthesis.onvoiceschanged=()=>{if(view==='set')settingsView();};}catch(e){}}
-  if(!SET.welcomed&&!S.ans&&!S.diag&&!Object.keys(S.units).length)welcomeView();else home();
+  pwaBoot();
   wireSyncLifecycle();initTts();initSync();
 }
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(start);
