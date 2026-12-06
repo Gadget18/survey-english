@@ -1408,7 +1408,28 @@ let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,go
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}GOAL=clampGoal(SET.goal||24);}
 function saveSet(){try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}
 const canVib=()=>{try{return typeof navigator.vibrate==='function';}catch(e){return false;}};
-function vib(p){if(SET.novib)return;try{if(canVib())navigator.vibrate(p);}catch(e){}}
+const isIOS=(()=>{try{return /iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);}catch(e){return false;}})();
+let _hx=null;
+function iosTap(){
+  try{
+    if(!_hx){
+      const l=document.createElement('label');l.setAttribute('aria-hidden','true');l.style.display='none';
+      const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;
+      l.appendChild(i);document.body.appendChild(l);_hx=l;
+    }
+    _hx.click();
+  }catch(e){}
+}
+function vib(p){
+  if(SET.novib)return;
+  try{
+    if(canVib()){navigator.vibrate(p);return;}
+    if(isIOS){
+      const a=Array.isArray(p)?p:[p];let t=0,n=0;
+      for(let k=0;k<a.length&&n<5;k+=2){const at=t;n++;if(at===0)iosTap();else setTimeout(iosTap,Math.min(at,420));t+=a[k]+(a[k+1]||0);}
+    }
+  }catch(e){}
+}
 function applyTheme(){try{const r=document.documentElement;if(SET.theme==='light'||SET.theme==='dark')r.setAttribute('data-theme',SET.theme);else r.removeAttribute('data-theme');}catch(e){}}
 function applyFs(){try{const c=document.documentElement.classList;c.remove('fs1','fs2');if(SET.fs===1||SET.fs===2)c.add('fs'+SET.fs);}catch(e){}}
 function applyAnim(){try{document.documentElement.classList.toggle('noanim',!!SET.noanim);}catch(e){}}
@@ -1429,14 +1450,25 @@ function devPick(acc){
   if(chosen)return chosen;
   return best('en-US')||vs.slice().sort((a,b)=>vq(b)-vq(a))[0];
 }
+function slowParts(text){
+  const out=[];
+  String(text).split(/(?<=[.,;:!?])\s+/).forEach(seg=>{
+    const w=seg.split(/\s+/).filter(Boolean);
+    for(let i=0;i<w.length;){const n=(w.length-i===4)?2:Math.min(3,w.length-i);out.push(w.slice(i,i+n).join(' '));i+=n;}
+  });
+  return out.length?out:[String(text)];
+}
 function deviceSay(text,slow,acc){
   if(!devOK)return;
   try{
     speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(text),v=devPick(acc);
-    u.lang=acc||(v&&v.lang)||'en-US';if(v)u.voice=v;
-    u.rate=slow?0.6:0.9*SET.rate;
-    speechSynthesis.speak(u);
+    const v=devPick(acc);
+    (slow?slowParts(text):[text]).forEach(part=>{
+      const u=new SpeechSynthesisUtterance(part);
+      u.lang=acc||(v&&v.lang)||'en-US';if(v)u.voice=v;
+      u.rate=slow?0.5:0.9*SET.rate;
+      speechSynthesis.speak(u);
+    });
   }catch(e){}
 }
 function ttsErr(e){
@@ -1447,7 +1479,10 @@ function ttsErr(e){
 function say(text,slow,acc){
   const eng=effEng();
   if(eng==='claude'){
-    try{T.speak(text,{voice:SET.cv,rate:slow?0.7:SET.rate,language:'en'}).catch(ttsErr);}catch(e){}
+    try{
+      if(slow)T.speak(slowParts(text).map(t=>({text:t,voice:SET.cv,rate:0.7,language:'en'}))).catch(ttsErr);
+      else T.speak(text,{voice:SET.cv,rate:SET.rate,language:'en'}).catch(ttsErr);
+    }catch(e){}
   }else if(eng==='device')deviceSay(text,slow,acc);
 }
 function speechCancel(){
@@ -2980,7 +3015,8 @@ function startDict(set){
   const short=dShort();
   if(short){const sp=pool.filter(t=>t.split(' ').length<=8);if(sp.length>=5)pool=sp;}
   if(pool.length<4){toastMsg('Для цього набору поки замало речень.');return;}
-  const qs=pickN(pool,short?5:8).map(t=>mk(buildDict,{id:hashS(t),dict:true,en:t,ua:'',fullS:t,set}));
+  const dn=/^(A1|A2)$/.test(set)?6:8;
+  const qs=pickN(pool,short?Math.min(5,dn):dn).map(t=>mk(buildDict,{id:hashS(t),dict:true,en:t,ua:'',fullS:t,set}));
   begin('dict',qs,{lvk:null,pool:set});
 }
 function dictView(){
@@ -3211,27 +3247,48 @@ const SCEN={
   real:{n:'Реалістично',d:'Усі рівні пройдено на 80% і вище, частину тем доведеться повторити.',rounds:[2,2.5,2.5,3,3],vf:.7,wm:1,phr:0},
   full:{n:'Повністю',d:'Усі теми на 3 зірки, усі слова закріплено, фрази теж.',rounds:[3,3,3.5,4,4],vf:1,wm:1.3,phr:.7}
 };
-function planLv(lv,sc,i){
-  const us=unitsOf(lv).length,ws=wordsOf(lv).length,rt=10*PLAN_SEC[lv]/60;
-  return us*(PLAN_LES[lv]+sc.rounds[i]*rt)+ws*sc.vf*sc.wm;
+function planParts(lv,sc,i){
+  const rt=10*PLAN_SEC[lv]/60;
+  return {pu:PLAN_LES[lv]+sc.rounds[i]*rt,pw:sc.vf*sc.wm};
+}
+function planLv(lv,sc,i){const p=planParts(lv,sc,i);return unitsOf(lv).length*p.pu+wordsOf(lv).length*p.pw;}
+/* minutes still needed: grammar by stars left, words by boxes left (each at its own time weight) */
+function planLeft(lv,sc,i){
+  const p=planParts(lv,sc,i);
+  const ru=unitsOf(lv).reduce((s,u)=>s+(1-stars(u)/3),0);
+  const rw=wordsOf(lv).reduce((s,w)=>s+(1-Math.min(S.box[w.id]||0,3)/3),0);
+  return ru*p.pu+rw*p.pw;
 }
 const fmtMin=m=>{m=Math.max(5,Math.round(m/5)*5);const h=Math.floor(m/60),r=m%60;return h?(h+' год'+(r?' '+r+' хв':'')):(r+' хв');};
+const dwk=n=>{const a=n%10,b=n%100;return (a===1&&b!==11)?'тиждень':(a>=2&&a<=4&&(b<12||b>14))?'тижні':'тижнів';};
+const dwF=n=>{const a=n%10,b=n%100;return (a===1&&b!==11)?'день':(a>=2&&a<=4&&(b<12||b>14))?'дні':'днів';};
 function prepHTML(sc){
-  const u1=unitsOf('A1'),u2=unitsOf('A2');
-  const split=(arr,n)=>{const out=[];let i=0;for(let d=0;d<n;d++){const k=Math.ceil((arr.length-i)/(n-d));out.push(arr.slice(i,i+k));i+=k;}return out;};
-  const rt=lv=>10*PLAN_SEC[lv]/60;
-  const w1=Math.ceil(wordsOf('A1').length/6),w2=Math.ceil(wordsOf('A2').length/6),vv=Math.ceil(VERBS.length/12);
-  const days=[];
-  split(u1,6).forEach(us=>days.push({us,lv:'A1',w:w1,i:0}));
-  split(u2,6).forEach(us=>days.push({us,lv:'A2',w:w2,i:1}));
-  const dm=d=>d.us.reduce((a,u)=>a+PLAN_LES[d.lv]+sc.rounds[d.i]*rt(d.lv),0)+(d.w+vv)*sc.vf*sc.wm;
-  const tot=days.reduce((a,d)=>a+dm(d),0)+2*25;
-  const rows=days.map((d,k)=>`<li><span><b>День ${k+1}</b> · ${d.us.map(u=>esc(u.t)).join('; ')}<br><span class="mute">+ ${d.w} слів ${d.lv}, ${vv} дієслів</span></span><span>≈ ${fmtMin(dm(d))}</span></li>`).join('')
-   +`<li><span><b>День 13</b> · Повторення: «Часи: мікс», слабкі теми, повторення на сьогодні</span><span>≈ ${fmtMin(25)}</span></li>`
-   +`<li><span><b>День 14</b> · Перевірка рівня A1 і A2, добір прогалин</span><span>≈ ${fmtMin(25)}</span></li>`;
-  return `<section class="sec"><h2>До курсів A2: 14 днів</h2><div class="panel">
-    <p class="note">Весь A1 (${u1.length} тем, ${wordsOf('A1').length} слів) і весь A2 (${u2.length} тем, ${wordsOf('A2').length} слів) плюс ${VERBS.length} неправильних дієслів. Разом ≈ ${fmtMin(tot)}, у середньому ≈ ${fmtMin(tot/14)} на день у темпі «${esc(sc.n)}».</p>
-    <ul class="mlist">${rows}</ul>
+  const pm=ui.pm;
+  const vl=VERBS.filter(v=>(S.box[v.id]||0)<3).length,vm=vl*sc.vf*sc.wm;
+  const items=[];
+  [['A1',0],['A2',1]].forEach(([lv,i])=>{
+    const p=planParts(lv,sc,i);
+    const us=unitsOf(lv).filter(u=>stars(u)<3);
+    const rw=wordsOf(lv).filter(w=>(S.box[w.id]||0)<3).reduce((s,w)=>s+(1-Math.min(S.box[w.id]||0,3)/3),0);
+    const wm=rw*p.pw;
+    if(us.length)us.forEach(u=>items.push({t:u.t,m:p.pu*(1-stars(u)/3)+wm/us.length}));
+    else if(wm>1)items.push({t:'Слова '+lv,m:wm});
+  });
+  if(!items.length)return `<section class="sec"><h2>Перші два рівні: A1 і A2</h2><div class="panel"><p class="note">Усі теми й слова A1 та A2 вже пройдено. Залишилось пройти перевірку рівня й рухатися далі.</p></div></section>`;
+  const vper=vm/items.length;items.forEach(x=>{x.m+=vper;});
+  items.push({t:'Перевірка рівня A1 і A2',m:16});
+  let acc=0;items.forEach(it=>{it.s=acc;acc+=it.m;});
+  const tot=acc,nd=Math.max(1,Math.ceil(tot/pm)),wl=pm*7,nw=Math.ceil(tot/wl);
+  const rows=Array.from({length:Math.min(nw,4)},(_,k)=>{
+    const ts=items.filter(it=>it.s>=k*wl&&it.s<(k+1)*wl).map(it=>it.t);
+    const m=Math.min(wl,tot-k*wl),from=k*7+1,to=Math.min(nd,k*7+7);
+    const list=ts.length>6?ts.slice(0,6).map(esc).join('; ')+' і ще '+(ts.length-6):ts.map(esc).join('; ')||'продовження попередніх тем';
+    return `<li><span><b>${to>from?'Дні '+from+'–'+to:'День '+from}</b> · ${list}</span><span>≈ ${fmtMin(m)}</span></li>`;
+  }).join('');
+  const more=nw>4?`<p class="note">Далі ще ${nw-4} ${dwk(nw-4)} за тим самим порядком: теми по черзі, поки не буде пройдено весь A1 і A2.</p>`:'';
+  return `<section class="sec"><h2>Перші два рівні: A1 і A2</h2><div class="panel">
+    <p class="note">Те, що ще не пройдено в A1 (${unitsOf('A1').filter(u=>stars(u)<3).length} тем) і A2 (${unitsOf('A2').filter(u=>stars(u)<3).length} тем), слова цих рівнів і ${vl} неправильних дієслів. Разом ≈ ${fmtMin(tot)}: це ${nd} ${dwF(nd)} при ${pm} хв на день. Графік складено під обраний вище темп: у тиждень вміщається ≈ ${fmtMin(wl)}, а велика тема може тривати кілька днів.</p>
+    <ul class="mlist">${rows}</ul>${more}
     <p class="note">Теми про часи (Present, Past, Perfect, Future) повторюйте щодня в розділі «Часи». Це найплутаніша частина, і там мікс-раунд працює краще за окремі теми.</p></div></section>`;
 }
 function planView(){
@@ -3240,24 +3297,24 @@ function planView(){
   const per=LV.map((l,i)=>planLv(l.id,sc,i));
   const phr=PHR.length*sc.phr;
   const total=per.reduce((a,b)=>a+b,0)+phr;
-  const left=LV.reduce((a,l,i)=>a+per[i]*(1-Math.min(100,lvPct(l.id))/100),0)+phr*(1-knownPhr()/PHR.length);
+  const left=LV.reduce((a,l,i)=>a+planLeft(l.id,sc,i),0)+phr*(1-knownPhr()/PHR.length);
   const days=Math.ceil(total/ui.pm),dl=Math.ceil(left/ui.pm);
-  const dw=n=>{const a=n%10,b=n%100;return (a===1&&b!==11)?'день':(a>=2&&a<=4&&(b<12||b>14))?'дні':'днів';};
+  const dw=dwF;
   const wk=d=>d<7?d+' '+dw(d):'≈ '+Math.round(d/7)+' тиж.';
   app.innerHTML=`<div class="wrap">
     ${progTabs('plan')}
     <header class="hero"><div class="eyebrow">План і час</div><h2 class="t">≈ ${fmtMin(total)}</h2>
-      <p class="lead">Усього на курс A1 → C1 (${UNITS.length} тем, ${WORDS.length} слів). При ${ui.pm} хв на день це ${days} ${dw(days)} (${wk(days)}), якщо займатися щодня.</p></header>
+      <p class="lead">Усього на курс A1 → C1 (${UNITS.length} тем, ${WORDS.length} слів). При ${ui.pm} хв на день це ${days} ${dw(days)} (${wk(days)}), якщо займатися щодня. Уже пройдено близько ${Math.round(100*(1-left/total))}%, залишилось ≈ ${fmtMin(left)} (${dl} ${dw(dl)}).</p></header>
     <section class="sec"><h2>Темп</h2><div class="chips">${Object.keys(SCEN).map(k=>`<button class="chip" data-act="scen" data-s="${k}" aria-pressed="${ui.sc===k}">${SCEN[k].n}</button>`).join('')}</div>
       <p class="note">${SCEN[ui.sc].d}</p></section>
     <section class="sec"><h2>Хвилин на день</h2><div class="chips">${[15,25,40,60].map(m=>`<button class="chip" data-act="pm" data-m="${m}" aria-pressed="${ui.pm===m}">${m} хв</button>`).join('')}</div></section>
     ${prepHTML(sc)}
-    <section class="sec"><h2>По рівнях</h2><ul class="mlist">${LV.map((l,i)=>`<li><span>${l.id} · ${esc(l.name)}</span><span>${fmtMin(per[i])} · ${Math.ceil(per[i]/ui.pm)} дн.</span></li>`).join('')}
+    <section class="sec"><h2>По рівнях</h2><ul class="mlist">${LV.map((l,i)=>`<li><span>${l.id} · ${esc(l.name)}</span><span>${fmtMin(per[i])} · ${Math.ceil(per[i]/ui.pm)} дн.${planLeft(l.id,sc,i)<per[i]-1?' · лишилось '+fmtMin(planLeft(l.id,sc,i)):''}</span></li>`).join('')}
       ${phr?`<li><span>Фрази для пар</span><span>${fmtMin(phr)}</span></li>`:''}
       <li class="tot"><span>Разом</span><span>${fmtMin(total)} · ${days} дн.</span></li>
       <li><span>Ще залишилось</span><span>${fmtMin(left)} · ${dl} дн.</span></li></ul></section>
     <section class="sec"><h2>Із чого складено оцінку</h2><div class="panel">
-      <p class="note">Одне питання займає 20–40 секунд залежно від рівня (від A1 до C1). Раунд теми це 8 питань плюс повтори помилок. Урок з правилом читається 2–4 хвилини. Слово закріплюється за 3–4 повтори, у середньому це близько хвилини на слово.</p>
+      <p class="note">Одне питання займає 20–40 секунд залежно від рівня (від A1 до C1). Раунд теми це 8 питань плюс повтори помилок. Урок з правилом читається 2–4 хвилини. Слово закріплюється за 3–4 повтори, у середньому це близько хвилини на слово. Для порівняння: денна норма в профілі (${GOAL} завдань) займає ≈ ${fmtMin(GOAL*0.45)}, тому для плану нижче можна обрати 15 або 25 хв на день.</p>
       <p class="note">Перевірка рівня (діагностика) займає ≈ 8 хвилин на рівень, у загальний час не входить. Оцінка орієнтовна: у кого база сильніша, той пройде швидше, а за слабкої бази раундів буде більше.</p></div></section></div>`;
   window.scrollTo(0,0);
 }
@@ -3301,7 +3358,7 @@ function settingsView(){
       <p class="note">Вимкнена анімація прибирає переверт карток, «+10 м», тремтіння хибної відповіді, конфеті й плавні переходи. Якщо вона вимкнена в налаштуваннях пристрою, гра теж її не показує.</p></div></section>
     <section class="sec"><h2>Вібрація</h2><div class="panel">
       <div class="chips"><button class="chip" data-act="vib" data-v="1" aria-pressed="${!SET.novib}">Увімкнена</button><button class="chip" data-act="vib" data-v="0" aria-pressed="${!!SET.novib}">Вимкнена</button></div>
-      <p class="note">Коротка вібрація на правильну й хибну відповідь, на серію з 3, 5 і 10 правильних, на нову ачівку та на завершення рівня.${canVib()?'':' Цей пристрій або браузер вібрацію не підтримує (наприклад, iPhone), тому перемикач тут нічого не змінить.'}</p></div></section>
+      <p class="note">Коротка вібрація на правильну й хибну відповідь, на серію з 3, 5 і 10 правильних, на нову ачівку та на завершення рівня.${canVib()?"":(isIOS?" На iPhone це легкий тактильний відгук (потрібен iOS 18 і ввімкнені «Звуки та тактильні сигнали» в налаштуваннях). Старіші версії iOS вібрацію сайтам не дають.":" Цей пристрій або браузер вібрацію не підтримує, тому перемикач тут нічого не змінить.")}</p></div></section>
     <section class="sec"><h2>Інтенсивність навчання</h2><div class="panel">
       <div class="chips">${[[12,'Легка · 12'],[24,'Звичайна · 24'],[40,'Інтенсивна · 40'],[60,'Марафон · 60']].map(r=>`<button class="chip" data-act="goalset" data-v="${r[0]}" aria-pressed="${GOAL===r[0]}">${r[1]}</button>`).join('')}</div>
       <h3>Своя кількість</h3>
