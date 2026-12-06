@@ -516,7 +516,7 @@ window.LEX_TR={
 "in the north-east of …, along the river, close to the border, at an altitude of 200 m.": "на північному сході…, уздовж річки, поблизу кордону, на висоті 200 м.",
 "As the map shows, … / It can be seen that … / Note that …": "Як показує мапа, … / Видно, що… / Зверніть увагу, що…",
 "The line rises steeply / levels off after 2015.": "Лінія круто піднімається / вирівнюється після 2015 року.",
-"My name is … I am a PhD applicant in geodesy and land management at Taras Shevchenko National University of Kyiv.": "Мене звати… Я здобувач PhD з геодезії та землеустрою в Київському національному університеті імені Тараса Шевченка.",
+"My name is … I am a PhD applicant in geodesy and land management at … University.": "Мене звати… Я здобувач PhD з геодезії та землеустрою в університеті …",
 "Mining has left large areas of degraded land. Decision-makers need to know where to start restoration.": "Видобуток залишив великі площі деградованих земель. Особи, що ухвалюють рішення, мають знати, з чого почати відновлення.",
 "I propose a method that combines satellite and UAV imagery with cadastral data.": "Я пропоную метод, що поєднує супутникові та БПЛА-знімки з кадастровими даними.",
 "This will help local authorities to use limited funds more effectively.": "Це допоможе місцевій владі ефективніше використовувати обмежені кошти.",

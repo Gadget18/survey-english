@@ -13,6 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Survey English">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>try{var t=JSON.parse(localStorage.getItem('survey-english-set')||'{}').theme;if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 <title>Survey English</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
@@ -252,7 +253,7 @@ h2.t{font:800 30px/1.1 var(--display);letter-spacing:-.025em;text-wrap:balance}
 .lesson i{font-style:normal;font-weight:600;color:var(--teal)}
 .lesson .lh{margin:14px 0 6px;font:700 13px var(--body);letter-spacing:.02em;color:var(--mute)}
 .lesson table.lt{width:100%;border-collapse:collapse;margin:0 0 12px;font-size:13.5px;line-height:1.4}
-.lesson table.lt th,.lesson table.lt td{border:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+.lesson table.lt th,.lesson table.lt td{border:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
 .lesson table.lt th{background:var(--paper);font-weight:700}
 .lesson .err{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:var(--bad-bg);color:var(--ink)}
 .lesson .err p{margin:0 0 6px}.lesson .err p:last-child{margin:0}
@@ -415,7 +416,7 @@ h2.t{font:800 30px/1.1 var(--display);letter-spacing:-.025em;text-wrap:balance}
 .tsub{margin:16px 0 4px;font-size:15px;color:var(--mute);font-weight:700}
 /* tap-a-word */
 .tw{border-bottom:0;cursor:pointer;border-radius:3px}
-.lesson .sfx,.sfx{text-decoration:underline;text-decoration-color:currentColor;text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-skip-ink:none}
+.lesson .sfx,.sfx{text-decoration:underline;text-decoration-color:currentColor;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-skip-ink:none}
 .tw:hover,.tw.on{background:var(--yellow);color:var(--on-yellow)}
 .q .tw,#fb .tw{border-bottom:0}
 .wp{position:fixed;left:50%;bottom:calc(var(--navh) + 12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 24px));z-index:40;background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:24px;padding:14px 18px 16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 22px 50px -16px rgba(15,26,60,.55)}
@@ -440,14 +441,14 @@ h2.t{font:800 30px/1.1 var(--display);letter-spacing:-.025em;text-wrap:balance}
 /* bottom navigation */
 #nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
 #nav[hidden]{display:none}
-#nav .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+#nav .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
 #nav button{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;padding:4px 2px;color:var(--mute);font:600 11.5px/1.2 var(--body);min-height:56px;border-radius:14px}
 #nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;padding:0}
 #nav button .ic{display:grid;place-items:center;width:52px;height:30px;border-radius:15px;transition:background .15s}
 #nav .in{align-items:end}
 #nav button.go{color:var(--ink);font-weight:700;gap:0;padding-top:0;overflow:visible}
-#nav button.go .ic{width:58px;height:58px;border-radius:50%;margin-top:-24px;margin-bottom:3px;background:linear-gradient(135deg,#ffd75e,var(--yellow));color:var(--on-yellow);box-shadow:0 10px 22px -8px rgba(255,170,0,.8),0 0 0 5px var(--card);transition:transform .12s}
-#nav button.go svg{width:26px;height:26px;fill:currentColor;stroke:none;margin-left:3px}
+#nav button.go .ic{width:62px;height:62px;border-radius:50%;margin-top:-14px;margin-bottom:1px;background:linear-gradient(135deg,#ffd75e,var(--yellow));color:var(--on-yellow);box-shadow:0 10px 22px -8px rgba(255,170,0,.8),0 0 0 5px var(--card);transition:transform .12s}
+#nav button.go svg{width:36px;height:36px;fill:currentColor;stroke:none;margin-left:3px}
 #nav button.go:active .ic{transform:scale(.93)}
 @media (max-width:360px){#nav button{font-size:10px}#nav button .ic{width:46px}}
 #nav button[aria-current="page"]{color:var(--blue)}
@@ -541,9 +542,9 @@ h2.t{font:800 30px/1.1 var(--display);letter-spacing:-.025em;text-wrap:balance}
 .card.wc .wpic .pic{font-size:88px}
 .card.wc .wpic .pic.svg svg{width:210px;height:140px;border-radius:20px}
 .card.wc.back .big~.big{color:var(--lc,var(--blue))}
-.card.wc.fl{animation:cardflip .36s ease-out;transform-origin:50% 50%}
+.card.wc.flp{animation:cardflip .36s ease-out;transform-origin:50% 50%}
 @keyframes cardflip{from{transform:perspective(900px) rotateY(-78deg);opacity:.25}to{transform:perspective(900px) rotateY(0);opacity:1}}
-@media (prefers-reduced-motion:reduce){.card.wc.fl{animation:none}}
+@media (prefers-reduced-motion:reduce){.card.wc.flp{animation:none}}
 
 /* animation off switch */
 .noanim *,.noanim *::before,.noanim *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
@@ -1398,6 +1399,7 @@ function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign
 function saveSet(){try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}
 const canVib=()=>{try{return typeof navigator.vibrate==='function';}catch(e){return false;}};
 function vib(p){if(SET.novib)return;try{if(canVib())navigator.vibrate(p);}catch(e){}}
+function applyTheme(){try{const r=document.documentElement;if(SET.theme==='light'||SET.theme==='dark')r.setAttribute('data-theme',SET.theme);else r.removeAttribute('data-theme');}catch(e){}}
 function applyFs(){try{const c=document.documentElement.classList;c.remove('fs1','fs2');if(SET.fs===1||SET.fs===2)c.add('fs'+SET.fs);}catch(e){}}
 function applyAnim(){try{document.documentElement.classList.toggle('noanim',!!SET.noanim);}catch(e){}}
 const CV=[['buttery','Buttery'],['airy','Airy'],['glassy','Glassy'],['rounded','Rounded']];
@@ -2221,7 +2223,7 @@ function renderCard(){
     :`<button class="btn primary block" data-act="flip">Показати переклад</button>`;
   app.innerHTML=`<div class="wrap">
     <div class="top"><button class="ghost" data-act="home" aria-label="Вийти в меню">← Меню</button><div class="bar">${seg}</div><div class="combo">${R.i+1}/${R.n}</div></div>
-    <section class="card wc${R.flipped?' back':''}${R.anim?' fl':''} l-${w.lv||''}"${R.flipped?'':' data-act="flip" role="button" tabindex="0" aria-label="Показати переклад"'}><div class="tag">${w.lv?`<span class="lvp">${esc(w.lv)}</span>`:''}${w.gloss?esc(GCATBY[w.cat].n)+' · термін':w.verb?'Неправильне дієслово':'нове слово'}</div>${w.verb||w.gloss?'':`<div class="wpic">${picHTML(w.en)}</div>`}<div class="big">${esc(w.en)}</div><div class="pos">${w.gloss?'':w.verb?'три форми: V1 · V2 · V3':esc(POS[w.pos]||'')}</div>
+    <section class="card wc${R.flipped?' back':''}${R.anim?' flp':''} l-${w.lv||''}"${R.flipped?'':' data-act="flip" role="button" tabindex="0" aria-label="Показати переклад"'}><div class="tag">${w.lv?`<span class="lvp">${esc(w.lv)}</span>`:''}${w.gloss?esc(GCATBY[w.cat].n)+' · термін':w.verb?'Неправильне дієслово':'нове слово'}</div>${w.verb||w.gloss?'':`<div class="wpic">${picHTML(w.en)}</div>`}<div class="big">${esc(w.en)}</div><div class="pos">${w.gloss?'':w.verb?'три форми: V1 · V2 · V3':esc(POS[w.pos]||'')}</div>
       <div class="row">${sayBtn(w.verb&&R.flipped?w.en+', '+valts(w.v2)[0]+', '+valts(w.v3)[0]:w.en,w.verb&&R.flipped?'Слухати три форми':'Слухати')}${sayBtn(w.en,'Повільно',true)}</div>${back}</section>
     ${btns}</div>`;
   R.anim=false;
@@ -3245,6 +3247,9 @@ function settingsView(){
       <div class="row"><button class="btn small" data-act="syncnow"${SY.ref&&!SY.ro?'':' disabled'}>Синхронізувати зараз</button><button class="btn small" data-act="pwa-out">Вийти</button></div>`
       :`<p class="note">Увійдіть через Google, і прогрес зберігатиметься в приватному сховищі та підтягуватиметься на інших пристроях. Без входу гра працює, але прогрес лишається лише на цьому пристрої.</p>
       <div class="row"><button class="btn primary" data-act="pwa-in">Увійти через Google</button></div>`}</div></section>
+    <section class="sec"><h2>Тема</h2><div class="panel">
+      <div class="chips">${[['','Авто'],['light','Світла'],['dark','Темна']].map(r=>`<button class="chip" data-act="theme" data-v="${r[0]}" aria-pressed="${(SET.theme||'')===r[0]}">${r[1]}</button>`).join('')}</div>
+      <p class="hint">Авто — як налаштовано в телефоні чи комп’ютері.</p></div></section>
     <section class="sec"><h2>Розмір тексту</h2><div class="panel">
       <div class="chips">${[[0,'Звичайний'],[1,'Більший'],[2,'Великий']].map(r=>`<button class="chip" data-act="fs" data-v="${r[0]}" aria-pressed="${(SET.fs||0)===r[0]}">${r[1]}</button>`).join('')}</div>
       <p class="note">Збільшує текст і весь інтерфейс уроків, словника й вправ. Нижнє меню лишається незмінним.</p></div></section>
@@ -3480,6 +3485,7 @@ function zoomClose(){
     case 'rate':SET.rate=+b.dataset.r;saveSet();try{if(T&&T.setRate)T.setRate(SET.rate);}catch(e){}settingsView();say(SAMPLE);break;
     case 'rep':openRep(b.dataset.t||'');break;
     case 'vib':SET.novib=b.dataset.v==='0';saveSet();settingsView();if(!SET.novib)vib([30,40,30]);break;
+    case 'theme':SET.theme=b.dataset.v||'';saveSet();applyTheme();settingsView();break;
     case 'fs':SET.fs=+b.dataset.v||0;saveSet();applyFs();settingsView();break;
     case 'anim':SET.noanim=b.dataset.v==='0';saveSet();applyAnim();settingsView();break;
     case 'animtog':SET.noanim=!SET.noanim;saveSet();applyAnim();home();break;
@@ -3693,7 +3699,7 @@ function welcomeView(){
   window.scrollTo(0,0);
 }
 function start(data){
-  load(data);loadSet();applyAnim();applyFs();
+  load(data);loadSet();applyAnim();applyFs();applyTheme();
   try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(()=>({S}));}catch(e){}
   if(devOK){try{speechSynthesis.onvoiceschanged=()=>{if(view==='set')settingsView();};}catch(e){}}
   pwaBoot();

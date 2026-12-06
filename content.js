@@ -21,7 +21,7 @@ const LEVELS=[
 const UNITS=[
 /* ================= A1 ================= */
 {id:'a1-alpha',lv:'A1',t:"Alphabet, spelling and capital letters",tu:"Алфавіт, написання слів, великі літери",
-uk:`<p>В англійському алфавіті <b>26 літер</b>: 5 голосних (<i>A, E, I, O, U</i>) і 21 приголосна. Імена й слова часто називають по літерах: <i>M-O-S-P-A-N</i>. Щоб попросити продиктувати: <i>How do you spell your surname?</i> або <i>Can you spell that, please?</i></p><p><b>Велика літера</b> потрібна для: першого слова речення, займенника <b>I</b> (завжди!), імен і прізвищ, країн і міст, мов і національностей, днів тижня та місяців: <i>Anna, Ukraine, Kyiv, English, Monday, May</i>. На відміну від української, <i>english</i> і <i>monday</i> з малої — помилка.</p><p>Буква <b>e</b> наприкінці слова зазвичай не читається, але робить попередню голосну «довгою»: <i>can — cane, kit — kite</i>.</p>`,
+uk:`<p>В англійському алфавіті <b>26 літер</b>: 5 голосних (<i>A, E, I, O, U</i>) і 21 приголосна. Імена й слова часто називають по літерах: <i>K-O-V-A-L</i>. Щоб попросити продиктувати: <i>How do you spell your surname?</i> або <i>Can you spell that, please?</i></p><p><b>Велика літера</b> потрібна для: першого слова речення, займенника <b>I</b> (завжди!), імен і прізвищ, країн і міст, мов і національностей, днів тижня та місяців: <i>Anna, Ukraine, Kyiv, English, Monday, May</i>. На відміну від української, <i>english</i> і <i>monday</i> з малої — помилка.</p><p>Буква <b>e</b> наприкінці слова зазвичай не читається, але робить попередню голосну «довгою»: <i>can — cane, kit — kite</i>.</p>`,
 items:[
 C("There are ___ letters in the English alphabet.",["26", "24", "32"],0,"В англійському алфавіті 26 літер."),
 C("Which letter is a vowel?",["E", "K", "T"],0,"Голосні: A, E, I, O, U. Тому відповідь — E."),
@@ -1870,7 +1870,7 @@ const PHRASES=[
 ["I would like to add something.","Я хотів би дещо додати."],
 ["In my opinion, this method is more accurate.","На мою думку, цей метод точніший."],
 ["My research is about restoring mined land.","Моє дослідження про відновлення порушених видобутком земель."],
-["I am a PhD student at Taras Shevchenko National University of Kyiv.","Я аспірант Київського національного університету імені Тараса Шевченка."],
+["I am a PhD student at a national university.","Я аспірант національного університету."],
 ["I work with satellite and drone data.","Я працюю із супутниковими даними та даними з дронів."],
 ["I do not have any publications yet.","У мене ще немає публікацій."],
 ["Could you send me the slides, please?","Не могли б ви надіслати мені слайди?"],
