@@ -1,4 +1,4 @@
-const VERSION='se-7cdc609f6f';
+const VERSION='se-5fbda8fb63';
 const FILES=["./", "alts.js", "content.js", "dialogs.js", "dict.js", "extras.js", "fonts/files/ibm-plex-mono-cyrillic-500-normal.woff2", "fonts/files/ibm-plex-mono-latin-500-normal.woff2", "fonts/files/onest-cyrillic-400-normal.woff2", "fonts/files/onest-cyrillic-500-normal.woff2", "fonts/files/onest-cyrillic-600-normal.woff2", "fonts/files/onest-cyrillic-700-normal.woff2", "fonts/files/onest-cyrillic-800-normal.woff2", "fonts/files/onest-latin-400-normal.woff2", "fonts/files/onest-latin-500-normal.woff2", "fonts/files/onest-latin-600-normal.woff2", "fonts/files/onest-latin-700-normal.woff2", "fonts/files/onest-latin-800-normal.woff2", "fonts/fonts.css", "glossary.js", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "index.html", "lessons2.js", "lessons3.js", "lextr.js", "manifest.webmanifest", "phd.js", "pics.js", "pron.js", "pwa.js", "reads2.js", "tracks.js", "trans.js", "units2.js", "verbs.js", "writing.js"];
 self.addEventListener('install',e=>{
   e.waitUntil((async()=>{
