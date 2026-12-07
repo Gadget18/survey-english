@@ -307,6 +307,10 @@ html,body{background:#fff!important}#nav,.no-print,#pfab,.toast{display:none!imp
 .sent{font-size:19px;line-height:1.55;max-width:60ch}
 .sent.g{font-size:22px;line-height:1.5}
 .blank{display:inline-block;min-width:84px;border-bottom:3px solid var(--blue);margin:0 2px;vertical-align:baseline}
+.exitdlg{position:fixed;inset:0;background:rgba(10,15,40,.5);display:flex;align-items:center;justify-content:center;z-index:9999;padding:24px}
+.exitbox{background:var(--card);color:var(--ink);border-radius:20px;padding:22px;max-width:360px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.exitq{font-size:20px;font-weight:800;margin:0 0 6px}
+.exitbox .row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
 .blank.fill{padding:0 8px;border:2px solid;border-radius:9px;font-weight:700;color:var(--ink);animation:bfill .28s ease-out}
 .blank.fill.ok{border-color:var(--good);background:var(--good-bg)}
 .blank.fill.no{border-color:var(--bad);background:var(--bad-bg)}
@@ -1274,7 +1278,9 @@ async function initSync(){
 }
 function wireSyncLifecycle(){
   const f=()=>{if(SY.dirty&&SY.ref&&!SY.ro)flush();};
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){f();runSave();}});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){f();runSave();}lifeWake();});
+  window.addEventListener('popstate',()=>{if(window.__runActive()){try{history.pushState({app:1},'');}catch(e){}askExit();}});
+  document.addEventListener('input',draftInput,true);
   window.addEventListener('pagehide',()=>{f();runSave();});
 }
 const pad2=n=>String(n).padStart(2,'0');
@@ -1476,7 +1482,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.10.0';const APP_BUILD='7 грудня 2026';
+const APP_VERSION='3.11.0';const APP_BUILD='7 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:24};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||24);}
@@ -1551,12 +1557,18 @@ function deviceSay(text,slow,acc){
   try{
     speechSynthesis.cancel();
     const v=devPick(acc);
-    (slow?slowParts(text):[text]).forEach(part=>{
+    if(speechSynthesis.paused)speechSynthesis.resume();
+    let started=false;
+    const go=()=>(slow?slowParts(text):[text]).forEach(part=>{
       const u=new SpeechSynthesisUtterance(part);
       u.lang=acc||(v&&v.lang)||'en-US';if(v)u.voice=v;
       u.rate=slow?0.5:0.9*SET.rate;
+      u.onstart=()=>{started=true;};
       speechSynthesis.speak(u);
     });
+    go();
+    /* after the app was in the background iOS sometimes swallows the first utterance: if nothing started, repeat once */
+    setTimeout(()=>{if(!started&&!speechSynthesis.speaking){try{speechSynthesis.cancel();if(speechSynthesis.paused)speechSynthesis.resume();started=true;go();}catch(e){}}},900);
   }catch(e){}
 }
 function ttsErr(e){
@@ -1954,7 +1966,45 @@ function runSave(){
     localStorage.setItem(RUNKEY,JSON.stringify({t:Date.now(),view,R},(k,v)=>v instanceof Set?{$set:[...v]}:v));
   }catch(e){}
 }
-function runClear(){try{localStorage.removeItem(RUNKEY);}catch(e){}}
+function runClear(){try{localStorage.removeItem(RUNKEY);}catch(e){}wlSync();}
+/* keep the screen awake during a round (Screen Wake Lock, where the browser has it) */
+let WL=null;
+function wlSync(){
+  try{
+    const need=window.__runActive()&&document.visibilityState==='visible';
+    if(need&&!WL&&navigator.wakeLock){
+      WL=true;
+      navigator.wakeLock.request('screen').then(l=>{if(window.__runActive()){WL=l;l.addEventListener('release',()=>{if(WL===l)WL=null;});}else{l.release();WL=null;}}).catch(()=>{WL=null;});
+    }else if(!need&&WL&&WL!==true){const l=WL;WL=null;l.release().catch(()=>{});}
+    else if(!need&&WL===true)WL=null;
+  }catch(e){WL=null;}
+}
+/* system Back (Android) or swipe-back must not throw the person out of a round */
+function roundGuard(){try{if(window.__runActive()&&!(history.state&&history.state.app))history.pushState({app:1},'');}catch(e){}}
+function askExit(){
+  if(document.getElementById('exitdlg'))return;
+  const d=document.createElement('div');d.id='exitdlg';d.className='exitdlg';
+  d.innerHTML='<div class="exitbox" role="dialog" aria-modal="true" aria-label="Вийти з тесту?"><p class="exitq">Вийти з тесту?</p><p class="note">Незавершений раунд не збережеться.</p><div class="row"><button class="btn primary" id="exitno">Продовжити</button><button class="btn" id="exityes">Вийти в меню</button></div></div>';
+  document.body.appendChild(d);
+  const no=d.querySelector('#exitno');
+  no.onclick=()=>d.remove();
+  d.querySelector('#exityes').onclick=()=>{d.remove();home();};
+  try{no.focus();}catch(e){}
+}
+/* what has been typed but not yet checked survives too */
+let draftT=null;
+function draftInput(e){
+  const t=e.target;
+  if(!R||!R.qs||R.answered||!t||t.id!=='ans')return;
+  R.draft=t.value;R.draftI=R.i;
+  clearTimeout(draftT);draftT=setTimeout(runSave,400);
+}
+function lifeWake(){
+  if(document.visibilityState==='visible'){
+    try{if(devOK){speechSynthesis.cancel();if(speechSynthesis.paused)speechSynthesis.resume();speechSynthesis.getVoices();}}catch(e){}
+  }
+  wlSync();
+}
 window.__runActive=()=>!!R&&(view==='q'||view==='learn');
 function runResume(){
   let d=null;
@@ -1971,7 +2021,10 @@ function runResume(){
     R.t0=performance.now();R.h0=hiddenMs;
     if(R.key==='learn'){renderCard();}
     else if(R.answered){next();}
-    else renderQ();
+    else{
+      renderQ();
+      if(R.draft&&R.draftI===R.i){const a=document.getElementById('ans');if(a&&!a.value){a.value=R.draft;try{a.dispatchEvent(new Event('input',{bubbles:true}));}catch(e){}}}
+    }
     try{toastMsg('Продовжуємо перерваний тест');}catch(e){}
     return true;
   }catch(e){runClear();R=null;return false;}
@@ -2686,9 +2739,9 @@ function closeRound(){
   save();
 }
 {const _rq=renderQ,_fn=finish,_rc=renderCard;
-  renderQ=function(){_rq.apply(this,arguments);runSave();};
+  renderQ=function(){if(R&&R.draftI!==R.i)R.draft=null;_rq.apply(this,arguments);runSave();roundGuard();wlSync();};
   finish=function(){const r=_fn.apply(this,arguments);runSave();return r;};
-  renderCard=function(){_rc.apply(this,arguments);runSave();};}
+  renderCard=function(){_rc.apply(this,arguments);runSave();roundGuard();wlSync();};}
 function summary(){
   view='sum';runClear();speechCancel();
   closeRound();checkAch();
