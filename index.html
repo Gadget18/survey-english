@@ -996,6 +996,7 @@ const isSpecU=u=>SPECIAL_U.has(u.id)||SPECIAL_TRACKS.has(u.track);
 /* general profile: rewritten items, lesson text, translations, glossary and extra writing units (general.js); progress ids stay the same */
 const GEN=GEO?null:(window.GEN||null);
 if(GEN&&GEN.newDiag){window.DIAG=window.DIAG||{};Object.assign(window.DIAG,GEN.newDiag);window.DIAGCAP=Object.assign(window.DIAGCAP||{},GEN.newCap||{});}
+if(GEO&&window.GEN&&window.GEN.geoDiag){window.DIAG=window.DIAG||{};Object.assign(window.DIAG,window.GEN.geoDiag);window.DIAGCAP=Object.assign(window.DIAGCAP||{},window.GEN.geoCap||{});}
 const genIt=(id,it)=>{const o=GEN&&GEN.items[id];return o?Object.assign({},it,o):it;};
 const genRep=s=>{if(!GEN||!GEN.rep||!s)return s;let r=s;for(const p of GEN.rep)if(r.indexOf(p[0])>=0)r=r.split(p[0]).join(p[1]);return r;};
 const genDiag=uid=>{let s=window.DIAG&&window.DIAG[uid];if(s&&GEN&&GEN.diag&&GEN.diag[uid])for(const p of GEN.diag[uid])s=s.split(p[0]).join(p[1]);return s;};
@@ -1461,7 +1462,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.3';const APP_BUILD='7 грудня 2026';
+const APP_VERSION='3.3.1';const APP_BUILD='7 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:24};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||24);}
