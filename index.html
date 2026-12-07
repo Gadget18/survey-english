@@ -1466,7 +1466,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.8.1';const APP_BUILD='7 грудня 2026';
+const APP_VERSION='3.9';const APP_BUILD='7 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:24};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||24);}
@@ -1930,6 +1930,7 @@ const VM={
   pic:{name:'Вгадай за малюнком',n:10,build:buildPic}
 };
 function begin(key,qs,extra){
+  typeof track==='function'&&track('round_start',{round:key});
   R=Object.assign({key,qs,n:qs.length,i:0,ok:0,first:0,xp:0,combo:0,maxCombo:0,res:[],missed:[],retried:new Set(),answered:false,ach:[]},extra||{});
   R.pBefore=R.lvk?lvPct(R.lvk):null;
   renderQ();
@@ -2615,6 +2616,7 @@ function summary(){
   view='sum';speechCancel();
   closeRound();checkAch();
   const k=R.key,learn=k==='learn';
+  typeof track==='function'&&track(k==='diag'?'level_test_done':'round_end',{round:k,intro:R.intro?1:0,place:R.place?R.place.id:''});
   let head='',sub='',extra='';
   if(k==='diag'){
     const lvs=Object.keys(R.lvres);
@@ -3728,6 +3730,8 @@ function settingsView(){
       <p class="note">Збільшує текст і весь інтерфейс уроків, словника й вправ. Нижнє меню лишається незмінним.</p></div></section>
     <section class="sec"><h2>Масштаб</h2><div class="panel"><div class="chips"><button class="chip" data-act="pwa-zoom" data-z="0" aria-pressed="${!SET.zoom}">Зум вимкнено</button><button class="chip" data-act="pwa-zoom" data-z="1" aria-pressed="${!!SET.zoom}">Дозволити зум</button></div>
       <p class="note">За замовчуванням збільшення двома пальцями й подвійним дотиком вимкнене, щоб екран не зсувався випадково. Якщо вам треба збільшувати текст, дозвольте зум тут.</p></div></section>
+    ${GA_ID?`<section class="sec"><h2>Статистика</h2><div class="panel"><div class="chips"><button class="chip" data-act="pwa-ga" data-v="1" aria-pressed="${!SET.noga}">Увімкнено</button><button class="chip" data-act="pwa-ga" data-v="0" aria-pressed="${!!SET.noga}">Вимкнено</button></div>
+      <p class="note">Застосунок надсилає анонімну статистику використання: які розділи відкривають і які вправи проходять. Без імені, пошти, відповідей і cookie. Вимкнення діє після перезапуску застосунку.</p></div></section>`:''}
     <section class="sec"><h2>Анімація</h2><div class="panel">
       <div class="chips"><button class="chip" data-act="anim" data-v="1" aria-pressed="${!SET.noanim}">Увімкнена</button><button class="chip" data-act="anim" data-v="0" aria-pressed="${!!SET.noanim}">Вимкнена</button></div>
       <p class="note">Вимкнена анімація прибирає переверт карток, «+10 м», тремтіння хибної відповіді, конфеті й плавні переходи. Якщо вона вимкнена в налаштуваннях пристрою, гра теж її не показує.</p></div></section>
@@ -3922,7 +3926,7 @@ function zoomClose(){
       if(b.dataset.l==='auto')SET.lv='';else SET.lv=b.dataset.l;
       saveSet();home();toastMsg(SET.lv?'Заняття на рівні '+SET.lv:'Рівень підбирається автоматично');break;
     }
-    case 'cmode':{const v=b.dataset.v==='1';SET.modeSet=true;SET.geo=v;saveSet();
+    case 'cmode':{const v=b.dataset.v==='1';typeof track==='function'&&track('mode_selected',{chosen:v?'geodesy':'general'});SET.modeSet=true;SET.geo=v;saveSet();
       if(v!==GEO){try{location.reload();}catch(e){welcomeView();}}else welcomeView();break;}
     case 'welcome-test':SET.welcomed=true;saveSet();startRound('diag',{level:'A1',short:true});break;
     case 'welcome-skip':SET.welcomed=true;saveSet();home();break;
@@ -4011,6 +4015,7 @@ function zoomClose(){
     case 'auth-in':pwaSignIn();break;
     case 'pwa-zoom':SET.zoom=b.dataset.z==='1';saveSet();applyZoom();settingsView();break;
     case 'auth-skip':SET.authSkip=true;saveSet();pwaGo();break;
+    case 'pwa-ga':SET.noga=b.dataset.v==='0';saveSet();settingsView();break;
     case 'pwa-export':pwaExport();break;
     case 'pwa-import':{const f=$('#pwafile');if(f)f.click();break;}
     case 'pwa-paste':{const t=$('#pwacode');if(t&&t.value.trim())pwaImportText(t.value);else toastMsg('Спершу вставте код у поле.');break;}
@@ -4186,6 +4191,26 @@ function modeView(){
     </div><p class="hint" style="margin-top:14px">Вибір можна змінити будь-коли в Профіль → Налаштування. Прогрес, серії й ачівки при цьому не втрачаються.</p></section></div>`;
   window.scrollTo(0,0);
 }
+const GA_ID='G-33GVFBZQLW';
+function track(n,p){try{
+  if(!GA_ID||SET.noga||!window.gtag)return;
+  window.gtag('event',n,Object.assign({app_version:APP_VERSION,course:GEO?'geodesy':'general'},p||{}));
+}catch(e){}}
+function gaInit(){
+  try{
+    if(!GA_ID||SET.noga||window.__gaOn)return;window.__gaOn=1;
+    window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments);};
+    let cid='';try{cid=localStorage.getItem('se-aid')||'';if(!cid){cid=(Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)+Date.now().toString(36)).slice(0,24);localStorage.setItem('se-aid',cid);}}catch(e){}
+    gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied'});
+    gtag('js',new Date());
+    const cfg={client_storage:'none',allow_google_signals:false,allow_ad_personalization_signals:false,send_page_view:false,page_location:location.origin+location.pathname,page_referrer:''};
+    if(cid)cfg.client_id=cid;
+    gtag('config',GA_ID,cfg);
+    const sc=document.createElement('script');sc.async=true;sc.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;sc.onerror=()=>{};document.head.appendChild(sc);
+    let last='';setInterval(()=>{if(document.visibilityState==='visible'&&view!==last){last=view;track('screen_view',{screen_name:view});}},1000);
+    track('app_open');
+  }catch(e){}
+}
 function pwaGo(){if(needMode())modeView();else if(!SET.welcomed&&!S.ans&&!S.diag&&!Object.keys(S.units).length)welcomeView();else home();}
 function applyZoom(){
   window.__zoomOn=!!SET.zoom;
@@ -4194,7 +4219,7 @@ function applyZoom(){
   document.documentElement.style.touchAction=SET.zoom?'auto':'manipulation';
 }
 function pwaBoot(){
-  applyZoom();
+  applyZoom();gaInit();
   const P=window.PWA;
   const decide=()=>{if(P.user||SET.authSkip)pwaGo();else authView();};
   if(P.ready){decide();return;}
