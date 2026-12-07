@@ -552,11 +552,8 @@ h2.t{font:800 30px/1.1 var(--display);letter-spacing:-.025em;text-wrap:balance}
 .card.wc .cstack>div{grid-area:1/1;display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0}
 .card.wc:not(.back) .cb{visibility:hidden}
 .card.wc.back .cf{visibility:hidden}
-.card.wc.flp{animation:cardflip .34s cubic-bezier(.16,.85,.3,1) both;transform-origin:50% 50%;backface-visibility:hidden}
+.card.wc{transform-origin:50% 50%;backface-visibility:hidden}
 .card.wc{will-change:transform}
-.card.wc.flpo{transform:perspective(1000px) rotateY(90deg) scale(.97);transition:transform .19s cubic-bezier(.5,0,.9,.6),opacity .19s ease-in;opacity:.7;pointer-events:none}
-@keyframes cardflip{from{transform:perspective(1000px) rotateY(-90deg) scale(.97);opacity:.7}60%{opacity:1}to{transform:perspective(1000px) rotateY(0) scale(1)}}
-@media (prefers-reduced-motion:reduce){.card.wc.flp{animation:none}}
 
 /* animation off switch */
 .noanim *,.noanim *::before,.noanim *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
@@ -2319,16 +2316,33 @@ function renderCard(){
     <section class="card wc${R.flipped?' back':''}${R.anim?' flp':''} l-${w.lv||''}"${R.flipped?'':' data-act="flip" role="button" tabindex="0" aria-label="Показати переклад"'}><div class="tag">${w.lv?`<span class="lvp">${esc(w.lv)}</span>`:''}${w.gloss?esc(GCATBY[w.cat].n)+' · термін':w.verb?'Неправильне дієслово':'нове слово'}</div>${w.verb||w.gloss?'':`<div class="wpic">${picHTML(w.en)}</div>`}<div class="big">${esc(w.en)}</div><div class="pos">${w.gloss?'':w.verb?'три форми: V1 · V2 · V3':esc(POS[w.pos]||'')}</div>
       <div class="row">${sayBtn(w.verb&&R.flipped?w.en+', '+valts(w.v2)[0]+', '+valts(w.v3)[0]:w.en,'Слухати')}${sayBtn(w.en,'Повільно',true)}</div>${back}</section>
     ${btns}</div>`;
-  R.anim=false;
+  cardMotion();
   window.scrollTo(0,0);
   if(!R.flipped)setTimeout(()=>{if(R&&view==='learn'&&R.cards[R.i]===w&&!R.flipped)say(w.en);},300);
+}
+/* one continuous turn: the front edge-on, swap, then the back opens with matching speed (no opacity jumps) */
+const FLIP_P='perspective(1100px) ';
+function cardMotion(){
+  const c=document.querySelector('.card.wc');
+  const still=SET.noanim||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const a=R.anim,e=R.enter;R.anim=false;R.enter=false;
+  if(!c||still||!c.animate)return;
+  try{
+    if(a)c.animate([{transform:FLIP_P+'rotateY(-90deg) scale(1.025)'},{transform:FLIP_P+'rotateY(0) scale(1)'}],{duration:300,easing:'cubic-bezier(.12,.6,.25,1)'});
+    else if(e)c.animate([{transform:'translateX(28px) scale(.985)',opacity:0},{transform:'translateX(0) scale(1)',opacity:1}],{duration:260,easing:'cubic-bezier(.2,.7,.2,1)'});
+  }catch(x){}
 }
 function flip(){
   if(view!=='learn'||!R||R.flipped||R.flipping)return;
   const go=()=>{R.flipping=false;if(view!=='learn'||R.flipped)return;R.flipped=true;R.anim=true;renderCard();};
   const c=document.querySelector('.card.wc'),still=SET.noanim||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
   if(!c||still){go();return;}
-  R.flipping=true;c.classList.add('flpo');setTimeout(go,190);
+  if(!c.animate){go();return;}
+  R.flipping=true;
+  try{
+    const an=c.animate([{transform:FLIP_P+'rotateY(0) scale(1)'},{transform:FLIP_P+'rotateY(90deg) scale(1.025)'}],{duration:190,easing:'cubic-bezier(.5,0,.85,.55)',fill:'forwards'});
+    an.onfinish=go;an.oncancel=go;
+  }catch(x){R.flipping=false;go();}
 }
 function know(k){
   if(view!=='learn'||!R.flipped)return;
@@ -2338,7 +2352,7 @@ function know(k){
   else{R.missed.push(w);if((S.box[w.id]||0)>=1)S.lap[w.id]=lapses(w.id)+1;S.box[w.id]=0;sched(w.id,0);}
   S.xp+=4;R.xp+=4;
   save();checkAch();
-  R.i++;R.flipped=false;
+  R.i++;R.flipped=false;R.enter=true;
   if(R.i>=R.n)summary();else renderCard();
 }
 
