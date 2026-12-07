@@ -1466,7 +1466,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.5';const APP_BUILD='7 грудня 2026';
+const APP_VERSION='3.6';const APP_BUILD='7 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:24};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||24);}
@@ -3869,6 +3869,8 @@ function zoomClose(){
       if(b.dataset.l==='auto')SET.lv='';else SET.lv=b.dataset.l;
       saveSet();home();toastMsg(SET.lv?'Заняття на рівні '+SET.lv:'Рівень підбирається автоматично');break;
     }
+    case 'cmode':{const v=b.dataset.v==='1';SET.modeSet=true;SET.geo=v;saveSet();
+      if(v!==GEO){try{location.reload();}catch(e){welcomeView();}}else welcomeView();break;}
     case 'welcome-test':SET.welcomed=true;saveSet();startRound('diag',{level:'A1'});break;
     case 'welcome-skip':SET.welcomed=true;saveSet();home();break;
     case 'path':{const n=nextStep();if(n)runStep(n.s);else pathView();break;}
@@ -4117,7 +4119,20 @@ function initTts(){
     if(view==='set')settingsView();
   }).catch(()=>{});
 }
-function pwaGo(){if(!SET.welcomed&&!S.ans&&!S.diag&&!Object.keys(S.units).length)welcomeView();else home();}
+const needMode=()=>!SET.modeSet&&!SET.welcomed&&!S.ans&&!S.diag&&!Object.keys(S.units).length;
+function modeView(){
+  view='mode';speechCancel();
+  app.innerHTML=`<div class="wrap">
+    <header class="hero"><div class="herotop">${sloganHTML()}</div>
+      <h1>Survey English</h1>
+      <p class="lead">Оберіть, який курс вам потрібен. Обсяг і розділи в обох варіантах однакові, відрізняється лише зміст текстів, діалогів і слів.</p></header>
+    <section class="sec"><div class="missions">
+      <button class="mission feature" data-act="cmode" data-v="0"><span class="mname">Загальний курс</span><span class="mdesc">Англійська для повсякденного життя, роботи й навчання: побут, подорожі, робота, суспільство, академічна англійська, співбесіда й презентація. ${GENGL?'Глосарій із '+GENGL+' слів і термінів.':'Глосарій повсякденних і робочих слів.'}</span><span class="mmeta">Підходить більшості, рекомендовано</span></button>
+      <button class="mission" data-act="cmode" data-v="1"><span class="mname">З геодезією</span><span class="mdesc">Той самий курс, але тексти й діалоги про геодезію, зйомку, кадастр, ГІС, дистанційне зондування, БПЛА та ґрунти; наукова англійська, співбесіда й захист PhD. Глосарій із ${GEOSTAT.gl} термінів.</span><span class="mmeta">Для геодезистів, землевпорядників і дослідників</span></button>
+    </div><p class="hint" style="margin-top:14px">Вибір можна змінити будь-коли в Профіль → Налаштування. Прогрес, серії й ачівки при цьому не втрачаються.</p></section></div>`;
+  window.scrollTo(0,0);
+}
+function pwaGo(){if(needMode())modeView();else if(!SET.welcomed&&!S.ans&&!S.diag&&!Object.keys(S.units).length)welcomeView();else home();}
 function applyZoom(){
   window.__zoomOn=!!SET.zoom;
   const m=document.querySelector('meta[name=viewport]');
