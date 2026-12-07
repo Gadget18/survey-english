@@ -1466,7 +1466,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.8';const APP_BUILD='7 грудня 2026';
+const APP_VERSION='3.8.1';const APP_BUILD='7 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:24};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||24);}
@@ -2469,7 +2469,7 @@ function renderCard(){
   view='learn';
   const w=R.cards[R.i];
   const seg=Array.from({length:R.n},(_,k)=>`<i class="seg ${k<R.i?'done':k===R.i?'cur':''}"></i>`).join('');
-  const backIn=w.gloss?`<div class="big" style="font-size:30px">${esc(w.ua)}</div><p class="sent">${tapify(esc(w.def))}</p>${sayBtn(w.def,'Слухати визначення')}`:w.verb?`<div class="big" style="font-size:34px">${esc(showV(w.v2))} · ${esc(showV(w.v3))}</div><p class="hint">${esc(w.ua)}</p>`:`<div class="big" style="font-size:34px">${esc(w.ua)}</div>
+  const backIn=w.gloss?`<div class="big" style="font-size:30px">${esc(w.ua)}</div><p class="sent">${tapify(esc(w.def))}</p>${sayBtn(w.def,'Слухати визначення')}`:w.verb?`<div class="big" style="font-size:34px">${esc(showV(w.v2))} · ${esc(showV(w.v3))}</div><p class="hint">${esc(w.ua)}</p>`:`${picHTML(w.en)?`<div class="wpic">${picHTML(w.en)}</div>`:''}<div class="big" style="font-size:34px">${esc(w.ua)}</div>
     <p class="sent">${tapify(esc(full(w.ex)))}</p><p class="hint">${esc(w.exUa)}</p>`;
   const back=`<div class="cstack"><div class="cf">${R.flipped?'':'<p class="hint">Спробуйте згадати переклад, потім відкрийте картку.</p>'}</div><div class="cb"${R.flipped?'':' aria-hidden="true"'}>${backIn}</div></div>`;
   const btns=R.flipped
@@ -2477,7 +2477,7 @@ function renderCard(){
     :`<button class="btn primary block" data-act="flip">Показати переклад</button>`;
   app.innerHTML=`<div class="wrap">
     <div class="top"><button class="ghost" data-act="home" aria-label="Вийти в меню">← Меню</button><div class="bar">${seg}</div><div class="combo">${R.i+1}/${R.n}</div></div>
-    <section class="card wc${R.flipped?' back':''}${R.anim?' flp':''} l-${w.lv||''}"${R.flipped?'':' data-act="flip" role="button" tabindex="0" aria-label="Показати переклад"'}><div class="tag">${w.lv?`<span class="lvp">${esc(w.lv)}</span>`:''}${w.gloss?esc(GCATBY[w.cat].n)+' · термін':w.verb?'Неправильне дієслово':'нове слово'}</div>${w.verb||w.gloss?'':`<div class="wpic">${picHTML(w.en)}</div>`}<div class="big">${esc(w.en)}</div><div class="pos">${w.gloss?'':w.verb?'три форми: V1 · V2 · V3':esc(POS[w.pos]||'')}</div>
+    <section class="card wc${R.flipped?' back':''}${R.anim?' flp':''} l-${w.lv||''}"${R.flipped?'':' data-act="flip" role="button" tabindex="0" aria-label="Показати переклад"'}><div class="tag">${w.lv?`<span class="lvp">${esc(w.lv)}</span>`:''}${w.gloss?esc(GCATBY[w.cat].n)+' · термін':w.verb?'Неправильне дієслово':'нове слово'}</div><div class="big">${esc(w.en)}</div><div class="pos">${w.gloss?'':w.verb?'три форми: V1 · V2 · V3':esc(POS[w.pos]||'')}</div>
       <div class="row">${sayBtn(w.verb&&R.flipped?w.en+', '+valts(w.v2)[0]+', '+valts(w.v3)[0]:w.en,'Слухати')}${sayBtn(w.en,'Повільно',true)}</div>${back}</section>
     ${btns}</div>`;
   cardMotion();
