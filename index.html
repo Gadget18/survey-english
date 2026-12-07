@@ -1466,7 +1466,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.6';const APP_BUILD='7 грудня 2026';
+const APP_VERSION='3.6.1';const APP_BUILD='7 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:24};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||24);}
@@ -1938,7 +1938,7 @@ function startRound(key,opt){
   opt=opt||{};speechCancel();
   const cur=LV[focusIdx()].id;
   if(key==='learn'){startLearn(opt.level||cur);return;}
-  if(key==='diag'){startDiag(opt.level||LV[0].id);return;}
+  if(key==='diag'){startDiag(opt.level||LV[0].id,opt.short);return;}
   if(key==='final'){startFinal(opt.level||cur);return;}
   if(key==='unit'){begin('unit',shuffle(opt.unit.items).sort((a,b)=>(a.t==='f'?1:0)-(b.t==='f'?1:0)).map(mkGram),{unit:opt.unit,lvk:opt.unit.track?null:opt.unit.lv});return;}
   if(key==='gq'){begin('gq',pickN(glSel(),10).map(w=>mk(buildGl,w)),{lvk:null,pool:'G'});return;}
@@ -2010,13 +2010,19 @@ function startRound(key,opt){
   const m=VM[key],lv=opt.level||cur;
   begin(key,pickN(wordsOf(lv),m.n).map(w=>mk(m.build,w)),{lvk:lv});
 }
-function diagQs(lvId){
+/* short = first-launch test: one question from each of a random sample of units, at most SHORT_CAP per level (≈ 20–25 min for all five levels) */
+const SHORT_CAP={A1:14,A2:14,B1:14,B2:14,C1:12};
+function diagQs(lvId,short){
   const qs=[];
+  if(short){
+    shuffle(unitsOf(lvId).slice()).slice(0,SHORT_CAP[lvId]||14).forEach(u=>{const it=shuffle(u.items.slice())[0];if(!it)return;const q=mkGram(it);q.diagUnit=u.id;qs.push(q);});
+    return shuffle(qs);
+  }
   unitsOf(lvId).forEach(u=>shuffle(u.items).slice(0,2).forEach(it=>{const q=mkGram(it);q.diagUnit=u.id;qs.push(q);}));
   return shuffle(qs);
 }
-function startDiag(lvId){
-  begin('diag',diagQs(lvId),{chain:true,curLv:lvId,startLv:lvId,dres:{},lvres:{},lvk:null,hideTag:true,lvStart:0});
+function startDiag(lvId,short){
+  begin('diag',diagQs(lvId,short),{chain:true,short:!!short,curLv:lvId,startLv:lvId,dres:{},lvres:{},lvk:null,hideTag:true,lvStart:0});
 }
 
 const FIN_N=30,FIN_PASS=80;
@@ -2156,7 +2162,7 @@ function renderQ(){
     <div class="top"><button class="ghost" data-act="home" aria-label="Вийти в меню">← Меню</button>
       <div class="bar" id="segs">${segs()}</div><div class="combo${R.combo>=3?' hot':''}" id="combo">${comboTxt()}</div><button class="flag" data-act="rep" aria-label="Повідомити про помилку або залишити відгук" title="Повідомити про помилку">⚑</button></div>
     <section class="q${lvOfTag(q)&&!modeOf(q)?' l-'+lvOfTag(q):''}"><div class="tag">${lvPlate(q)}${esc(R.hideTag&&q.gram?(R.key==='diag'?'Тест рівня · '+R.curLv+' · питання '+dpos().k+' з '+dpos().m:R.key==='final'?'Підсумковий тест · '+R.finLv+' · питання '+(R.i+1)+' з '+R.n:'Швидке повторення'):(lvOfTag(q)?String(q.tag).replace(/^[A-C][12]\s*·\s*/,''):q.tag))}${retry?' · повторення':''}</div>${body}</section>
-    ${R.key==='diag'?`<p class="note dnote">Залишилось питань на рівні ${R.curLv}: ${Math.max(0,dpos().m-dpos().k)}. Якщо правильних відповідей не менше 70%, тест перейде на наступний рівень, інакше завершиться.</p>`:''}
+    ${R.key==='diag'?`<p class="note dnote">Залишилось питань на рівні ${R.curLv}: ${Math.max(0,dpos().m-dpos().k)}. Якщо правильних відповідей не менше 70%, тест перейде на наступний рівень, інакше завершиться.${R.short?' Короткий тест займе не більше 20–25 хвилин, а зазвичай менше.':''}</p>`:''}
     <div id="fb" aria-live="polite"></div>
     <p class="qfoot">Сьогодні: ${Math.min(todayCount(),GOAL)} з ${GOAL} завдань${streakNow()>0?' · серія '+streakNow()+' '+pl(streakNow(),'день','дні','днів'):''}</p></div>`;
   window.scrollTo(0,0);
@@ -2395,7 +2401,7 @@ function next(){
       const ni=LVBY[R.curLv].i+1;
       if(lr.ok/lr.n>=0.7&&ni<LV.length){
         R.curLv=LV[ni].id;
-        R.lvStart=R.qs.length;R.qs=R.qs.concat(diagQs(R.curLv));R.n=R.qs.length;
+        R.lvStart=R.qs.length;R.qs=R.qs.concat(diagQs(R.curLv,R.short));R.n=R.qs.length;
         renderQ();return;
       }
     }
@@ -2860,7 +2866,7 @@ function catData(){
   const nd=dueList(allItems()).filter(inFocus).length;
   const tRev=[
     `<button class="mission" data-act="mode" data-m="weak">${mico('target')}<span class="mname">Слабкі місця</span><span class="mdesc">Раунд з ваших найслабших тем і слів.</span><span class="mmeta">${nw?'Слабких місць: '+nw:'Поки немає'}</span></button>`,
-    `<button class="mission${S.diag?'':' due'}" data-act="diag" data-l="A1">${mico('flag')}<span class="mname">Тест рівня</span><span class="mdesc">${S.diag?'Повторити діагностику з A1, щоб знайти пропущені теми.':'Старт з A1, щоб знайти пропущені теми.'}</span><span class="mmeta">${S.diag?'Пройдено разів: '+S.diag:'≈ 8–10 хв на рівень'}</span></button>`
+    `<button class="mission${S.diag?'':' due'}" data-act="diag" data-l="A1"${S.diag?'':' data-s="1"'}>${mico('flag')}<span class="mname">Тест рівня</span><span class="mdesc">${S.diag?'Повний тест з A1: по 2 питання з кожної теми, щоб знайти пропущені теми.':'Короткий тест з A1: по одному питанню з різних тем, щоб знайти пропущені теми.'}</span><span class="mmeta">${S.diag?'Пройдено разів: '+S.diag+' · 44–92 питання на рівень, 15–40 хв':'до 20–25 хв, зазвичай менше'}</span></button>`
   ];
   const tTr=[
     ...(GEO?[`<button class="mission" data-act="trk" data-t="acad">${mico('cap')}<span class="mname">Наукова англійська</span><span class="mdesc">Анотація, вступ, методи, результати: готові звороти.</span><span class="mmeta">${trkPct('acad')}% · C1</span></button>`,
@@ -3633,7 +3639,7 @@ function planView(){
       <li><span>Ще залишилось</span><span>${fmtMin(left)} · ${dl} дн.</span></li></ul></section>
     <section class="sec"><h2>Із чого складено оцінку</h2><div class="panel">
       <p class="note">Для початку береться, що одне питання займає 20–40 секунд залежно від рівня (від A1 до C1), а далі оцінка підлаштовується під ваш виміряний темп. Раунд теми це 8 питань плюс повтори помилок. Урок з правилом читається 2–4 хвилини. Слово закріплюється за 3–4 повтори, у середньому це близько хвилини на слово. Для порівняння: денна норма в профілі (${GOAL} завдань) займає ≈ ${fmtMin(GOAL*0.45)}, тому для плану нижче можна обрати 15 або 25 хв на день.</p>
-      <p class="note">Перевірка рівня (діагностика) займає ≈ 8 хвилин на рівень, у загальний час не входить. Оцінка орієнтовна: у кого база сильніша, той пройде швидше, а за слабкої бази раундів буде більше.</p></div></section></div>`;
+      <p class="note">Короткий тест рівня займає до 20–25 хвилин, повний — 15–40 хвилин на рівень (44–92 питання); у загальний час вони не входять. Оцінка орієнтовна: у кого база сильніша, той пройде швидше, а за слабкої бази раундів буде більше.</p></div></section></div>`;
   window.scrollTo(0,0);
 }
 
@@ -3863,7 +3869,7 @@ function zoomClose(){
   const a=b.dataset.act;
   switch(a){
     case 'mode':startRound(b.dataset.m,{level:b.dataset.l});break;
-    case 'diag':startRound('diag',{level:b.dataset.l});break;
+    case 'diag':startRound('diag',{level:b.dataset.l,short:b.dataset.s==='1'});break;
     case 'final':startRound('final',{level:b.dataset.l});break;
     case 'setlv':{
       if(b.dataset.l==='auto')SET.lv='';else SET.lv=b.dataset.l;
@@ -3871,7 +3877,7 @@ function zoomClose(){
     }
     case 'cmode':{const v=b.dataset.v==='1';SET.modeSet=true;SET.geo=v;saveSet();
       if(v!==GEO){try{location.reload();}catch(e){welcomeView();}}else welcomeView();break;}
-    case 'welcome-test':SET.welcomed=true;saveSet();startRound('diag',{level:'A1'});break;
+    case 'welcome-test':SET.welcomed=true;saveSet();startRound('diag',{level:'A1',short:true});break;
     case 'welcome-skip':SET.welcomed=true;saveSet();home();break;
     case 'path':{const n=nextStep();if(n)runStep(n.s);else pathView();break;}
     case 'cont':{const n=nextStep();if(n)runStep(n.s);else pathView();break;}
@@ -4167,7 +4173,7 @@ function welcomeView(){
       <h1>Survey English</h1>
       <p class="lead">З чого почнемо? Короткий тест покаже ваш рівень і теми, які варто підтягнути. Його можна пройти зараз або пізніше: кнопка «Тест рівня» завжди є на головній.</p></header>
     <section class="sec"><div class="missions">
-      <button class="mission feature" data-act="welcome-test"><span class="mname">Пройти тест рівня</span><span class="mdesc">Починається з A1 і йде далі, лише якщо ви впевнено проходите рівень. Можна вийти в будь-який момент, а результат зберігається в кінці.</span><span class="mmeta">≈ 8–10 хвилин на рівень</span></button>
+      <button class="mission feature" data-act="welcome-test"><span class="mname">Пройти короткий тест рівня</span><span class="mdesc">Починається з A1 і йде далі, лише якщо ви впевнено проходите рівень: по 12–14 питань на рівень. Можна вийти в будь-який момент, а результат зберігається в кінці.</span><span class="mmeta">Не більше 20–25 хвилин, зазвичай менше</span></button>
       <button class="mission" data-act="welcome-skip"><span class="mname">Почати без тесту</span><span class="mdesc">Курс піде з A1. Рівень занять можна змінити на головній.</span><span class="mmeta">Тест можна пройти пізніше</span></button>
     </div></section></div>`;
   window.scrollTo(0,0);
