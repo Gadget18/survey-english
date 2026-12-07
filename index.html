@@ -251,6 +251,19 @@ h2.t{font:800 30px/1.1 var(--display);letter-spacing:-.025em;text-wrap:balance}
 .hero .stars .s{color:rgba(255,255,255,.35)}
 .hero .stars .s.on{color:var(--yellow)}
 .lesson{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px 22px;box-shadow:var(--shadow);line-height:1.6}
+.sheet{margin-top:14px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px 16px 6px}
+.sh-top{font-size:13px;color:var(--mute);margin:0 0 10px}.sh-h{font:700 20px/1.2 var(--display);margin:16px 0 10px;break-after:avoid}
+.sh-u{margin:0 0 18px;padding-top:12px;border-top:1.5px solid var(--line)}.sh-u h3{margin:0 0 8px;font:700 17px/1.25 var(--display);break-after:avoid}.sh-u h3 small{display:block;margin-top:2px;font:400 13px var(--body);color:var(--mute)}
+.sheet .lesson{border:0;box-shadow:none;border-radius:0;padding:0;background:transparent}
+.sh-u .diagp{max-width:460px;margin:0 0 10px}.sh-u .diagp svg{display:block;width:100%;height:auto}
+.sh-w{list-style:none;margin:0 0 12px;padding:0;columns:2 220px;column-gap:22px;font-size:14px;line-height:1.35}.sh-w li{break-inside:avoid;margin:0 0 4px}.sh-w i{font-style:normal;font-size:12px;color:var(--mute)}
+@media print{
+html,body{background:#fff!important}#nav,.no-print,#pfab,.toast{display:none!important}
+.wrap.sheetwrap{max-width:none;padding:0;margin:0}
+.sheet{--ink:#111;--paper:#fff;--card:#fff;--line:#bbb;--line2:#999;--teal:#0b5a5e;--mute:#555;--bad:#9a1f1f;--bad-bg:#f6e6e6;--yellow-soft:#f5efd2;border:0;border-radius:0;padding:0;color:#111;background:#fff;font-size:10.5pt}
+.sheet .lesson{font-size:10.5pt}.sheet .lesson p{margin:0 0 6px}.sheet .lesson table.lt{font-size:9.5pt;break-inside:avoid}.sheet .err,.sheet .tip{break-inside:avoid}
+.sh-u{break-inside:auto}.sh-u .diagp{max-width:380px;break-inside:avoid;break-after:avoid}.sh-u h3{break-after:avoid;break-inside:avoid}.sh-u{padding-top:8px}.sh-w{font-size:9.5pt}
+@page{size:A4;margin:14mm}}
 .lesson p{margin:0 0 10px}
 .lesson ul{margin:0 0 10px;padding-left:20px}
 .lesson li{margin-bottom:4px}
@@ -2985,7 +2998,41 @@ function levelView(id){
     <section class="sec"><h2>Читання й диктант</h2><div class="missions">
       <button class="mission" data-act="trk" data-t="read" data-l="${id}"><span class="mname">Читання на рівні ${id}</span><span class="mdesc">Тексти від кількох речень до цілої сторінки: правда, неправда чи не сказано.</span><span class="mmeta">${rdN} ${rdN%10===1&&rdN!==11?'текст':(rdN%10>=2&&rdN%10<=4&&(rdN<10||rdN>20))?'тексти':'текстів'} · опрацьовано ${rdDone}</span></button>
       <button class="mission" data-act="mode" data-m="dict" data-l="${id}"><span class="mname">Диктант рівня ${id}</span><span class="mdesc">Слухайте речення й записуйте його повністю.</span><span class="mmeta">8 речень за раунд</span></button>
+    </div></section>
+    <section class="sec"><h2>Шпаргалка</h2><div class="missions">
+      <button class="mission" data-act="sheet" data-l="${id}"><span class="mname">Шпаргалка рівня ${id}</span><span class="mdesc">Пояснення, схеми й слова рівня для друку або PDF.</span><span class="mmeta">${us0.length} тем · ${ws.length} слів</span></button>
     </div></section></div>`;
+  window.scrollTo(0,0);
+}
+function sheetBody(id){
+  const L=LVBY[id],o=ui.sh,esc2=esc;let h='';
+  if(o.g){
+    h+=`<h2 class="sh-h">Граматика</h2>`+unitsOf(id).map(u=>{
+      const m=u.mode||L.mode,ukx=(u.uk||'')+genRep((window.LESSON_X||{})[u.id]||'');
+      let body=m==='uk'&&ukx?ukx:m==='both'&&ukx?u.en+'<hr class="sep">'+ukx:u.en;
+      if(!o.e){const t=document.createElement('template');t.innerHTML=body;t.content.querySelectorAll('.expl').forEach(e=>e.remove());body=t.innerHTML;}
+      const dg=o.d&&window.DIAG&&window.DIAG[u.id]?`<figure class="diagp">${genDiag(u.id).replace('<svg ','<svg aria-label="'+esc2((window.DIAGCAP||{})[u.id]||'Схема')+'" ')}</figure>`:'';
+      return `<article class="sh-u"><h3>${esc2(u.t)}<small>${esc2(u.tu)}</small></h3>${dg}<div class="lesson">${body}</div></article>`;
+    }).join('');
+  }
+  if(o.w){
+    const ws=wordsOf(id).slice().sort((a,b)=>a.en.localeCompare(b.en,'en',{sensitivity:'base'}));
+    h+=`<h2 class="sh-h">Слова рівня ${id} · ${ws.length}</h2><ul class="sh-w">`+ws.map(w=>`<li><b>${esc2(w.en)}</b>${w.pos?' <i>'+esc2(w.pos)+'</i>':''} — ${esc2(w.ua)}</li>`).join('')+'</ul>';
+  }
+  return h||'<p class="note">Оберіть, що додати до шпаргалки.</p>';
+}
+function sheetView(id){
+  view='sheet';ui.lv=id;speechCancel();
+  if(!ui.sh)ui.sh={g:true,w:true,d:true,e:false};
+  const L=LVBY[id],o=ui.sh;
+  const chip=(k,t)=>`<button class="chip" data-act="shopt" data-k="${k}" data-l="${id}" aria-pressed="${!!o[k]}">${t}</button>`;
+  app.innerHTML=`<div class="wrap sheetwrap">
+    <div class="top no-print"><button class="ghost" data-act="lv" data-l="${id}">← Рівень ${id}</button></div>
+    <header class="hero lvhero l-${id} no-print"><div class="eyebrow">Шпаргалка</div><h2 class="t">Рівень ${id}: друк або PDF</h2>
+      <p class="lead">Правила, таблиці, схеми й слова рівня в зручному вигляді для друку. Щоб отримати PDF, натисніть «Друк» і оберіть «Зберегти як PDF» (на iPhone: Поділитися → Зберегти у Файли).</p>
+      <div class="row"><button class="btn primary" data-act="shprint">Друк / PDF</button></div></header>
+    <div class="chips no-print" role="group" aria-label="Що додати">${chip('g','Граматика')}${chip('w','Слова')}${chip('d','Схеми')}${o.g?chip('e','Докладні пояснення'):''}</div>
+    <section class="sheet" id="sheetbox"><div class="sh-top"><b>Survey English</b> · ${esc(L.name)} (${id}) · ${esc(L.ua)}</div>${sheetBody(id)}</section></div>`;
   window.scrollTo(0,0);
 }
 function lessonView(uid){
@@ -3718,6 +3765,9 @@ function zoomClose(){
     case 'pathview':pathView();break;
     case 'pathgo':{const st=stepById(b.dataset.s);if(st)runStep(st);break;}
     case 'lv':levelView(b.dataset.l);break;
+    case 'sheet':sheetView(b.dataset.l);break;
+    case 'shopt':{if(!ui.sh)ui.sh={g:true,w:true,d:true,e:false};const k=b.dataset.k;ui.sh[k]=!ui.sh[k];if(!ui.sh.g&&!ui.sh.w){ui.sh[k==='g'?'w':'g']=true;}sheetView(b.dataset.l);break;}
+    case 'shprint':{try{window.print();}catch(e){toastMsg('Друк недоступний тут. Відкрийте застосунок у браузері або встановіть його на телефон.');}break;}
     case 'xtr':{SET.xtr=!SET.xtr;saveSet();document.querySelectorAll('.lesson').forEach(e=>e.classList.toggle('xtr',!!SET.xtr));document.querySelectorAll('[data-act="xtr"]').forEach(e=>e.setAttribute('aria-pressed',String(!!SET.xtr)));break;}
     case 'lesson':lessonView(b.dataset.u);break;
     case 'practice':startRound('unit',{unit:UBY[b.dataset.u]});break;
