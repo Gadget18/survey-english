@@ -1466,7 +1466,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.7.1';const APP_BUILD='7 грудня 2026';
+const APP_VERSION='3.7.2';const APP_BUILD='7 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:24};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||24);}
@@ -2161,8 +2161,8 @@ function renderQ(){
   app.innerHTML=`<div class="wrap qpg ${modeOf(q)}">
     <div class="top"><button class="ghost" data-act="home" aria-label="Вийти в меню">← Меню</button>
       <div class="bar" id="segs">${segs()}</div><div class="combo${R.combo>=3?' hot':''}" id="combo">${comboTxt()}</div><button class="flag" data-act="rep" aria-label="Повідомити про помилку або залишити відгук" title="Повідомити про помилку">⚑</button></div>
-    <section class="q${lvOfTag(q)&&!modeOf(q)?' l-'+lvOfTag(q):''}"><div class="tag">${lvPlate(q)}${esc(R.hideTag&&q.gram?(R.key==='diag'?(R.intro?'Вступний тест · ':'Тест рівня · ')+R.curLv+' · питання '+dpos().k+' з '+dpos().m:R.key==='final'?'Підсумковий тест · '+R.finLv+' · питання '+(R.i+1)+' з '+R.n:'Швидке повторення'):(lvOfTag(q)?String(q.tag).replace(/^[A-C][12]\s*·\s*/,''):q.tag))}${retry?' · повторення':''}</div>${body}</section>
-    ${R.key==='diag'?`<p class="note dnote">Залишилось питань на рівні ${R.curLv}: ${Math.max(0,dpos().m-dpos().k)}. Якщо правильних відповідей не менше 70%, тест перейде на наступний рівень, інакше завершиться.${R.short?' Вступний тест займе не більше 20–25 хвилин, а зазвичай менше. Якщо не впевнені, натисніть «Не знаю»: так результат буде чесним.':''}</p>`:''}
+    <section class="q${lvOfTag(q)&&!modeOf(q)?' l-'+lvOfTag(q):''}"><div class="tag">${lvPlate(q)}${esc(R.hideTag&&q.gram?(R.key==='diag'?(R.intro?'Вступний тест на перевірку рівня англійської · ':'Тест рівня · ')+R.curLv+' · питання '+dpos().k+' з '+dpos().m:R.key==='final'?'Підсумковий тест · '+R.finLv+' · питання '+(R.i+1)+' з '+R.n:'Швидке повторення'):(lvOfTag(q)?String(q.tag).replace(/^[A-C][12]\s*·\s*/,''):q.tag))}${retry?' · повторення':''}</div>${body}</section>
+    ${R.key==='diag'?`<p class="note dnote">Залишилось питань на рівні ${R.curLv}: ${Math.max(0,dpos().m-dpos().k)}. Якщо правильних відповідей не менше 70%, тест перейде на наступний рівень, інакше завершиться.${R.short?' Цей тест займе не більше 20–25 хвилин, а зазвичай менше. Якщо не впевнені, натисніть «Не знаю»: так результат буде чесним.':''}</p>`:''}
     ${R.key==='diag'&&R.intro?'<div class="row idkrow"><button class="btn block" id="idk" data-act="idk">Не знаю / не впевнений</button></div>':''}
     <div id="fb" aria-live="polite"></div>
     <p class="qfoot">Сьогодні: ${Math.min(todayCount(),GOAL)} з ${GOAL} завдань${streakNow()>0?' · серія '+streakNow()+' '+pl(streakNow(),'день','дні','днів'):''}</p></div>`;
@@ -2620,7 +2620,7 @@ function summary(){
     const lvs=Object.keys(R.lvres);
     const lines=lvs.map(id=>{const r=R.lvres[id];return `<li><span>${id} · ${esc(LVBY[id].name)}</span><span>${r.ok} із ${r.n}</span></li>`;}).join('');
     head=R.place?`Ви тримаєте рівень ${R.place.id}`:'Почніть з рівня A1';
-    sub=(R.place?`Результат ≥ 70% на ${R.place.id} (${esc(R.place.name)}). Нижче теми, де були помилки: саме з них варто починати.`:'Це нормально: у рівня A1 є прогалини, і ми їх закриємо тема за темою.')+(R.intro?' Це вступний тест: він короткий і дає лише орієнтир. Точніший повний тест рівня буде на головній.':'');
+    sub=(R.place?`Результат ≥ 70% на ${R.place.id} (${esc(R.place.name)}). Нижче теми, де були помилки: саме з них варто починати.`:'Це нормально: у рівня A1 є прогалини, і ми їх закриємо тема за темою.')+(R.intro?' Це вступний тест на перевірку рівня англійської: він короткий і дає лише орієнтир. Точніший повний тест рівня буде на головній.':'');
     const gaps=R.gaps.map(uid=>{const u=UBY[uid],r=R.dres[uid];return `<button class="urow l-${u.lv}" data-act="lesson" data-u="${uid}"><span class="un"><b>${esc(u.t)}</b><span>${u.lv} · правильно ${r.ok} із ${r.n}</span></span><span class="ustat"><span class="gaptag">повторити</span></span></button>`;}).join('');
     extra=`<section class="sec"><h2>Результати за рівнями</h2><ul class="mlist">${lines}</ul></section>
       <section class="sec"><h2>Прогалини</h2>${gaps?`<div class="ulist">${gaps}</div>`:'<p class="note">Прогалин не знайдено. Теми без помилок отримали зірку.</p>'}</section>`;
@@ -2913,7 +2913,7 @@ function catData(){
   const nd=dueList(allItems()).filter(inFocus).length;
   const tRev=[
     `<button class="mission" data-act="mode" data-m="weak">${mico('target')}<span class="mname">Слабкі місця</span><span class="mdesc">Раунд з ваших найслабших тем і слів.</span><span class="mmeta">${nw?'Слабких місць: '+nw:'Поки немає'}</span></button>`,
-    `<button class="mission${S.diag?'':' due'}" data-act="diag" data-l="A1"${S.diag?'':' data-s="1"'}>${mico('flag')}<span class="mname">${S.diag?'Тест рівня (повний)':'Вступний тест рівня'}</span><span class="mdesc">${S.diag?'Окремий від вступного: з A1, по 2 питання з кожної теми, щоб знайти пропущені теми.':'Короткий тест з A1: по одному питанню з різних тем. Є кнопка «Не знаю».'}</span><span class="mmeta">${S.diag?'Пройдено разів: '+S.diag+' · 44–92 питання на рівень, 15–40 хв':'до 20–25 хв, зазвичай менше'}</span></button>`
+    `<button class="mission${S.diag?'':' due'}" data-act="diag" data-l="A1"${S.diag?'':' data-s="1"'}>${mico('flag')}<span class="mname">${S.diag?'Тест рівня (повний)':'Вступний тест на перевірку рівня англійської'}</span><span class="mdesc">${S.diag?'Окремий від вступного: з A1, по 2 питання з кожної теми, щоб знайти пропущені теми.':'Короткий тест з A1: по одному питанню з різних тем. Є кнопка «Не знаю».'}</span><span class="mmeta">${S.diag?'Пройдено разів: '+S.diag+' · 44–92 питання на рівень, 15–40 хв':'до 20–25 хв, зазвичай менше'}</span></button>`
   ];
   const tTr=[
     ...(GEO?[`<button class="mission" data-act="trk" data-t="acad">${mico('cap')}<span class="mname">Наукова англійська</span><span class="mdesc">Анотація, вступ, методи, результати: готові звороти.</span><span class="mmeta">${trkPct('acad')}% · C1</span></button>`,
@@ -3686,7 +3686,7 @@ function planView(){
       <li><span>Ще залишилось</span><span>${fmtMin(left)} · ${dl} дн.</span></li></ul></section>
     <section class="sec"><h2>Із чого складено оцінку</h2><div class="panel">
       <p class="note">Для початку береться, що одне питання займає 20–40 секунд залежно від рівня (від A1 до C1), а далі оцінка підлаштовується під ваш виміряний темп. Раунд теми це 8 питань плюс повтори помилок. Урок з правилом читається 2–4 хвилини. Слово закріплюється за 3–4 повтори, у середньому це близько хвилини на слово. Для порівняння: денна норма в профілі (${GOAL} завдань) займає ≈ ${fmtMin(GOAL*0.45)}, тому для плану нижче можна обрати 15 або 25 хв на день.</p>
-      <p class="note">Вступний тест рівня займає до 20–25 хвилин, повний — 15–40 хвилин на рівень (44–92 питання); у загальний час вони не входять. Оцінка орієнтовна: у кого база сильніша, той пройде швидше, а за слабкої бази раундів буде більше.</p></div></section></div>`;
+      <p class="note">Вступний тест на перевірку рівня англійської займає до 20–25 хвилин, повний — 15–40 хвилин на рівень (44–92 питання); у загальний час вони не входять. Оцінка орієнтовна: у кого база сильніша, той пройде швидше, а за слабкої бази раундів буде більше.</p></div></section></div>`;
   window.scrollTo(0,0);
 }
 
@@ -4219,9 +4219,9 @@ function welcomeView(){
   app.innerHTML=`<div class="wrap">
     <header class="hero"><div class="herotop">${sloganHTML()}</div>
       <h1>Survey English</h1>
-      <p class="lead">З чого почнемо? Короткий тест покаже ваш рівень і теми, які варто підтягнути. Його можна пройти зараз або пізніше: кнопка «Тест рівня» завжди є на головній.</p></header>
+      <p class="lead">З чого почнемо? Короткий тест покаже ваш рівень і теми, які варто підтягнути. Його можна пройти зараз або пізніше: кнопка з тестом рівня завжди є на головній.</p></header>
     <section class="sec"><div class="missions">
-      <button class="mission feature" data-act="welcome-test"><span class="mname">Пройти вступний тест рівня</span><span class="mdesc">Починається з A1 і йде далі, лише якщо ви впевнено проходите рівень: по 12–14 питань на рівень. Якщо не впевнені, натисніть «Не знаю». Можна вийти в будь-який момент, а результат зберігається в кінці.</span><span class="mmeta">Не більше 20–25 хвилин, зазвичай менше</span></button>
+      <button class="mission feature" data-act="welcome-test"><span class="mname">Пройти вступний тест на перевірку рівня англійської</span><span class="mdesc">Починається з A1 і йде далі, лише якщо ви впевнено проходите рівень: по 12–14 питань на рівень. Якщо не впевнені, натисніть «Не знаю». Можна вийти в будь-який момент, а результат зберігається в кінці.</span><span class="mmeta">Не більше 20–25 хвилин, зазвичай менше</span></button>
       <button class="mission" data-act="welcome-skip"><span class="mname">Почати без тесту</span><span class="mdesc">Курс піде з A1. Рівень занять можна змінити на головній.</span><span class="mmeta">Тест можна пройти пізніше</span></button>
     </div></section></div>`;
   window.scrollTo(0,0);
