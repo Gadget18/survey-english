@@ -1466,7 +1466,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.9';const APP_BUILD='7 грудня 2026';
+const APP_VERSION='3.9.1';const APP_BUILD='7 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:24};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||24);}
@@ -3730,8 +3730,6 @@ function settingsView(){
       <p class="note">Збільшує текст і весь інтерфейс уроків, словника й вправ. Нижнє меню лишається незмінним.</p></div></section>
     <section class="sec"><h2>Масштаб</h2><div class="panel"><div class="chips"><button class="chip" data-act="pwa-zoom" data-z="0" aria-pressed="${!SET.zoom}">Зум вимкнено</button><button class="chip" data-act="pwa-zoom" data-z="1" aria-pressed="${!!SET.zoom}">Дозволити зум</button></div>
       <p class="note">За замовчуванням збільшення двома пальцями й подвійним дотиком вимкнене, щоб екран не зсувався випадково. Якщо вам треба збільшувати текст, дозвольте зум тут.</p></div></section>
-    ${GA_ID?`<section class="sec"><h2>Статистика</h2><div class="panel"><div class="chips"><button class="chip" data-act="pwa-ga" data-v="1" aria-pressed="${!SET.noga}">Увімкнено</button><button class="chip" data-act="pwa-ga" data-v="0" aria-pressed="${!!SET.noga}">Вимкнено</button></div>
-      <p class="note">Застосунок надсилає анонімну статистику використання: які розділи відкривають і які вправи проходять. Без імені, пошти, відповідей і cookie. Вимкнення діє після перезапуску застосунку.</p></div></section>`:''}
     <section class="sec"><h2>Анімація</h2><div class="panel">
       <div class="chips"><button class="chip" data-act="anim" data-v="1" aria-pressed="${!SET.noanim}">Увімкнена</button><button class="chip" data-act="anim" data-v="0" aria-pressed="${!!SET.noanim}">Вимкнена</button></div>
       <p class="note">Вимкнена анімація прибирає переверт карток, «+10 м», тремтіння хибної відповіді, конфеті й плавні переходи. Якщо вона вимкнена в налаштуваннях пристрою, гра теж її не показує.</p></div></section>
@@ -4015,7 +4013,6 @@ function zoomClose(){
     case 'auth-in':pwaSignIn();break;
     case 'pwa-zoom':SET.zoom=b.dataset.z==='1';saveSet();applyZoom();settingsView();break;
     case 'auth-skip':SET.authSkip=true;saveSet();pwaGo();break;
-    case 'pwa-ga':SET.noga=b.dataset.v==='0';saveSet();settingsView();break;
     case 'pwa-export':pwaExport();break;
     case 'pwa-import':{const f=$('#pwafile');if(f)f.click();break;}
     case 'pwa-paste':{const t=$('#pwacode');if(t&&t.value.trim())pwaImportText(t.value);else toastMsg('Спершу вставте код у поле.');break;}
@@ -4193,12 +4190,12 @@ function modeView(){
 }
 const GA_ID='G-33GVFBZQLW';
 function track(n,p){try{
-  if(!GA_ID||SET.noga||!window.gtag)return;
+  if(!GA_ID||!window.gtag)return;
   window.gtag('event',n,Object.assign({app_version:APP_VERSION,course:GEO?'geodesy':'general'},p||{}));
 }catch(e){}}
 function gaInit(){
   try{
-    if(!GA_ID||SET.noga||window.__gaOn)return;window.__gaOn=1;
+    if(!GA_ID||window.__gaOn)return;window.__gaOn=1;
     window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments);};
     let cid='';try{cid=localStorage.getItem('se-aid')||'';if(!cid){cid=(Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)+Date.now().toString(36)).slice(0,24);localStorage.setItem('se-aid',cid);}}catch(e){}
     gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied'});
