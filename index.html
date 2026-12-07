@@ -1274,8 +1274,8 @@ async function initSync(){
 }
 function wireSyncLifecycle(){
   const f=()=>{if(SY.dirty&&SY.ref&&!SY.ro)flush();};
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')f();});
-  window.addEventListener('pagehide',f);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){f();runSave();}});
+  window.addEventListener('pagehide',()=>{f();runSave();});
 }
 const pad2=n=>String(n).padStart(2,'0');
 const dkey=d=>{d=d||new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());};
@@ -1476,7 +1476,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.9.6';const APP_BUILD='7 грудня 2026';
+const APP_VERSION='3.10.0';const APP_BUILD='7 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:24};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||24);}
@@ -1919,8 +1919,8 @@ function buildGram(it){
   else{q.kind='order';q.u=it.u;q.tokens=it.p?it.p.slice():it.s.split(' ');q.long=!!it.p;q.bank=shuffle(q.tokens.map((_,i)=>i));q.sel=[];}
   return q;
 }
-function mk(builder,item){const q=builder(item);q.rebuild=()=>mk(builder,item);return q;}
-function mkGram(it){const q=buildGram(it);q.rebuild=()=>mkGram(it);return q;}
+function mk(builder,item){const q=builder(item);q.bn=builder.name;q.rebuild=()=>mk(builder,item);return q;}
+function mkGram(it){const q=buildGram(it);q.bn='gram';q.git=it;q.rebuild=()=>mkGram(it);return q;}
 function mkAny(item){
   if(item.gram)return mkGram(item.src);
   if(item.gloss)return mk(buildGl,item);
@@ -1945,6 +1945,36 @@ function begin(key,qs,extra){
   R=Object.assign({key,qs,n:qs.length,i:0,ok:0,first:0,xp:0,combo:0,maxCombo:0,res:[],missed:[],retried:new Set(),answered:false,ach:[]},extra||{});
   R.pBefore=R.lvk?lvPct(R.lvk):null;
   renderQ();
+}
+/* ---------- resume an interrupted round: a call, another app or a page reload must not lose the test ---------- */
+const RUNKEY='survey-english-run';
+function runSave(){
+  try{
+    if(!R||(view!=='q'&&view!=='learn'))return;
+    localStorage.setItem(RUNKEY,JSON.stringify({t:Date.now(),view,R},(k,v)=>v instanceof Set?{$set:[...v]}:v));
+  }catch(e){}
+}
+function runClear(){try{localStorage.removeItem(RUNKEY);}catch(e){}}
+window.__runActive=()=>!!R&&(view==='q'||view==='learn');
+function runResume(){
+  let d=null;
+  try{d=JSON.parse(localStorage.getItem(RUNKEY)||'null',(k,v)=>v&&typeof v==='object'&&Array.isArray(v.$set)?new Set(v.$set):v);}catch(e){d=null;}
+  if(!d||!d.R||Date.now()-d.t>2*864e5){runClear();return false;}
+  try{
+    const BLD={buildQuiz,buildGl,buildMyGap,buildGap,buildListen,buildPair,buildVT,buildType,buildPhr,buildPic,buildDict,buildV2,buildV3};
+    R=d.R;
+    (R.qs||[]).forEach(q=>{
+      if(q.bn==='gram'&&q.git)q.rebuild=()=>mkGram(q.git);
+      else if(BLD[q.bn])q.rebuild=()=>mk(BLD[q.bn],q.item);
+      else q.rebuild=()=>Object.assign({},q);
+    });
+    R.t0=performance.now();R.h0=hiddenMs;
+    if(R.key==='learn'){renderCard();}
+    else if(R.answered){next();}
+    else renderQ();
+    try{toastMsg('Продовжуємо перерваний тест');}catch(e){}
+    return true;
+  }catch(e){runClear();R=null;return false;}
 }
 function startRound(key,opt){
   opt=opt||{};speechCancel();
@@ -2655,8 +2685,12 @@ function closeRound(){
   if(R.pathId&&k!=='diag'&&!(k==='final'&&!R.passed))S.path[R.pathId]=dkey();
   save();
 }
+{const _rq=renderQ,_fn=finish,_rc=renderCard;
+  renderQ=function(){_rq.apply(this,arguments);runSave();};
+  finish=function(){const r=_fn.apply(this,arguments);runSave();return r;};
+  renderCard=function(){_rc.apply(this,arguments);runSave();};}
 function summary(){
-  view='sum';speechCancel();
+  view='sum';runClear();speechCancel();
   closeRound();checkAch();
   const k=R.key,learn=k==='learn';
   typeof track==='function'&&track(k==='diag'?'level_test_done':'round_end',{round:k,intro:R.intro?1:0,place:R.place?R.place.id:''});
@@ -2994,7 +3028,7 @@ function catData(){
 }
 const progTabs=a=>`<div class="sgs ptabs" role="group" aria-label="Розділи прогресу">${[['stats','Статистика'],['ach','Ачівки'],['plan','План і час']].map(x=>`<button class="sg" data-act="${x[0]}" aria-pressed="${a===x[0]}">${x[1]}</button>`).join('')}</div>`;
 function catView(){
-  view='cat';R=null;speechCancel();flushPending();
+  view='cat';R=null;runClear();speechCancel();flushPending();
   const t=ui.cat||'modes',C=catData();
   const tabs=[['modes','Режими'],['tracks','Напрямки'],['refs','Довідники']];
   const meta={modes:['Режими','Швидкі раунди й повторення: обирайте те, що потрібно зараз.'],tracks:['Напрямки','Окремі курси: наука, співбесіда, читання, діалоги, письмо, вимова.'],refs:['Довідники','Словник, часи, неправильні дієслова й глосарій завжди під рукою.']}[t];
@@ -3010,7 +3044,7 @@ function catView(){
   window.scrollTo(0,0);
 }
 function home(){
-  view='home';R=null;speechCancel();flushPending();
+  view='home';R=null;runClear();speechCancel();flushPending();
   const ci=focusIdx(),cur=LV[ci],cp=lvPct(cur.id),ov=overall(),auto=LV[curLevel()].id;
   const tc=Math.min(todayCount(),GOAL);
   const nu=nextUnit(),nw=weakUnits().filter(inFocus).length+weakWords().filter(inFocus).length;
@@ -4251,7 +4285,7 @@ function gaInit(){
     track('app_open');
   }catch(e){}
 }
-function pwaGo(){if(needMode())modeView();else if(!SET.welcomed&&!S.ans&&!S.diag&&!Object.keys(S.units).length)welcomeView();else home();}
+function pwaGo(){if(needMode())modeView();else if(!SET.welcomed&&!S.ans&&!S.diag&&!Object.keys(S.units).length)welcomeView();else if(!runResume())home();}
 function applyZoom(){
   window.__zoomOn=!!SET.zoom;
   const m=document.querySelector('meta[name=viewport]');
@@ -4302,6 +4336,6 @@ if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.r
 else start((window.claude&&window.claude.hot&&window.claude.hot.data)||{});
 })();
 </script>
-<script>if('serviceWorker' in navigator){(function(){var had=!!navigator.serviceWorker.controller,fresh=false,reg=null; navigator.serviceWorker.addEventListener('controllerchange',function(){if(had)fresh=true;had=true;}); document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){if(fresh){location.reload();}}else if(reg){reg.update().catch(function(){});}}); window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(r){reg=r;setInterval(function(){r.update().catch(function(){});},3600000);}).catch(function(){});});})();}</script>
+<script>if('serviceWorker' in navigator){(function(){var had=!!navigator.serviceWorker.controller,fresh=false,reg=null; navigator.serviceWorker.addEventListener('controllerchange',function(){if(had)fresh=true;had=true;}); document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){if(fresh&&!(window.__runActive&&window.__runActive())){location.reload();}}else if(reg){reg.update().catch(function(){});}}); window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(r){reg=r;setInterval(function(){r.update().catch(function(){});},3600000);}).catch(function(){});});})();}</script>
 </body>
 </html>
