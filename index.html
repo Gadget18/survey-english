@@ -969,7 +969,7 @@ const GEO_U='rd-a1-day rd-geodesy rd-gnss rd-drone rd-mined rd-b1-soil rd-cadast
 const SCI_U='rd-ethics rd-l-b1-conf rd-l-c1-proposal dl-b2-super dl-b2-conf dl-b2-journal dl-b2-poster dl-b2-talkqa dl-c1-committee dl-c1-review dl-c1-admission dl-c1-datasharing dl-c1-timeline dl-c1-interim dl-c1-authorship wr-c1-motivation wr-c1-supervisor';
 const SPECIAL_TRACKS=new Set(['acad','phd']);
 const SPECIAL_U=new Set((GEO_U+' '+SCI_U).split(' '));
-const GEO_W=new Set('w105 w107 w110 w121 w390 w392 w394 w395 w396 w616 w617 w618 w621 w625 w627 w628 w630 w642 w643 w650 w654 w670 w672 w673 w674 w699 w4234 w4237 w4240 w4243 w4280 w4283 w4287 w4291 w4295 w4296 w4319 w4320 w4341 w4350'.split(' '));
+const GEO_W=new Set('w105 w107 w110 w121 w390 w392 w394 w395 w396 w616 w617 w618 w621 w625 w627 w628 w630 w642 w643 w650 w654 w670 w672 w673 w674 w699 w4234 w4237 w4240 w4243 w4280 w4283 w4287 w4291 w4295 w4296 w4319 w4320 w4341 w4350 w393 w397 w651 w656 w657 w1599 w4260 w4261 w4310 w4313 w4321 w4324 w4326 w4328 w4329 w4345 w4349 w4386 w4388 w4389 w4392 w4401 w4402 w4406 w4308 w4333 w4334 w4339 w4395'.split(' '));
 const GEO_ACH=new Set(['gl30','gl100','ac3','ac10','ph3','ph11']);
 const GEN_ACH=new Set(['gx30','gx100']);
 let GEO=false;
@@ -982,7 +982,9 @@ const isSpecU=u=>SPECIAL_U.has(u.id)||SPECIAL_TRACKS.has(u.track);
 /* general profile: rewritten items, lesson text, translations, glossary and extra writing units (general.js); progress ids stay the same */
 const GEN=GEO?null:(window.GEN||null);
 const genIt=(id,it)=>{const o=GEN&&GEN.items[id];return o?Object.assign({},it,o):it;};
-const genU=u=>{const l=GEN&&GEN.lessons&&GEN.lessons[u.id];return l?Object.assign({},u,l):u;};
+const genRep=s=>{if(!GEN||!GEN.rep||!s)return s;let r=s;for(const p of GEN.rep)if(r.indexOf(p[0])>=0)r=r.split(p[0]).join(p[1]);return r;};
+const genDiag=uid=>{let s=window.DIAG&&window.DIAG[uid];if(s&&GEN&&GEN.diag&&GEN.diag[uid])for(const p of GEN.diag[uid])s=s.split(p[0]).join(p[1]);return s;};
+const genU=u=>{const l=GEN&&GEN.lessons&&GEN.lessons[u.id];const o=l?Object.assign({},u,l):u;if(!GEN||!GEN.rep)return o;return Object.assign({},o,{en:genRep(o.en),uk:genRep(o.uk)});};
 if(GEN&&GEN.tr){window.TR=window.TR||{};Object.keys(GEN.tr).forEach(k=>{window.TR[k]=Object.assign({},window.TR[k],GEN.tr[k]);});}
 const UNITS=COURSE.UNITS.map(u=>genU(Object.assign({},u,{items:u.items.map((it,i)=>genIt(u.id+'#'+i,Object.assign({},it,{id:u.id+'#'+i,unit:u.id})))}))).filter(u=>GEO||!isSpecU(u));
 const UBY={};UNITS.forEach(u=>{UBY[u.id]=u;});
@@ -992,6 +994,7 @@ const unitsOf=lv=>UNITS.filter(u=>u.lv===lv);
 const RDT=new Set(['read','talk']);
 const genTrackUnits=t=>{
   const us=t.units.filter(u=>!SPECIAL_U.has(u.id)).map(u=>genU(Object.assign({},u,{items:u.items.map((it,i)=>genIt(u.id+'#'+i,it))})));
+  if(GEN&&GEN.trackUnits&&GEN.trackUnits[t.id])us.push(...GEN.trackUnits[t.id]);
   if(GEN&&t.id==='wr'&&GEN.newUnits){const k=us.findIndex(u=>u.id==='wr-c1-edit');us.splice(k<0?us.length:k,0,...GEN.newUnits);}
   return us;
 };
@@ -1005,7 +1008,7 @@ const GCATBY={};GCAT.forEach(c=>{GCATBY[c.id]=c;});
 const GL=(GEO?(window.GLOSS_TXT||''):((GEN&&GEN.glossary)||'')).split('\n').filter(Boolean).map((l,i)=>{const q=l.split('|');return {id:(GEO?'g':'x')+i,en:q[0],ua:q[1],def:q[2],cat:q[3],gloss:true};});
 const knownG=()=>GL.filter(w=>(S.box[w.id]||0)>=3).length;
 const trkPct=id=>{const us=TUN[id]||[];return us.length?Math.round(100*us.reduce((a,u)=>a+stars(u)/3,0)/us.length):0;};
-const WORDS=COURSE.WORDS.map((r,i)=>({id:'w'+i,en:r[0],ua:r[1],pos:r[2],lv:r[3],ex:r[4],exUa:r[5]})).filter(w=>GEO||!GEO_W.has(w.id));
+const WORDS=COURSE.WORDS.map((r,i)=>{const o=(!GEO&&GEN&&GEN.words&&GEN.words['w'+i])||null;return {id:'w'+i,en:r[0],ua:(o&&o[2])?o[2]:r[1],pos:r[2],lv:r[3],ex:o?o[0]:r[4],exUa:o?o[1]:r[5]};}).filter(w=>GEO||!GEO_W.has(w.id));
 const wordsOf=lv=>WORDS.filter(w=>w.lv===lv);
 const PHR=COURSE.PHRASES.map((r,i)=>({id:'p'+i,en:r[0],ua:r[1],phrase:true}));
 const DICT=new Map();
@@ -1688,13 +1691,13 @@ function lessonHTML(u){
     const spk=[];return `<div class="lesson">${u.track==='talk'&&canTalk()?`<div class="row dlgbar"><button class="btn small primary" data-act="dlgall" data-u="${u.id}" aria-pressed="false">▶ Слухати весь діалог</button><button class="btn small" data-act="dlgall" data-u="${u.id}" data-slow="1" aria-pressed="false">Повільно</button></div>`:''}${ps.map(pp=>{const tx=pp.replace(/<b>[^<]*<\/b>/,' ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();if(u.track==='talk'){const sm=pp.match(/<b>([^<:]+):?<\/b>/),sn=sm?sm[1].trim():'';if(sn&&!(spk.indexOf(sn)>=0))spk.push(sn);const si=sn?Math.min(spk.indexOf(sn),2):0;return `<div class="rdp talkp s${si}">${tapify(pp)}${sayIco(tx,'репліка')}</div>`;}return u.track==='talk'?`<div class="rdp talkp">${tapify(pp)}${sayIco(tx,'репліка')}</div>`:`<div class="rdp">${tapify(pp)}${sayBtn(tx,'Слухати абзац')}</div>`;}).join('')}${u.uk?`<details><summary>Переклад українською</summary>${u.uk}</details>`:''}</div>`;
   }
   const m=u.mode||LVBY[u.lv].mode;let h;
-  const ukx=(u.uk||'')+((window.LESSON_X||{})[u.id]||'');
+  const ukx=(u.uk||'')+genRep((window.LESSON_X||{})[u.id]||'');
   if(m==='uk')h=ukx;
   else if(m==='both')h=u.en+'<hr class="sep">'+ukx;
   else h=u.en+(ukx?`<details><summary>Пояснення українською</summary>${ukx}</details>`:'');
   let body=u.track==='pn'?h:tapify(h,true),bar='';
   if(u.track!=='pn'){
-    const T=window.LEX_TR||{};let n=0;
+    const T=(GEN&&GEN.xtr)?Object.assign({},window.LEX_TR||{},GEN.xtr):(window.LEX_TR||{});let n=0;
     body=body.replace(/<i>((?:(?!<\/i>)[\s\S])*)<\/i>/g,(m,inner)=>{const k=inner.replace(/<[^>]+>/g,'').trim(),t=T[k];if(!t)return m;n++;return m+'<span class="xt"> → '+t+'</span>';});
     if(n)bar=`<div class="xtbar"><button class="chip" data-act="xtr" aria-pressed="${!!SET.xtr}">Переклад прикладів</button></div>`;
   }
@@ -2990,7 +2993,7 @@ function lessonView(uid){
     <header class="hero lvhero l-${u.lv}"><div class="eyebrow ebl"><span class="lvp">${u.lv}</span>${u.track?esc(TBY[u.track].short):'тема'}</div><h2 class="t">${esc(u.t)}</h2>
       <p class="lead">${esc(u.tu)}</p>
       <div>${starsHTML(stars(u))}${gap?' <span class="gaptag">прогалина</span>':''}</div></header>
-    ${window.DIAG&&window.DIAG[uid]?`<figure class="diagp" data-act="zoom" data-u="${uid}">${window.DIAG[uid].replace('<svg ','<svg aria-label="'+esc((window.DIAGCAP||{})[uid]||'Схема')+'" ')}<figcaption>${esc((window.DIAGCAP||{})[uid]||'')}</figcaption><button class="zbtn" data-act="zoom" data-u="${uid}">Збільшити схему</button></figure>`:''}
+    ${window.DIAG&&window.DIAG[uid]?`<figure class="diagp" data-act="zoom" data-u="${uid}">${genDiag(uid).replace('<svg ','<svg aria-label="'+esc((window.DIAGCAP||{})[uid]||'Схема')+'" ')}<figcaption>${esc((window.DIAGCAP||{})[uid]||'')}</figcaption><button class="zbtn" data-act="zoom" data-u="${uid}">Збільшити схему</button></figure>`:''}
     ${lessonHTML(u)}
     <button class="btn primary block" data-act="practice" data-u="${uid}">${u.track==='read'?'Запитання до тексту':u.track==='talk'?'Запитання до діалогу':'Практика'} · ${u.items.length} ${u.items.length<5?'питання':'питань'}</button>
     <p class="note">Зірки: 3 — від 85% правильних з першого разу, 2 — від 65%, 1 — від 40%. Помилки повертаються в кінці раунду.</p>
@@ -3639,7 +3642,7 @@ function zmInit(el){
 let this_=null;
 function zoomOpen(uid){
   const el=document.getElementById('zm');if(!el)return;
-  const svg=uid==='__tl'?timelineSVG():(window.DIAG&&window.DIAG[uid]);if(!svg)return;
+  const svg=uid==='__tl'?timelineSVG():genDiag(uid);if(!svg)return;
   const cap=uid==='__tl'?'Часова лінія: минуле, теперішнє, майбутнє':((window.DIAGCAP||{})[uid]||'Схема');
   el.setAttribute('aria-label',cap);
   el.innerHTML=`<div class="zmh"><span class="zmt">${esc(cap)}</span><button class="btn small zi" data-zm="out" aria-label="Зменшити">−</button><button class="btn small zi" data-zm="in" aria-label="Збільшити">+</button><button class="btn small zfit" data-zm="fit">${ZM_FIT_ICO}Вписати</button><button class="btn small primary" data-zm="x" id="zmx">Закрити</button></div><div class="zmb" tabindex="0"><div class="zmin" role="img" aria-label="${esc(cap)}">${svg}</div></div><p class="zmf">Двома пальцями змінюйте масштаб, одним пересувайте. Подвійний дотик наближає.</p>`;
