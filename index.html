@@ -1476,7 +1476,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.9.4';const APP_BUILD='7 грудня 2026';
+const APP_VERSION='3.9.5';const APP_BUILD='7 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:24};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||24);}
@@ -2152,7 +2152,7 @@ function renderQ(){
     }
     if(q.sentence&&q.kind==='choice')body+=`<p class="sent">${blankHTML(q.sentence)}</p>${q.gapHint?(()=>{const on=!!(R&&((R.gapOn&&R.gapOn[R.i])||R.answered));return `<div class="trw gaph"><button type="button" class="trbtn" data-act="gaphint" aria-expanded="${on}">${on?'Сховати підказку':'Підказка: яке слово шукаємо'}</button><p class="hint" ${on?'':'hidden'}>Шукаємо слово: <b>${esc(q.gapHint)}</b></p></div>`;})():''}${trBlock(q.sub)}`;
     if(q.kind==='dict'){
-      body+=`<p class="hint">Прослухайте речення й запишіть його. Регістр не враховуємо. Пропущена кома чи крапка не знижує оцінку, але гра покаже це як опечатку.</p>
+      body+=`<p class="hint">Прослухайте речення й запишіть його. Регістр не враховуємо. Пропущена кома чи крапка не знижує оцінку, але гра покаже це як одруківку.</p>
         ${canTalk()?'':'<p class="note">У цьому браузері немає озвучення, тож диктант тут недоступний. Спробуйте Chrome або Safari.</p>'}
         <div class="pat${dTier(q)==='let'?'':' pt'}" id="pat">${patternOf(q)}</div>
         <input class="field" id="ans" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" lang="en" placeholder="Напишіть речення" aria-label="Ваше речення англійською">
@@ -2312,12 +2312,12 @@ function submitAnswer(){
   const near=!ok&&targets.some(a=>lev(v,norm(a))<=1);
   q.slip=!!typoT;
   fillBlank(inp.value,ok?(typoT?'typo':'ok'):'no');
-  finish(ok,q,typoT?'Зараховано, але з опечаткою. Ви написали «'+inp.value.trim()+'», правильно: «'+typoT+'».':near?'Майже: одна літера не така.':'');
+  finish(ok,q,typoT?'Зараховано, але з одруківкою. Ви написали «'+inp.value.trim()+'», правильно: «'+typoT+'».':near?'Майже: одна літера не така.':'');
 }
 /* a missing or wrong comma/full stop does not fail the answer, but it is shown as a slip (yellow note) */
 const pnorm=t=>String(t).toLowerCase().replace(/[’‘ʼ]/g,"'").replace(/\s+([.,!?;:])/g,'$1').replace(/[^a-z' .,!?;:\-]/g,' ').replace(/\s+/g,' ').trim().replace(/[.!?]+$/,m=>m[0]);
 const punctSlip=(u,c)=>pnorm(u).replace(/[\s-]/g,'')!==pnorm(c).replace(/[\s-]/g,'');
-const PUNCT_MSG='Зараховано, але з опечаткою: пропущено або зайві розділові знаки (кома, крапка). Правильно: ';
+const PUNCT_MSG='Зараховано, але з одруківкою: пропущено або зайві розділові знаки (кома, крапка). Правильно: ';
 /* after a typed answer the written word(s) go into the gap of the sentence: green = right, yellow = right with a typo, red = wrong */
 function fillBlank(txt,cls){
   const bl=[...document.querySelectorAll('.sent .blank:not(.fill)')];if(!bl.length)return;
@@ -2455,7 +2455,7 @@ function fbHTML(ok,q,gain,extra){
     sayRow=sayBtn(it.en,'Термін')+sayBtn(it.def,'Визначення');
   }else if(it.dict){
     const d=wdiff(dnorm(q.userInp||''),dnorm(it.fullS)),miss=d.cb.filter(x=>!x[1]).map(x=>x[0]);
-    info=`<div class="en">${tapify(esc(it.fullS))}</div>${dictTr(it.fullS)?`<div class="ua">${esc(dictTr(it.fullS))}</div>`:''}${ok?(q.dtypo?`<div class="dline">Зараховано, але з опечаткою. Ви написали «${esc(q.dtypo.w)}», правильно: «${esc(q.dtypo.c)}».</div>`:''):`<div class="dline">Ви написали: ${d.ua.length?d.ua.map(x=>x[1]?esc(x[0]):'<s>'+esc(x[0])+'</s>').join(' '):'(порожньо)'}</div>${miss.length?`<div class="dline">Пропущено або неправильно: ${miss.map(x=>'<mark>'+esc(x)+'</mark>').join(' ')}</div>`:''}`}`;
+    info=`<div class="en">${tapify(esc(it.fullS))}</div>${dictTr(it.fullS)?`<div class="ua">${esc(dictTr(it.fullS))}</div>`:''}${ok?(q.dtypo?`<div class="dline">Зараховано, але з одруківкою. Ви написали «${esc(q.dtypo.w)}», правильно: «${esc(q.dtypo.c)}».</div>`:''):`<div class="dline">Ви написали: ${d.ua.length?d.ua.map(x=>x[1]?esc(x[0]):'<s>'+esc(x[0])+'</s>').join(' '):'(порожньо)'}</div>${miss.length?`<div class="dline">Пропущено або неправильно: ${miss.map(x=>'<mark>'+esc(x)+'</mark>').join(' ')}</div>`:''}`}`;
     sayRow=sayBtn(it.fullS,'Слухати')+sayBtn(it.fullS,'Повільно',true);
   }else if(it.verb){
     info=`<div class="en">${esc(it.en)} — ${esc(showV(it.v2))} — ${esc(showV(it.v3))}</div><div class="ua">${esc(it.ua)}</div>`;
@@ -2475,7 +2475,7 @@ function fbHTML(ok,q,gain,extra){
     sayRow=sayBtn(it.en,'Слово')+sayBtn(full(it.ex),'Речення');
     if(it.pos&&picHTML(it.en))badRow=`<div class="badbox"><button class="btn small ghostbtn" data-act="badpic" data-w="${esc(it.en)}">Малюнок не підходить</button></div>`;
   }
-  const head=it.gram&&q.kind==='free'?(ok?`Текст зараховано · +${gain} м`:'Є що поправити'):ok?(q.slip?`Є опечатка · +${gain} м`:`Вірно · +${gain} м`):'Правильна відповідь';
+  const head=it.gram&&q.kind==='free'?(ok?`Текст зараховано · +${gain} м`:'Є що поправити'):ok?(q.slip?`Є одруківка · +${gain} м`:`Вірно · +${gain} м`):'Правильна відповідь';
   const last=R.i>=R.qs.length-1&&!(R.key==='diag');
   return `<div class="fb ${ok?(q.slip?'warn':'good'):'bad'}"><div class="fbh">${head}</div>${extra?`<div>${esc(extra)}</div>`:''}${info}
     ${q.picQ?`<div class="row">${sayRow}${badRow}</div>`:`${sayRow?`<div class="row">${sayRow}</div>`:''}${badRow}`}
@@ -3420,7 +3420,7 @@ function dictView(){
     <div class="top"><button class="ghost" data-act="cat">← Каталог</button></div>
     <header class="hero"><div class="eyebrow">Диктант</div><h2 class="t">Слухайте й пишіть</h2>
       <p class="lead">Гра озвучує речення, а ви записуєте його повністю. Після перевірки видно, які слова пропущено чи написано неправильно. Підказка показує перші літери слів.</p>
-      <p class="note">Правильно записано речень: ${S.dn||0}. Регістр не враховується, а пропущені коми й крапки показуються як опечатки. Потрібне озвучення: у Chrome чи Safari воно є, а голос можна змінити в налаштуваннях.</p></header>
+      <p class="note">Правильно записано речень: ${S.dn||0}. Регістр не враховується, а пропущені коми й крапки показуються як одруківки. Потрібне озвучення: у Chrome чи Safari воно є, а голос можна змінити в налаштуваннях.</p></header>
     <section class="sec"><div class="chips"><button class="chip" data-act="dshort" aria-pressed="${!!(SET.dshort||SET.quick)}"${SET.quick?' disabled':''}>Короткі диктанти: 5 речень до 8 слів</button></div>${SET.quick?'<p class="note">Швидкий режим уже робить диктанти короткими.</p>':''}</section>
     <section class="sec"><h2>Оберіть набір</h2><div class="missions">${rows}</div></section></div>`;
   window.scrollTo(0,0);
