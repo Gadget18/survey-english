@@ -296,6 +296,7 @@ html,body{background:#fff!important}#nav,.no-print,#pfab,.toast{display:none!imp
 .seg{flex:1;height:8px;border-radius:4px;background:var(--line2);display:block;transition:background .2s}
 .seg.done{background:var(--good)}
 .seg.bad{background:var(--bad)}
+.seg.warn{background:var(--yellow)}
 .seg.cur{background:var(--blue)}
 .combo{font:700 14px var(--body);color:var(--accent);min-width:60px;text-align:right;font-variant-numeric:tabular-nums}
 .q{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:22px 20px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--shadow)}
@@ -344,6 +345,8 @@ html,body{background:#fff!important}#nav,.no-print,#pfab,.toast{display:none!imp
 .fb{border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;border:1.5px solid}
 .fb.good{background:var(--good-bg);border-color:var(--good)}
 .fb.bad{background:var(--bad-bg);border-color:var(--bad)}
+.fb.warn{background:var(--yellow-soft);border-color:var(--yellow)}
+.fb.warn .fbh{color:var(--ink)}
 .fbh{font:800 20px var(--display);letter-spacing:-.02em}
 .fb.good .fbh{color:var(--good)}
 .fb.bad .fbh{color:var(--bad)}
@@ -500,6 +503,7 @@ html,body{background:#fff!important}#nav,.no-print,#pfab,.toast{display:none!imp
 .fb .fbh::before{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;font:800 16px/1 var(--body);color:#fff}
 .fb.good .fbh::before{content:"✓";background:var(--good)}
 .fb.bad .fbh::before{content:"✕";background:var(--bad)}
+.fb.warn .fbh::before{content:"!";background:var(--yellow);color:var(--on-yellow)}
 @keyframes popok{0%{transform:scale(1)}40%{transform:scale(1.035)}100%{transform:scale(1)}}
 @keyframes shakeno{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .opt.ok{animation:popok .32s ease-out}
@@ -1472,7 +1476,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.9.3';const APP_BUILD='7 грудня 2026';
+const APP_VERSION='3.9.4';const APP_BUILD='7 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:24};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||24);}
@@ -2053,7 +2057,7 @@ function segs(){
   let h='';
   for(let k=0;k<R.n;k++){
     const st=R.res[k];
-    h+=`<i class="seg ${st==='ok'?'done':st==='no'?'bad':(k===R.i?'cur':'')}"></i>`;
+    h+=`<i class="seg ${st==='ok'?'done':st==='typo'?'warn':st==='no'?'bad':(k===R.i?'cur':'')}"></i>`;
   }
   return h;
 }
@@ -2272,6 +2276,7 @@ function submitAnswer(){
     const exactD=dnorm(inp.value)===dnorm(q.answer);
     q.dtypo=exactD?null:dictTypo(dnorm(inp.value),dnorm(q.answer),q.item);
     const pSlip=exactD&&punctSlip(inp.value,q.answer);
+    q.slip=!!(q.dtypo||pSlip);
     finish(exactD||!!q.dtypo,q,pSlip?PUNCT_MSG+'«'+q.answer+'».':'');
     return;
   }
@@ -2284,6 +2289,7 @@ function submitAnswer(){
     document.querySelectorAll('.tok').forEach(b=>{b.disabled=true;});
     const sb=$('#submit');if(sb)sb.disabled=true;
     const oSlip=ok&&!([q.item.fullS].concat((window.ALTS&&window.ALTS[q.item.id])||[]).some(x=>!punctSlip(got,x)));
+    q.slip=!!oSlip;
     finish(ok,q,ok?(oSlip?PUNCT_MSG+'«'+q.item.fullS+'».':''):'Ви склали: '+got);
     return;
   }
@@ -2304,6 +2310,7 @@ function submitAnswer(){
   inp.disabled=true;
   const sb=$('#submit'),hb=$('#hintbtn');if(sb)sb.disabled=true;if(hb)hb.disabled=true;
   const near=!ok&&targets.some(a=>lev(v,norm(a))<=1);
+  q.slip=!!typoT;
   fillBlank(inp.value,ok?(typoT?'typo':'ok'):'no');
   finish(ok,q,typoT?'Зараховано, але з опечаткою. Ви написали «'+inp.value.trim()+'», правильно: «'+typoT+'».':near?'Майже: одна літера не така.':'');
 }
@@ -2411,7 +2418,7 @@ function finish(ok,q,extra){
     const du=R.dres[q.diagUnit]||(R.dres[q.diagUnit]={ok:0,n:0});du.n++;if(ok)du.ok++;
     const lr=R.lvres[R.curLv]||(R.lvres[R.curLv]={ok:0,n:0});lr.n++;if(ok)lr.ok++;
   }
-  if(R.i<R.n)R.res[R.i]=ok?'ok':'no';
+  if(R.i<R.n)R.res[R.i]=ok?(q.slip?'typo':'ok'):'no';
   S.xp+=gain;R.xp+=gain;
   save();
   checkAch();
@@ -2468,9 +2475,9 @@ function fbHTML(ok,q,gain,extra){
     sayRow=sayBtn(it.en,'Слово')+sayBtn(full(it.ex),'Речення');
     if(it.pos&&picHTML(it.en))badRow=`<div class="badbox"><button class="btn small ghostbtn" data-act="badpic" data-w="${esc(it.en)}">Малюнок не підходить</button></div>`;
   }
-  const head=it.gram&&q.kind==='free'?(ok?`Текст зараховано · +${gain} м`:'Є що поправити'):ok?`Вірно · +${gain} м`:'Правильна відповідь';
+  const head=it.gram&&q.kind==='free'?(ok?`Текст зараховано · +${gain} м`:'Є що поправити'):ok?(q.slip?`Є опечатка · +${gain} м`:`Вірно · +${gain} м`):'Правильна відповідь';
   const last=R.i>=R.qs.length-1&&!(R.key==='diag');
-  return `<div class="fb ${ok?'good':'bad'}"><div class="fbh">${head}</div>${extra?`<div>${esc(extra)}</div>`:''}${info}
+  return `<div class="fb ${ok?(q.slip?'warn':'good'):'bad'}"><div class="fbh">${head}</div>${extra?`<div>${esc(extra)}</div>`:''}${info}
     ${q.picQ?`<div class="row">${sayRow}${badRow}</div>`:`${sayRow?`<div class="row">${sayRow}</div>`:''}${badRow}`}
     <button class="btn primary block" id="next" data-act="next">${last?'Завершити':'Далі'}</button></div>`;
 }
