@@ -1476,7 +1476,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.9.5';const APP_BUILD='7 грудня 2026';
+const APP_VERSION='3.9.6';const APP_BUILD='7 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:24};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||24);}
@@ -1729,7 +1729,8 @@ function lessonHTML(u){
   if(m==='uk')h=ukx;
   else if(m==='both')h=u.en+'<hr class="sep">'+ukx;
   else h=u.en+(ukx?`<details><summary>Пояснення українською</summary>${ukx}</details>`:'');
-  let body=u.track==='pn'?h:tapify(h,true),bar='';
+  let body=tapify(h,true),bar='';
+  if(u.track==='pn')body=body.replace(/(\/[^<>\/]*)<span class="tw"[^>]*>([^<]*)<\/span>([^<>\/]*\/)/g,'$1$2$3');
   if(u.track!=='pn'){
     const T=(GEN&&GEN.xtr)?Object.assign({},window.LEX_TR||{},GEN.xtr):(window.LEX_TR||{});let n=0;
     body=body.replace(/<i>((?:(?!<\/i>)[\s\S])*)<\/i>/g,(m,inner)=>{const k=inner.replace(/<[^>]+>/g,'').trim(),t=T[k];if(!t)return m;n++;return m+'<span class="xt"> → '+t+'</span>';});
