@@ -14,6 +14,8 @@
 <meta name="apple-mobile-web-app-title" content="Survey English">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>try{var t=JSON.parse(localStorage.getItem('survey-english-set')||'{}').theme;if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<meta name="theme-color" content="#f3f6fc">
+<meta name="color-scheme" content="light dark">
 <title>Survey English</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
@@ -54,6 +56,8 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+#app:focus{outline:none}
 body{background:var(--paper);color:var(--ink);font:400 16px/1.55 var(--body);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;font-feature-settings:"tnum" 0}
 body.has-nav{--navh:76px}
 button,input,select{font:inherit;color:inherit}
@@ -221,7 +225,7 @@ h2.t{font:800 30px/1.1 var(--display);letter-spacing:-.025em;text-wrap:balance}
 .confirm{background:var(--bad-bg);border:1.5px solid var(--bad);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
 
 /* levels and units: every CEFR level is a plate in its own colour */
-.l-A1{--lc:#12a150;--lt:#fff}.l-A2{--lc:#2d50f0;--lt:#fff}.l-B1{--lc:#ffcb3d;--lt:#0f1a3c}.l-B2{--lc:#e63950;--lt:#fff}.l-C1{--lc:#8a5a2b;--lt:#fff}
+.l-A1{--lc:#0a7f3c;--lt:#fff}.l-A2{--lc:#2d50f0;--lt:#fff}.l-B1{--lc:#ffcb3d;--lt:#0f1a3c}.l-B2{--lc:#e63950;--lt:#fff}.l-C1{--lc:#8a5a2b;--lt:#fff}
 .lvlist{display:flex;flex-direction:column;gap:10px}
 .lvcard{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:12px 16px 12px 12px;width:100%;box-shadow:var(--shadow);transition:transform .12s,border-color .12s}
 .lvcard:hover{border-color:var(--lc)}
@@ -498,7 +502,7 @@ h2.t{font:800 30px/1.1 var(--display);letter-spacing:-.025em;text-wrap:balance}
 /* design v32: mode colours, streak, word cards */
 .wrap.m-acad{--mc:#8a5cf6;--lc:#8a5cf6;--lt:#fff}
 .wrap.m-phd{--mc:#0e8a96;--lc:#0e8a96;--lt:#fff}
-.wrap.m-read{--mc:#12a150;--lc:#12a150;--lt:#fff}
+.wrap.m-read{--mc:#0a7f3c;--lc:#0a7f3c;--lt:#fff}
 .wrap.m-talk{--mc:#e07a10;--lc:#c96a05;--lt:#fff}
 .wrap.m-wr{--mc:#d03a98;--lc:#d03a98;--lt:#fff}
 .wrap.m-pn{--mc:#1f8fe0;--lc:#1b7fc8;--lt:#fff}
@@ -918,7 +922,7 @@ html.fs1 .wrap.qpg{min-height:calc(100dvh / 1.12)}html.fs2 .wrap.qpg{min-height:
 </style>
 </head>
 <body>
-<div id="app"></div>
+<main id="app" tabindex="-1"></main>
 <nav id="nav" aria-label="Основні розділи" hidden><div class="in">
 <button type="button" data-act="home" data-nav="home"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>Головна</button>
 <button type="button" data-act="cat" data-nav="cat"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg></span>Каталог</button>
@@ -994,7 +998,7 @@ let GOAL=24;const GOAL_MIN=3,GOAL_MAX=500;const clampGoal=v=>{v=Math.round(+v);r
 
 /* ---------- state ---------- */
 const KEY='survey-english-v2';
-const fresh=()=>({dn:0,xp:0,streak:0,best:0,last:'',today:'',todayN:0,box:{},ans:0,ok:0,units:{},read:{},ach:{},perfect:0,maxCombo:0,goalDays:0,goalDay:'',diag:0,fin:{},cel:{},path:{},epoch:0,ut:{},wm:{},days:{},lap:{},sr:{},my:{},bp:{}});
+const fresh=()=>({dn:0,xp:0,streak:0,best:0,last:'',today:'',todayN:0,box:{},ans:0,ok:0,units:{},read:{},ach:{},perfect:0,maxCombo:0,goalDays:0,goalDay:'',diag:0,fin:{},cel:{},path:{},epoch:0,ut:{},wm:{},days:{},lap:{},sr:{},my:{},bp:{},tm:{}});
 let S=fresh();
 let R=null,view='home';
 const ui={confirm:false,q:'',wl:null,pm:25,sc:'real',pos:''};
@@ -1031,6 +1035,7 @@ function mergeS(a,b){
     const sx=x.sr[k]||y.sr[k];if(sx)m.sr[k]=sx;
   });
   ids(a.lap,b.lap).forEach(k=>{m.lap[k]=Math.max(a.lap[k]||0,b.lap[k]||0);});
+  ids(a.tm,b.tm).forEach(k=>{const x=(a.tm||{})[k]||[0,0],y=(b.tm||{})[k]||[0,0];m.tm[k]=x[0]>=y[0]?x:y;});
   ids(a.bp,b.bp).forEach(k=>{const x=(a.bp||{})[k]||0,y=(b.bp||{})[k]||0;m.bp[k]=Math.abs(x)>=Math.abs(y)?x:y;});
   ids(a.my,b.my).forEach(k=>{const x=a.my[k],y=b.my[k];m.my[k]=(!x)?y:(!y)?x:(myStamp(y)>myStamp(x)?y:x);});
   ids(a.units,b.units).forEach(k=>{
@@ -1430,7 +1435,22 @@ function vib(p){
     }
   }catch(e){}
 }
-function applyTheme(){try{const r=document.documentElement;if(SET.theme==='light'||SET.theme==='dark')r.setAttribute('data-theme',SET.theme);else r.removeAttribute('data-theme');}catch(e){}}
+/* every screen gets one level-one heading for screen readers, named after its first visible title */
+try{const ap=document.getElementById('app');if(ap)new MutationObserver(()=>{
+  if(ap.querySelector('h1'))return;
+  const s=ap.querySelector('.htitle,h2,.mtitle,.ttl');
+  const h1=document.createElement('h1');h1.className='sr';h1.textContent=(s&&s.textContent.trim().slice(0,80))||'Survey English';
+  ap.insertBefore(h1,ap.firstChild);
+}).observe(ap,{childList:true});}catch(e){}
+function applyTheme(){try{const r=document.documentElement;if(SET.theme==='light'||SET.theme==='dark')r.setAttribute('data-theme',SET.theme);else r.removeAttribute('data-theme');syncBar();}catch(e){}}
+/* colour of the browser / status bar follows the chosen theme (or the system one in Auto) */
+function syncBar(){try{
+  const dark=SET.theme==='dark'||(SET.theme!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  const c=dark?'#0a1026':'#f3f6fc';let m=document.querySelector('meta[name="theme-color"]');
+  if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m);}
+  m.setAttribute('content',c);
+}catch(e){}}
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncBar);}catch(e){}
 function applyFs(){try{const c=document.documentElement.classList;c.remove('fs1','fs2');if(SET.fs===1||SET.fs===2)c.add('fs'+SET.fs);}catch(e){}}
 function applyAnim(){try{document.documentElement.classList.toggle('noanim',!!SET.noanim);}catch(e){}}
 const CV=[['buttery','Buttery'],['airy','Airy'],['glassy','Glassy'],['rounded','Rounded']];
@@ -1946,9 +1966,28 @@ function trBlock(text,fb,always){
   const on=st===undefined?!!SET.tr:!!st;
   return `<div class="trw"><button type="button" class="trbtn" data-act="tr" aria-expanded="${on}">${on?'Сховати переклад':'Показати переклад'}</button><p class="trtext" ${on?'':'hidden'}>${esc(text)}</p></div>`;
 }
+let hiddenMs=0,hideAt=0;
+try{document.addEventListener('visibilitychange',()=>{if(document.hidden)hideAt=performance.now();else if(hideAt){hiddenMs+=performance.now()-hideAt;hideAt=0;}});}catch(e){}
+function lvOfItem(it){
+  if(!it)return 'X';
+  if(it.lv&&PLAN_SEC[it.lv])return it.lv;
+  const u=it.unit&&UBY[it.unit];if(u&&PLAN_SEC[u.lv])return u.lv;
+  if(it.set&&PLAN_SEC[it.set])return it.set;
+  return 'X';
+}
+/* time per question, from showing it to pressing Next, without time spent in another tab; first attempts only */
+function recTime(q){
+  try{
+    if(!R||!q||q.retry||q.kind==='free'||!R.t0)return;
+    const dt=(performance.now()-R.t0-(hiddenMs-R.h0)-(hideAt?performance.now()-hideAt:0))/1000;
+    if(!(dt>=1.5&&dt<=150))return;
+    const k=lvOfItem(q.item),r=S.tm[k]||(S.tm[k]=[0,0]);
+    r[0]++;r[1]=Math.round((r[1]+dt)*10)/10;
+  }catch(e){}
+}
 function renderQ(){
   view='q';
-  const q=R.qs[R.i];R.answered=false;
+  const q=R.qs[R.i];R.answered=false;R.t0=performance.now();R.h0=hiddenMs;
   const retry=R.i>=R.n&&R.key!=='diag';
   let body='';
   if(q.gram){
@@ -2240,6 +2279,7 @@ function fbHTML(ok,q,gain,extra){
 }
 function next(){
   if(!R||!R.answered)return;
+  recTime(R.qs[R.i]);
   R.i++;
   if(R.i>=R.qs.length){
     if(R.key==='diag'&&R.chain){
@@ -3247,9 +3287,21 @@ const SCEN={
   real:{n:'Реалістично',d:'Усі рівні пройдено на 80% і вище, частину тем доведеться повторити.',rounds:[2,2.5,2.5,3,3],vf:.7,wm:1,phr:0},
   full:{n:'Повністю',d:'Усі теми на 3 зірки, усі слова закріплено, фрази теж.',rounds:[3,3,3.5,4,4],vf:1,wm:1.3,phr:.7}
 };
+/* personal pace: measured seconds per question, blended with the standard value (weight of 8 questions) */
+function paceStat(){
+  const tm=S.tm||{};let n=0,s=0,eb=0;
+  Object.keys(tm).forEach(k=>{if(PLAN_SEC[k]){n+=tm[k][0];s+=tm[k][1];eb+=tm[k][0]*PLAN_SEC[k];}});
+  const ratio=(n>=15&&eb>0)?Math.min(3,Math.max(.4,s/eb)):1;
+  return {n,s,eb,ratio,on:n>=15};
+}
+function paceOf(lv){
+  const ps=paceStat(),base=PLAN_SEC[lv]*ps.ratio,own=(S.tm||{})[lv];
+  if(own&&own[0]>0)return (own[1]+base*8)/(own[0]+8);
+  return base;
+}
 function planParts(lv,sc,i){
-  const rt=10*PLAN_SEC[lv]/60;
-  return {pu:PLAN_LES[lv]+sc.rounds[i]*rt,pw:sc.vf*sc.wm};
+  const rt=10*paceOf(lv)/60;
+  return {pu:PLAN_LES[lv]+sc.rounds[i]*rt,pw:sc.vf*sc.wm*paceStat().ratio};
 }
 function planLv(lv,sc,i){const p=planParts(lv,sc,i);return unitsOf(lv).length*p.pu+wordsOf(lv).length*p.pw;}
 /* minutes still needed: grammar by stars left, words by boxes left (each at its own time weight) */
@@ -3291,6 +3343,14 @@ function prepHTML(sc){
     <ul class="mlist">${rows}</ul>${more}
     <p class="note">Теми про часи (Present, Past, Perfect, Future) повторюйте щодня в розділі «Часи». Це найплутаніша частина, і там мікс-раунд працює краще за окремі теми.</p></div></section>`;
 }
+function paceHTML(){
+  const ps=paceStat(),tm=S.tm||{};
+  if(!ps.on)return `<section class="sec"><h2>Ваш реальний темп</h2><div class="panel"><p class="note">Гра замірює, скільки часу ви витрачаєте на питання (разом із поясненням після відповіді). Поки виміряно ${ps.n} з 15 відповідей, потрібних для оцінки. До цього часу план рахується за стандартними 20–40 секундами на питання. Час, коли гра була згорнута, не рахується.</p></div></section>`;
+  const avg=ps.s/ps.n,std=ps.eb/ps.n;
+  const verdict=ps.ratio<.9?'швидше':ps.ratio>1.1?'повільніше':'приблизно так само';
+  const rows=LV.filter(l=>tm[l.id]&&tm[l.id][0]>=3).map(l=>`<li><span>${l.id} · ${tm[l.id][0]} відповідей</span><span>${Math.round(tm[l.id][1]/tm[l.id][0])} с, стандарт ${PLAN_SEC[l.id]} с</span></li>`).join('');
+  return `<section class="sec"><h2>Ваш реальний темп</h2><div class="panel"><p class="note">Виміряно за ${ps.n} відповідей: у середньому ${Math.round(avg)} с на питання. Для таких самих питань стандартна оцінка ≈ ${Math.round(std)} с, тож ви працюєте ${verdict}. Усі розрахунки нижче вже враховують ваш темп і уточнюються з кожним раундом.</p>${rows?`<ul class="mlist">${rows}</ul>`:''}</div></section>`;
+}
 function planView(){
   view='plan';speechCancel();
   const sc=SCEN[ui.sc];
@@ -3308,13 +3368,14 @@ function planView(){
     <section class="sec"><h2>Темп</h2><div class="chips">${Object.keys(SCEN).map(k=>`<button class="chip" data-act="scen" data-s="${k}" aria-pressed="${ui.sc===k}">${SCEN[k].n}</button>`).join('')}</div>
       <p class="note">${SCEN[ui.sc].d}</p></section>
     <section class="sec"><h2>Хвилин на день</h2><div class="chips">${[15,25,40,60].map(m=>`<button class="chip" data-act="pm" data-m="${m}" aria-pressed="${ui.pm===m}">${m} хв</button>`).join('')}</div></section>
+    ${paceHTML()}
     ${prepHTML(sc)}
     <section class="sec"><h2>По рівнях</h2><ul class="mlist">${LV.map((l,i)=>`<li><span>${l.id} · ${esc(l.name)}</span><span>${fmtMin(per[i])} · ${Math.ceil(per[i]/ui.pm)} дн.${planLeft(l.id,sc,i)<per[i]-1?' · лишилось '+fmtMin(planLeft(l.id,sc,i)):''}</span></li>`).join('')}
       ${phr?`<li><span>Фрази для пар</span><span>${fmtMin(phr)}</span></li>`:''}
       <li class="tot"><span>Разом</span><span>${fmtMin(total)} · ${days} дн.</span></li>
       <li><span>Ще залишилось</span><span>${fmtMin(left)} · ${dl} дн.</span></li></ul></section>
     <section class="sec"><h2>Із чого складено оцінку</h2><div class="panel">
-      <p class="note">Одне питання займає 20–40 секунд залежно від рівня (від A1 до C1). Раунд теми це 8 питань плюс повтори помилок. Урок з правилом читається 2–4 хвилини. Слово закріплюється за 3–4 повтори, у середньому це близько хвилини на слово. Для порівняння: денна норма в профілі (${GOAL} завдань) займає ≈ ${fmtMin(GOAL*0.45)}, тому для плану нижче можна обрати 15 або 25 хв на день.</p>
+      <p class="note">Для початку береться, що одне питання займає 20–40 секунд залежно від рівня (від A1 до C1), а далі оцінка підлаштовується під ваш виміряний темп. Раунд теми це 8 питань плюс повтори помилок. Урок з правилом читається 2–4 хвилини. Слово закріплюється за 3–4 повтори, у середньому це близько хвилини на слово. Для порівняння: денна норма в профілі (${GOAL} завдань) займає ≈ ${fmtMin(GOAL*0.45)}, тому для плану нижче можна обрати 15 або 25 хв на день.</p>
       <p class="note">Перевірка рівня (діагностика) займає ≈ 8 хвилин на рівень, у загальний час не входить. Оцінка орієнтовна: у кого база сильніша, той пройде швидше, а за слабкої бази раундів буде більше.</p></div></section></div>`;
   window.scrollTo(0,0);
 }
