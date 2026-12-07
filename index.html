@@ -981,6 +981,7 @@ try{
 const isSpecU=u=>SPECIAL_U.has(u.id)||SPECIAL_TRACKS.has(u.track);
 /* general profile: rewritten items, lesson text, translations, glossary and extra writing units (general.js); progress ids stay the same */
 const GEN=GEO?null:(window.GEN||null);
+if(GEN&&GEN.newDiag){window.DIAG=window.DIAG||{};Object.assign(window.DIAG,GEN.newDiag);window.DIAGCAP=Object.assign(window.DIAGCAP||{},GEN.newCap||{});}
 const genIt=(id,it)=>{const o=GEN&&GEN.items[id];return o?Object.assign({},it,o):it;};
 const genRep=s=>{if(!GEN||!GEN.rep||!s)return s;let r=s;for(const p of GEN.rep)if(r.indexOf(p[0])>=0)r=r.split(p[0]).join(p[1]);return r;};
 const genDiag=uid=>{let s=window.DIAG&&window.DIAG[uid];if(s&&GEN&&GEN.diag&&GEN.diag[uid])for(const p of GEN.diag[uid])s=s.split(p[0]).join(p[1]);return s;};
@@ -998,7 +999,7 @@ const genTrackUnits=t=>{
   if(GEN&&t.id==='wr'&&GEN.newUnits){const k=us.findIndex(u=>u.id==='wr-c1-edit');us.splice(k<0?us.length:k,0,...GEN.newUnits);}
   return us;
 };
-const TRK=(window.TRACKS||[]).map(t=>GEO?t:Object.assign({},t,{units:SPECIAL_TRACKS.has(t.id)?[]:genTrackUnits(t)})).filter(t=>t.units.length),TUN={},TBY={};
+const TRK=(window.TRACKS||[]).map(t=>GEO?t:Object.assign({},t,{units:t.id==='acad'?((GEN&&GEN.trackUnits&&GEN.trackUnits.acad)||[]):SPECIAL_TRACKS.has(t.id)?[]:genTrackUnits(t)},t.id==='acad'&&GEN&&GEN.trackMeta?GEN.trackMeta.acad:{})).filter(t=>t.units.length),TUN={},TBY={};
 const GEOSTAT={units:0,words:GEO_W.size,gl:(window.GLOSS_TXT||'').split('\n').filter(Boolean).length};
 (function(){let n=SPECIAL_U.size;(window.TRACKS||[]).forEach(t=>{if(SPECIAL_TRACKS.has(t.id))n+=t.units.length;});GEOSTAT.units=n;})();
 TRK.forEach(t=>{TBY[t.id]=t;TUN[t.id]=t.units.map(u=>{const x=Object.assign({},u,{track:t.id,mode:u.mode||'en',items:u.items.map((it,i)=>Object.assign({},it,{id:u.id+'#'+i,unit:u.id}))});UBY[x.id]=x;return x;});});
@@ -1442,21 +1443,21 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
+const APP_VERSION='3.2';const APP_BUILD='7 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:24};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||24);}
 function saveSet(){try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}
 const canVib=()=>{try{return typeof navigator.vibrate==='function';}catch(e){return false;}};
 const isIOS=(()=>{try{return /iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);}catch(e){return false;}})();
-let _hx=null;
 function iosTap(){
   try{
-    if(!_hx){
-      const l=document.createElement('label');l.setAttribute('aria-hidden','true');l.style.display='none';
-      const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;
-      l.appendChild(i);document.body.appendChild(l);_hx=l;
-    }
-    _hx.click();
+    const l=document.createElement('label');l.setAttribute('aria-hidden','true');
+    l.style.cssText='position:fixed;left:0;top:0;width:24px;height:24px;opacity:.01;pointer-events:none;overflow:hidden;z-index:-1';
+    const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;
+    l.appendChild(i);document.body.appendChild(l);
+    l.click();
+    setTimeout(()=>{try{l.remove();}catch(e){}},700);
   }catch(e){}
 }
 function vib(p){
@@ -2587,7 +2588,7 @@ function summary(){
 }
 
 /* ---------- course path ---------- */
-const PTAG={g:'Граматика',wl:'Нові слова',wt:'Закріплення слів',r:'Читання',d:'Діалог',ac:'Наукова англійська',ph:'Співбесіда й захист',dc:'Диктант',mx:'Повторення',vb:'Дієслова',pr:'Фрази',pa:'UK і US',gl:'Терміни',tm:'Часи',wk:'Слабкі місця',fin:'Підсумковий тест',wr:'Письмо',pn:'Вимова'};
+const PTAG={g:'Граматика',wl:'Нові слова',wt:'Закріплення слів',r:'Читання',d:'Діалог',ac:GEO?'Наукова англійська':'Академічна англійська',ph:'Співбесіда й захист',dc:'Диктант',mx:'Повторення',vb:'Дієслова',pr:'Фрази',pa:'UK і US',gl:'Терміни',tm:'Часи',wk:'Слабкі місця',fin:'Підсумковий тест',wr:'Письмо',pn:'Вимова'};
 const WT_MODES=['quiz','gap','listen','type'];
 const WT_DESC={quiz:'Оберіть переклад слова.',gap:'Вставте слово в речення.',listen:'Слухайте й обирайте переклад.',type:'Пишіть слово за перекладом.'};
 const plWords=n=>(n%10===1&&n%100!==11)?'слово':(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?'слова':'слів';
@@ -2832,6 +2833,7 @@ function catData(){
   const tTr=[
     ...(GEO?[`<button class="mission" data-act="trk" data-t="acad">${mico('cap')}<span class="mname">Наукова англійська</span><span class="mdesc">Анотація, вступ, методи, результати: готові звороти.</span><span class="mmeta">${trkPct('acad')}% · C1</span></button>`,
     `<button class="mission" data-act="trk" data-t="phd">${mico('cap','phd')}<span class="mname">Співбесіда й захист</span><span class="mdesc">Самопрезентація, мотивація, методи, відповіді на питання комісії.</span><span class="mmeta">${trkPct('phd')}% · B2–C1</span></button>`]:[]),
+    ...(!GEO&&TBY.acad?[`<button class="mission" data-act="trk" data-t="acad">${mico('cap')}<span class="mname">Академічна англійська</span><span class="mdesc">Есе, звіти, цитування, презентації й дискусії: готові звороти.</span><span class="mmeta">${trkPct('acad')}% · B2–C1</span></button>`]:[]),
     `<button class="mission" data-act="trk" data-t="read">${mico('book')}<span class="mname">Читання</span><span class="mdesc">${GEO?'Тексти про геодезію й землі; слова можна торкатися.':'Короткі тексти й листи; слова можна торкатися.'}</span><span class="mmeta">${trkPct('read')}% · A1–C1</span></button>`,
     `<button class="mission" data-act="trk" data-t="talk">${mico('chat')}<span class="mname">Діалоги</span><span class="mdesc">Кафе, готель, лікар, оренда, зустріч із керівником.</span><span class="mmeta">${trkPct('talk')}% · A1–C1</span></button>`,
     `<button class="mission" data-act="trk" data-t="wr">${mico('pen')}<span class="mname">Письмо</span><span class="mdesc">Речення, листи, абзаци, есе, звіти й мотиваційний лист.</span><span class="mmeta">${trkPct('wr')}% · A1–C1</span></button>`,
@@ -3475,6 +3477,7 @@ function planView(){
 /* ---------- settings: voice, speed, sync ---------- */
 const SAMPLE='Geodesy is the science of measuring the Earth.';
 let goalMsg='';
+try{if(window.caches&&caches.keys)caches.keys().then(k=>{const v=(k.find(x=>/^se-/.test(x))||'').slice(3);if(v){ui.swb=v;}}).catch(()=>{});}catch(e){}
 function settingsView(){
   view='set';
   const eng=effEng(),vs=devVoices();
@@ -3514,7 +3517,7 @@ function settingsView(){
       <p class="note">Вимкнена анімація прибирає переверт карток, «+10 м», тремтіння хибної відповіді, конфеті й плавні переходи. Якщо вона вимкнена в налаштуваннях пристрою, гра теж її не показує.</p></div></section>
     <section class="sec"><h2>Вібрація</h2><div class="panel">
       <div class="chips"><button class="chip" data-act="vib" data-v="1" aria-pressed="${!SET.novib}">Увімкнена</button><button class="chip" data-act="vib" data-v="0" aria-pressed="${!!SET.novib}">Вимкнена</button></div>
-      <p class="note">Коротка вібрація на правильну й хибну відповідь, на серію з 3, 5 і 10 правильних, на нову ачівку та на завершення рівня.${canVib()?"":(isIOS?" На iPhone це легкий тактильний відгук (потрібен iOS 18 і ввімкнені «Звуки та тактильні сигнали» в налаштуваннях). Старіші версії iOS вібрацію сайтам не дають.":" Цей пристрій або браузер вібрацію не підтримує, тому перемикач тут нічого не змінить.")}</p></div></section>
+      <p class="note">Коротка вібрація на правильну й хибну відповідь, на серію з 3, 5 і 10 правильних, на нову ачівку та на завершення рівня.${canVib()?"":(isIOS?" На iPhone це легкий тактильний відгук (потрібен iOS 17.4 або новіший і ввімкнені «Звуки та тактильні сигнали» в Налаштуваннях iPhone; режим «Заощадження енергії» може її вимкнути). Старіші версії iOS вібрацію сайтам не дають.":" Цей пристрій або браузер вібрацію не підтримує, тому перемикач тут нічого не змінить.")}</p></div></section>
     <section class="sec"><h2>Інтенсивність навчання</h2><div class="panel">
       <div class="chips">${[[12,'Легка · 12'],[24,'Звичайна · 24'],[40,'Інтенсивна · 40'],[60,'Марафон · 60']].map(r=>`<button class="chip" data-act="goalset" data-v="${r[0]}" aria-pressed="${GOAL===r[0]}">${r[1]}</button>`).join('')}</div>
       <h3>Своя кількість</h3>
@@ -3545,6 +3548,8 @@ function settingsView(){
       <h3>Відновити з коду</h3><p class="note">Вставте код, скопійований у версії гри на claude.ai.</p>
       <textarea class="xfbox" id="pwacode" rows="4" aria-label="Код прогресу" spellcheck="false" placeholder="Вставте код тут"></textarea>
       <div class="row"><button class="btn small" data-act="pwa-paste">Відновити з коду</button></div></div></section>
+    <section class="sec"><h2>Про застосунок</h2><div class="panel"><p class="note"><b>Survey English</b>, версія ${APP_VERSION} (${APP_BUILD})${ui.swb?', збірка '+esc(ui.swb):''}. Застосунок працює офлайн.</p>
+      <p class="note">${GEO?'Набір: з геодезією й наукою.':'Набір: загальний курс.'}</p></div></section>
     ${pwaInstallHTML()}</div>`;
   window.scrollTo(0,0);
 }
