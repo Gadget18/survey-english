@@ -970,7 +970,7 @@ const SCI_U='rd-ethics rd-l-b1-conf rd-l-c1-proposal dl-b2-super dl-b2-conf dl-b
 const SPECIAL_TRACKS=new Set(['acad','phd']);
 const SPECIAL_U=new Set((GEO_U+' '+SCI_U).split(' '));
 const GEO_W=new Set('w105 w107 w110 w121 w390 w392 w394 w395 w396 w616 w617 w618 w621 w625 w627 w628 w630 w642 w643 w650 w654 w670 w672 w673 w674 w699 w4234 w4237 w4240 w4243 w4280 w4283 w4287 w4291 w4295 w4296 w4319 w4320 w4341 w4350 w393 w397 w651 w656 w657 w1599 w4260 w4261 w4310 w4313 w4321 w4324 w4326 w4328 w4329 w4345 w4349 w4386 w4388 w4389 w4392 w4401 w4402 w4406 w4308 w4333 w4334 w4339 w4395'.split(' '));
-const GEO_ACH=new Set(['gl30','gl100','ac3','ac10','ph3','ph11']);
+const GEO_ACH=new Set(['gl30','gl100']);
 const GEN_ACH=new Set(['gx30','gx100']);
 let GEO=false;
 try{
@@ -987,7 +987,7 @@ const genRep=s=>{if(!GEN||!GEN.rep||!s)return s;let r=s;for(const p of GEN.rep)i
 const genDiag=uid=>{let s=window.DIAG&&window.DIAG[uid];if(s&&GEN&&GEN.diag&&GEN.diag[uid])for(const p of GEN.diag[uid])s=s.split(p[0]).join(p[1]);return s;};
 const genU=u=>{const l=GEN&&GEN.lessons&&GEN.lessons[u.id];const o=l?Object.assign({},u,l):u;if(!GEN||!GEN.rep)return o;return Object.assign({},o,{en:genRep(o.en),uk:genRep(o.uk)});};
 if(GEN&&GEN.tr){window.TR=window.TR||{};Object.keys(GEN.tr).forEach(k=>{window.TR[k]=Object.assign({},window.TR[k],GEN.tr[k]);});}
-const UNITS=COURSE.UNITS.map(u=>genU(Object.assign({},u,{items:u.items.map((it,i)=>genIt(u.id+'#'+i,Object.assign({},it,{id:u.id+'#'+i,unit:u.id})))}))).filter(u=>GEO||!isSpecU(u));
+const UNITS=COURSE.UNITS.map(u=>genU(Object.assign({},u,{items:u.items.map((it,i)=>genIt(u.id+'#'+i,Object.assign({},it,{id:u.id+'#'+i,unit:u.id})))}))).filter(u=>GEO||!isSpecU(u)).concat((!GEO&&GEN&&GEN.gramUnits)?GEN.gramUnits.map(u=>Object.assign({},u,{items:u.items.map((it,i)=>Object.assign({},it,{id:u.id+'#'+i,unit:u.id}))})):[]);
 const UBY={};UNITS.forEach(u=>{UBY[u.id]=u;});
 const TENSE=['a1-ps','a1-psnq','a1-pc','a1-psvc','a2-past','a2-irreg','a2-pastnq','a2-pastc','a2-pastvs','a2-future','a2-pp','a2-ppfs','a2-qtense','a2-tid'];
 const unitsOf=lv=>UNITS.filter(u=>u.lv===lv);
@@ -999,7 +999,8 @@ const genTrackUnits=t=>{
   if(GEN&&t.id==='wr'&&GEN.newUnits){const k=us.findIndex(u=>u.id==='wr-c1-edit');us.splice(k<0?us.length:k,0,...GEN.newUnits);}
   return us;
 };
-const TRK=(window.TRACKS||[]).map(t=>GEO?t:Object.assign({},t,{units:t.id==='acad'?((GEN&&GEN.trackUnits&&GEN.trackUnits.acad)||[]):SPECIAL_TRACKS.has(t.id)?[]:genTrackUnits(t)},t.id==='acad'&&GEN&&GEN.trackMeta?GEN.trackMeta.acad:{})).filter(t=>t.units.length),TUN={},TBY={};
+const TRK=(window.TRACKS||[]).map(t=>GEO?t:Object.assign({},t,{units:(t.id==='acad'||t.id==='phd')?((GEN&&GEN.trackUnits&&GEN.trackUnits[t.id])||[]):SPECIAL_TRACKS.has(t.id)?[]:genTrackUnits(t)},(t.id==='acad'||t.id==='phd')&&GEN&&GEN.trackMeta&&GEN.trackMeta[t.id]?GEN.trackMeta[t.id]:{})).filter(t=>t.units.length),TUN={},TBY={};
+const GENGL=(GEN&&GEN.glossary?GEN.glossary.split('\n').filter(Boolean).length:0);
 const GEOSTAT={units:0,words:GEO_W.size,gl:(window.GLOSS_TXT||'').split('\n').filter(Boolean).length};
 (function(){let n=SPECIAL_U.size;(window.TRACKS||[]).forEach(t=>{if(SPECIAL_TRACKS.has(t.id))n+=t.units.length;});GEOSTAT.units=n;})();
 TRK.forEach(t=>{TBY[t.id]=t;TUN[t.id]=t.units.map(u=>{const x=Object.assign({},u,{track:t.id,mode:u.mode||'en',items:u.items.map((it,i)=>Object.assign({},it,{id:u.id+'#'+i,unit:u.id}))});UBY[x.id]=x;return x;});});
@@ -1009,12 +1010,13 @@ const GCATBY={};GCAT.forEach(c=>{GCATBY[c.id]=c;});
 const GL=(GEO?(window.GLOSS_TXT||''):((GEN&&GEN.glossary)||'')).split('\n').filter(Boolean).map((l,i)=>{const q=l.split('|');return {id:(GEO?'g':'x')+i,en:q[0],ua:q[1],def:q[2],cat:q[3],gloss:true};});
 const knownG=()=>GL.filter(w=>(S.box[w.id]||0)>=3).length;
 const trkPct=id=>{const us=TUN[id]||[];return us.length?Math.round(100*us.reduce((a,u)=>a+stars(u)/3,0)/us.length):0;};
-const WORDS=COURSE.WORDS.map((r,i)=>{const o=(!GEO&&GEN&&GEN.words&&GEN.words['w'+i])||null;return {id:'w'+i,en:r[0],ua:(o&&o[2])?o[2]:r[1],pos:r[2],lv:r[3],ex:o?o[0]:r[4],exUa:o?o[1]:r[5]};}).filter(w=>GEO||!GEO_W.has(w.id));
+const WORDS=COURSE.WORDS.map((r,i)=>{const nw=(!GEO&&GEN&&GEN.wordsNew&&GEN.wordsNew['w'+i])||null;if(nw)return {id:'w'+i,en:nw[0],ua:nw[1],pos:r[2],lv:r[3],ex:nw[2],exUa:nw[3]};const o=(!GEO&&GEN&&GEN.words&&GEN.words['w'+i])||null;return {id:'w'+i,en:r[0],ua:(o&&o[2])?o[2]:r[1],pos:r[2],lv:r[3],ex:o?o[0]:r[4],exUa:o?o[1]:r[5]};}).filter(w=>GEO||!GEO_W.has(w.id)||(GEN&&GEN.wordsNew&&GEN.wordsNew[w.id]));
 const wordsOf=lv=>WORDS.filter(w=>w.lv===lv);
 const PHR=COURSE.PHRASES.map((r,i)=>({id:'p'+i,en:r[0],ua:r[1],phrase:true}));
 const DICT=new Map();
 (window.DICT_TXT||'').split('\n').forEach(l=>{const i=l.indexOf('=');if(i>0)DICT.set(l.slice(0,i).trim().toLowerCase(),l.slice(i+1).trim());});
 COURSE.WORDS.forEach(r=>{if(!/[\s\/]/.test(r[0]))DICT.set(r[0].toLowerCase(),r[1]);});
+if(!GEO&&GEN&&GEN.wordsNew)for(const k in GEN.wordsNew){const r=GEN.wordsNew[k];if(!/[\s\/]/.test(r[0]))DICT.set(r[0].toLowerCase(),r[1]);}
 function lookup(w){
   const c=window.lemmaCandidates?window.lemmaCandidates(w.replace(/'s$/,'')):[w];
   for(const x of c){const v=DICT.get(x);if(v)return {lemma:x,ua:v,form:x!==w};}
@@ -1330,10 +1332,10 @@ const ACH_ALL=[
   {id:'gl100',n:'Повний глосарій',d:'Закріпіть усі терміни глосарію',t:()=>GL.length>0&&knownG()>=GL.length},
   {id:'gx30',n:'Багатий словник',d:'Закріпіть 30 слів із глосарію',t:()=>knownG()>=30},
   {id:'gx100',n:'Повний глосарій',d:'Закріпіть усі слова з глосарію',t:()=>GL.length>0&&knownG()>=GL.length},
-  {id:'ac3',n:'Науковий стиль',d:'Отримайте щонайменше 2 зірки за 3 теми наукової англійської',t:()=>(TUN.acad||[]).filter(u=>stars(u)>=2).length>=3},
-  {id:'ac10',n:'Автор статті',d:'Пройдіть усі теми наукової англійської на 2 зірки',t:()=>(TUN.acad||[]).length>0&&TUN.acad.every(u=>stars(u)>=2)},
-  {id:'ph3',n:'Готовий до співбесіди',d:'Отримайте щонайменше 2 зірки за 3 теми для співбесіди й захисту',t:()=>(TUN.phd||[]).filter(u=>stars(u)>=2).length>=3},
-  {id:'ph11',n:'Готовий до захисту',d:'Пройдіть усі теми для співбесіди й захисту на 2 зірки',t:()=>(TUN.phd||[]).length>0&&TUN.phd.every(u=>stars(u)>=2)},
+  {id:'ac3',n:GEO?'Науковий стиль':'Академічний стиль',d:GEO?'Отримайте щонайменше 2 зірки за 3 теми наукової англійської':'Отримайте щонайменше 2 зірки за 3 теми академічної англійської',t:()=>(TUN.acad||[]).filter(u=>stars(u)>=2).length>=3},
+  {id:'ac10',n:GEO?'Автор статті':'Автор есе',d:GEO?'Пройдіть усі теми наукової англійської на 2 зірки':'Пройдіть усі теми академічної англійської на 2 зірки',t:()=>(TUN.acad||[]).length>0&&TUN.acad.every(u=>stars(u)>=2)},
+  {id:'ph3',n:'Готовий до співбесіди',d:GEO?'Отримайте щонайменше 2 зірки за 3 теми для співбесіди й захисту':'Отримайте щонайменше 2 зірки за 3 теми для співбесіди й презентації',t:()=>(TUN.phd||[]).filter(u=>stars(u)>=2).length>=3},
+  {id:'ph11',n:GEO?'Готовий до захисту':'Готовий до презентації',d:GEO?'Пройдіть усі теми для співбесіди й захисту на 2 зірки':'Пройдіть усі теми для співбесіди й презентації на 2 зірки',t:()=>(TUN.phd||[]).length>0&&TUN.phd.every(u=>stars(u)>=2)},
   {id:'wr3',n:'Перо',d:'Отримайте щонайменше 2 зірки за 3 теми з письма',t:()=>(TUN.wr||[]).filter(u=>stars(u)>=2).length>=3},
   {id:'wr15',n:'Автор текстів',d:'Пройдіть усі теми з письма на 2 зірки',t:()=>(TUN.wr||[]).length>0&&TUN.wr.every(u=>stars(u)>=2)},
   {id:'pn3',n:'Чиста вимова',d:'Отримайте щонайменше 2 зірки за 3 теми з вимови',t:()=>(TUN.pn||[]).filter(u=>stars(u)>=2).length>=3},
@@ -2588,7 +2590,7 @@ function summary(){
 }
 
 /* ---------- course path ---------- */
-const PTAG={g:'Граматика',wl:'Нові слова',wt:'Закріплення слів',r:'Читання',d:'Діалог',ac:GEO?'Наукова англійська':'Академічна англійська',ph:'Співбесіда й захист',dc:'Диктант',mx:'Повторення',vb:'Дієслова',pr:'Фрази',pa:'UK і US',gl:'Терміни',tm:'Часи',wk:'Слабкі місця',fin:'Підсумковий тест',wr:'Письмо',pn:'Вимова'};
+const PTAG={g:'Граматика',wl:'Нові слова',wt:'Закріплення слів',r:'Читання',d:'Діалог',ac:GEO?'Наукова англійська':'Академічна англійська',ph:GEO?'Співбесіда й захист':'Співбесіда й презентація',dc:'Диктант',mx:'Повторення',vb:'Дієслова',pr:'Фрази',pa:'UK і US',gl:'Терміни',tm:'Часи',wk:'Слабкі місця',fin:'Підсумковий тест',wr:'Письмо',pn:'Вимова'};
 const WT_MODES=['quiz','gap','listen','type'];
 const WT_DESC={quiz:'Оберіть переклад слова.',gap:'Вставте слово в речення.',listen:'Слухайте й обирайте переклад.',type:'Пишіть слово за перекладом.'};
 const plWords=n=>(n%10===1&&n%100!==11)?'слово':(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?'слова':'слів';
@@ -2833,6 +2835,7 @@ function catData(){
   const tTr=[
     ...(GEO?[`<button class="mission" data-act="trk" data-t="acad">${mico('cap')}<span class="mname">Наукова англійська</span><span class="mdesc">Анотація, вступ, методи, результати: готові звороти.</span><span class="mmeta">${trkPct('acad')}% · C1</span></button>`,
     `<button class="mission" data-act="trk" data-t="phd">${mico('cap','phd')}<span class="mname">Співбесіда й захист</span><span class="mdesc">Самопрезентація, мотивація, методи, відповіді на питання комісії.</span><span class="mmeta">${trkPct('phd')}% · B2–C1</span></button>`]:[]),
+    ...(!GEO&&TBY.phd?[`<button class="mission" data-act="trk" data-t="phd">${mico('cap','phd')}<span class="mname">Співбесіда й презентація</span><span class="mdesc">Самопрезентація, мотивація, сильні сторони, складні питання й завершення розмови.</span><span class="mmeta">${trkPct('phd')}% · B2–C1</span></button>`]:[]),
     ...(!GEO&&TBY.acad?[`<button class="mission" data-act="trk" data-t="acad">${mico('cap')}<span class="mname">Академічна англійська</span><span class="mdesc">Есе, звіти, цитування, презентації й дискусії: готові звороти.</span><span class="mmeta">${trkPct('acad')}% · B2–C1</span></button>`]:[]),
     `<button class="mission" data-act="trk" data-t="read">${mico('book')}<span class="mname">Читання</span><span class="mdesc">${GEO?'Тексти про геодезію й землі; слова можна торкатися.':'Короткі тексти й листи; слова можна торкатися.'}</span><span class="mmeta">${trkPct('read')}% · A1–C1</span></button>`,
     `<button class="mission" data-act="trk" data-t="talk">${mico('chat')}<span class="mname">Діалоги</span><span class="mdesc">Кафе, готель, лікар, оренда, зустріч із керівником.</span><span class="mmeta">${trkPct('talk')}% · A1–C1</span></button>`,
@@ -3108,7 +3111,7 @@ function wdiff(u,c){
   return {ua,cb};
 }
 const dictOK=t=>{const n=t.split(' ').length;return n>=4&&n<=18&&!/[0-9%()\/\u0400-\u04FF@#=<>→…_\[\]]/.test(t)&&/^[A-Z]/.test(t)&&/[.!?]$/.test(t);};
-const dictSets=()=>LV.map(l=>({id:l.id,n:'Рівень '+l.id,d:l.name+': речення зі слів і вправ рівня.'})).concat([...(GEO?[{id:'acad',n:'Наукові речення',d:'Звороти з розділів наукової англійської.'}]:[]),{id:'read',n:'Речення з текстів',d:'Речення з текстів для читання.'},{id:'talk',n:'Репліки з діалогів',d:'Репліки з діалогів на щоденні теми.'},...(GEO?[{id:'phd',n:'Відповіді для співбесіди',d:'Фрази й відповіді для співбесіди та захисту.'}]:[])]);
+const dictSets=()=>LV.map(l=>({id:l.id,n:'Рівень '+l.id,d:l.name+': речення зі слів і вправ рівня.'})).concat([...(GEO?[{id:'acad',n:'Наукові речення',d:'Звороти з розділів наукової англійської.'}]:[]),{id:'read',n:'Речення з текстів',d:'Речення з текстів для читання.'},{id:'talk',n:'Репліки з діалогів',d:'Репліки з діалогів на щоденні теми.'},{id:'phd',n:GEO?'Відповіді для співбесіди':'Фрази для співбесіди',d:GEO?'Фрази й відповіді для співбесіди та захисту.':'Фрази й відповіді для співбесіди та презентації.'}]);
 const dictCache={};
 const DTR={};
 function dictTr(t){
@@ -3502,8 +3505,8 @@ function settingsView(){
       :`<p class="note">Увійдіть через Google, і прогрес зберігатиметься в приватному сховищі та підтягуватиметься на інших пристроях. Без входу гра працює, але прогрес лишається лише на цьому пристрої.</p>
       <div class="row"><button class="btn primary" data-act="pwa-in">Увійти через Google</button></div>`}</div></section>
     <section class="sec"><h2>Зміст курсу</h2><div class="panel">
-      <div class="chips"><button class="chip" data-act="geo" data-v="0" aria-pressed="${!GEO}">Загальний курс</button><button class="chip" data-act="geo" data-v="1" aria-pressed="${GEO}">З геодезією й наукою</button></div>
-      <p class="hint">${GEO?'Увімкнено профіль «З геодезією й наукою»: геодезичний глосарій на '+GEOSTAT.gl+' термінів, наукова англійська, співбесіда й захист, тексти й діалоги про зйомку, кадастр, ґрунти та наукову роботу.':'Показано загальний курс. Профіль «З геодезією й наукою» додає геодезичний глосарій ('+GEOSTAT.gl+' термінів), наукову англійську, співбесіду й захист та ще '+GEOSTAT.units+' тем, текстів і діалогів.'} Перемикання нічого не стирає: весь прогрес, серії, зірки й ачівки лишаються спільними, а приховане повертається з усіма результатами.</p></div></section>
+      <div class="chips"><button class="chip" data-act="geo" data-v="0" aria-pressed="${!GEO}">Загальний курс</button><button class="chip" data-act="geo" data-v="1" aria-pressed="${GEO}">З геодезією</button></div>
+      <p class="hint">${GEO?'Увімкнено профіль «З геодезією». Обсяг і розділи такі самі, як у загальному курсі, але зміст геодезичний: глосарій із '+GEOSTAT.gl+' термінів, тексти й діалоги про зйомку, кадастр і ґрунти, наукова англійська, співбесіда й захист PhD.':'Показано загальний курс. Обсяг і розділи такі самі, як у профілі «З геодезією», але зміст повсякденний і робочий: глосарій із '+GENGL+' термінів, тексти й діалоги про побут, роботу й суспільство, академічна англійська, співбесіда й презентація.'} Перемикання нічого не стирає: весь прогрес, серії, зірки й ачівки лишаються спільними, а приховане повертається з усіма результатами.</p></div></section>
     <section class="sec"><h2>Тема</h2><div class="panel">
       <div class="chips">${[['','Авто'],['light','Світла'],['dark','Темна']].map(r=>`<button class="chip" data-act="theme" data-v="${r[0]}" aria-pressed="${(SET.theme||'')===r[0]}">${r[1]}</button>`).join('')}</div>
       <p class="hint">Авто — як налаштовано в телефоні чи комп’ютері.</p></div></section>
@@ -3549,7 +3552,7 @@ function settingsView(){
       <textarea class="xfbox" id="pwacode" rows="4" aria-label="Код прогресу" spellcheck="false" placeholder="Вставте код тут"></textarea>
       <div class="row"><button class="btn small" data-act="pwa-paste">Відновити з коду</button></div></div></section>
     <section class="sec"><h2>Про застосунок</h2><div class="panel"><p class="note"><b>Survey English</b>, версія ${APP_VERSION} (${APP_BUILD})${ui.swb?', збірка '+esc(ui.swb):''}. Застосунок працює офлайн.</p>
-      <p class="note">${GEO?'Набір: з геодезією й наукою.':'Набір: загальний курс.'}</p></div></section>
+      <p class="note">${GEO?'Набір: з геодезією.':'Набір: загальний курс.'}</p></div></section>
     ${pwaInstallHTML()}</div>`;
   window.scrollTo(0,0);
 }
