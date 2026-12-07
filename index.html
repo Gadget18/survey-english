@@ -251,6 +251,7 @@ h2.t{font:800 30px/1.1 var(--display);letter-spacing:-.025em;text-wrap:balance}
 .hero .stars .s{color:rgba(255,255,255,.35)}
 .hero .stars .s.on{color:var(--yellow)}
 .lesson{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px 22px;box-shadow:var(--shadow);line-height:1.6}
+.grows{display:grid;gap:8px}.grow2{display:flex;gap:8px;align-items:stretch}.grow2 .urow{flex:1;min-width:0}.grow2 .btn.small{flex:none;align-self:center}
 .sheet{margin-top:14px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px 16px 6px}
 .sh-top{font-size:13px;color:var(--mute);margin:0 0 10px}.sh-h{font:700 20px/1.2 var(--display);margin:16px 0 10px;break-after:avoid}
 .sh-u{margin:0 0 18px;padding-top:12px;border-top:1.5px solid var(--line)}.sh-u h3{margin:0 0 8px;font:700 17px/1.25 var(--display);break-after:avoid}.sh-u h3 small{display:block;margin-top:2px;font:400 13px var(--body);color:var(--mute)}
@@ -1186,6 +1187,8 @@ function rerender(){
   else if(view==='trk')trackView(ui.trk);
   else if(view==='gls')glsView();
   else if(view==='tenses')tensesView();
+  else if(view==='gram')gramView();
+  else if(view==='shmenu')shMenuView();
 }
 function stopSync(){
   try{if(SY.unsub)SY.unsub();}catch(e){}
@@ -1384,7 +1387,7 @@ function checkAch(){
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
 const app=document.getElementById('app');
-const NAVV={home:'home',level:'home',lesson:'home',path:'home',cat:'cat',trk:'cat',gls:'cat',dm:'cat',tenses:'cat',verbs:'cat',words:'cat',stats:'prog',ach:'prog',plan:'prog',set:'prof'};
+const NAVV={home:'home',level:'home',lesson:'home',path:'home',cat:'cat',trk:'cat',gls:'cat',dm:'cat',tenses:'cat',gram:'cat',shmenu:'cat',sheet:'cat',verbs:'cat',words:'cat',stats:'prog',ach:'prog',plan:'prog',set:'prof'};
 function renderNav(){
   const nv=document.getElementById('nav');if(!nv)return;
   const k=NAVV[view];
@@ -1939,6 +1942,14 @@ function startRound(key,opt){
   if(key==='vq2'||key==='vq3'||key==='vt'){
     const b={vq2:buildV2,vq3:buildV3,vt:buildVT}[key];
     begin(key,pickN(VERBS,10).map(v=>mk(b,v)),{lvk:null,pool:'V'});return;
+  }
+  if(key==='gmix'){
+    const lv=opt.level&&LVBY[opt.level]?opt.level:cur,us=unitsOf(lv);
+    const wt=u=>{const a=uAcc(u);return 1+(a==null?1.5:(1-a)*3)+(((S.units[u.id]||{}).gap&&stars(u)<2)?2:0)+(stars(u)<3?.5:0);};
+    const pool=[];us.forEach(u=>u.items.forEach(it=>pool.push({it,w:wt(u)})));
+    const sel=[];
+    while(sel.length<12&&pool.length){const tot=pool.reduce((a,x)=>a+x.w,0);let r=Math.random()*tot,i=0;for(;i<pool.length-1;i++){r-=pool[i].w;if(r<=0)break;}sel.push(pool.splice(i,1)[0].it);}
+    begin('gmix',sel.map(mkGram),{lvk:lv});return;
   }
   if(key==='tmix'){
     const us=TENSE.map(id=>UBY[id]).filter(Boolean);
@@ -2860,6 +2871,8 @@ function catData(){
     trow('data-act="gls"',mico('list'),'Глосарій',`${GL.length} ${GEO?'термінів':'слів'} · ${knownG()} закріплено`),
     trow('data-act="dictmenu"',mico('ear'),'Диктант','Записано: '+(S.dn||0)),
     trow('data-act="tenses"',mico('clock'),'Часи',tensePct()+'% · шпаргалка й вправи'),
+    trow('data-act="gram"',mico('pen'),'Граматичні вправи','за темами й рівнями · раунд з 12 питань'),
+    trow('data-act="shmenu"',mico('book'),'Шпаргалки','правила й таблиці рівня · друк або PDF'),
     trow('data-act="verbs"',mico('swap'),'Неправильні дієслова',`${knownV()} з ${VERBS.length} закріплено`),
     trow('data-act="mode" data-m="pair"',mico('globe'),'<span class="pill uk">UK</span> ↔ <span class="pill us">US</span>','британська чи американська · '+PR.length+' пар'),
     trow('data-act="mode" data-m="phr"',mico('chat'),'Фрази для пар','що сказати, коли не зрозумів'),
@@ -2873,7 +2886,7 @@ function catData(){
     `<button class="qa" data-act="mode" data-m="mix">${mico('route')}<b>Мікс дня</b><small>10 питань: граматика й слова</small></button>`
   ];
   const pick=k=>tTools.find(x=>x.includes(k));
-  return {qa,rev:tRev,tr:tTr,modes:[pick('data-act="dictmenu"'),pick('data-m="pair"'),pick('data-m="phr"')],refs:[pick('data-act="words"'),pick('data-act="tenses"'),pick('data-act="verbs"'),pick('data-act="gls"')]};
+  return {qa,rev:tRev,tr:tTr,modes:[pick('data-act="gram"'),pick('data-act="dictmenu"'),pick('data-m="pair"'),pick('data-m="phr"')],refs:[pick('data-act="words"'),pick('data-act="shmenu"'),pick('data-act="tenses"'),pick('data-act="verbs"'),pick('data-act="gls"')]};
 }
 const progTabs=a=>`<div class="sgs ptabs" role="group" aria-label="Розділи прогресу">${[['stats','Статистика'],['ach','Ачівки'],['plan','План і час']].map(x=>`<button class="sg" data-act="${x[0]}" aria-pressed="${a===x[0]}">${x[1]}</button>`).join('')}</div>`;
 function catView(){
@@ -3000,8 +3013,36 @@ function levelView(id){
       <button class="mission" data-act="mode" data-m="dict" data-l="${id}"><span class="mname">Диктант рівня ${id}</span><span class="mdesc">Слухайте речення й записуйте його повністю.</span><span class="mmeta">8 речень за раунд</span></button>
     </div></section>
     <section class="sec"><h2>Шпаргалка</h2><div class="missions">
-      <button class="mission" data-act="sheet" data-l="${id}"><span class="mname">Шпаргалка рівня ${id}</span><span class="mdesc">Правила, таблиці й схеми всіх тем рівня для друку або PDF.</span><span class="mmeta">${us0.length} тем</span></button>
+      <button class="mission" data-act="sheet" data-l="${id}"><span class="mname">Шпаргалка рівня ${id}</span><span class="mdesc">Правила, таблиці й схеми всіх тем рівня для друку або PDF.</span><span class="mmeta">${us0.length} ${pl(us0.length,'тема','теми','тем')}</span></button>
     </div></section></div>`;
+  window.scrollTo(0,0);
+}
+function gramView(){
+  view='gram';speechCancel();
+  const lv=ui.gl&&LVBY[ui.gl]?ui.gl:LV[focusIdx()].id;ui.gl=lv;
+  const us=unitsOf(lv),need=us.filter(u=>stars(u)<2).length;
+  const rows=us.map(u=>{
+    const gap=(S.units[u.id]||{}).gap&&stars(u)<2,t=S.ut[u.id],ac=t&&t.a>=3?Math.round(100*t.c/t.a)+'%':'';
+    return `<div class="grow2"><button class="urow l-${u.lv}" data-act="lesson" data-u="${u.id}"><span class="un"><b>${esc(u.t)}</b><span>${esc(u.tu)}</span></span><span class="ustat">${gap?'<span class="gaptag">прогалина</span>':''}${ac?'<span class="uac">'+ac+'</span>':''}${starsHTML(stars(u))}</span></button><button class="btn small primary" data-act="practice" data-u="${u.id}" aria-label="Вправи: ${esc(u.t)}">Вправи</button></div>`;
+  }).join('');
+  const chips=LV.map(l=>`<button class="chip" data-act="gsl" data-l="${l.id}" aria-pressed="${l.id===lv}">${l.id}</button>`).join('');
+  app.innerHTML=`<div class="wrap">
+    <div class="top"><button class="ghost" data-act="cat">← Каталог</button></div>
+    <header class="hero lvhero l-${lv}"><div class="eyebrow">Граматичні вправи</div><h2 class="t">Рівень ${lv}: ${us.length} ${pl(us.length,'тема','теми','тем')}</h2>
+      <p class="lead">Оберіть тему й натисніть «Вправи». Або пройдіть раунд з усього рівня: теми, де ви помиляєтеся, трапляються частіше.${need?` Потребують уваги: ${need}.`:''}</p>
+      <div class="row"><button class="btn primary" data-act="mode" data-m="gmix" data-l="${lv}">Раунд з 12 питань</button></div></header>
+    <div class="chips" role="group" aria-label="Рівень">${chips}</div>
+    <section class="sec"><h2>Теми рівня ${lv}</h2><div class="grows">${rows}</div></section></div>`;
+  window.scrollTo(0,0);
+}
+function shMenuView(){
+  view='shmenu';speechCancel();
+  const rows=LV.map(l=>`<button class="mission l-${l.id}" data-act="sheetm" data-l="${l.id}"><span class="mname">${l.id} · ${esc(l.name)}</span><span class="mdesc">${esc(l.ua)}</span><span class="mmeta">${unitsOf(l.id).length} ${pl(unitsOf(l.id).length,'тема','теми','тем')}</span></button>`).join('');
+  app.innerHTML=`<div class="wrap">
+    <div class="top"><button class="ghost" data-act="cat">← Каталог</button></div>
+    <header class="hero"><div class="eyebrow">Шпаргалки</div><h2 class="t">Шпаргалки за рівнями</h2>
+      <p class="lead">Правила, таблиці, типові помилки й схеми всіх тем рівня. Натисніть «Друк / PDF», щоб надрукувати або зберегти файл.</p></header>
+    <section class="sec"><div class="missions">${rows}</div></section></div>`;
   window.scrollTo(0,0);
 }
 function sheetBody(id){
@@ -3023,7 +3064,7 @@ function sheetView(id){
   const L=LVBY[id],o=ui.sh;
   const chip=(k,t)=>`<button class="chip" data-act="shopt" data-k="${k}" data-l="${id}" aria-pressed="${!!o[k]}">${t}</button>`;
   app.innerHTML=`<div class="wrap sheetwrap">
-    <div class="top no-print"><button class="ghost" data-act="lv" data-l="${id}">← Рівень ${id}</button></div>
+    <div class="top no-print">${ui.shFrom==='menu'?'<button class="ghost" data-act="shmenu">← Шпаргалки</button>':`<button class="ghost" data-act="lv" data-l="${id}">← Рівень ${id}</button>`}</div>
     <header class="hero lvhero l-${id} no-print"><div class="eyebrow">Шпаргалка</div><h2 class="t">Рівень ${id}: друк або PDF</h2>
       <p class="lead">Правила, таблиці, типові помилки й схеми всіх тем рівня в зручному вигляді для друку. Щоб отримати PDF, натисніть «Друк» і оберіть «Зберегти як PDF» (на iPhone: Поділитися → Зберегти у Файли).</p>
       <div class="row"><button class="btn primary" data-act="shprint">Друк / PDF</button></div></header>
@@ -3761,7 +3802,11 @@ function zoomClose(){
     case 'pathview':pathView();break;
     case 'pathgo':{const st=stepById(b.dataset.s);if(st)runStep(st);break;}
     case 'lv':levelView(b.dataset.l);break;
-    case 'sheet':sheetView(b.dataset.l);break;
+    case 'sheet':ui.shFrom='lv';sheetView(b.dataset.l);break;
+    case 'sheetm':ui.shFrom='menu';sheetView(b.dataset.l);break;
+    case 'shmenu':shMenuView();break;
+    case 'gram':gramView();break;
+    case 'gsl':ui.gl=b.dataset.l;gramView();break;
     case 'shopt':{if(!ui.sh)ui.sh={g:true,d:true,e:false};const k=b.dataset.k;ui.sh[k]=!ui.sh[k];sheetView(b.dataset.l);break;}
     case 'shprint':{try{window.print();}catch(e){toastMsg('Друк недоступний тут. Відкрийте застосунок у браузері або встановіть його на телефон.');}break;}
     case 'xtr':{SET.xtr=!SET.xtr;saveSet();document.querySelectorAll('.lesson').forEach(e=>e.classList.toggle('xtr',!!SET.xtr));document.querySelectorAll('[data-act="xtr"]').forEach(e=>e.setAttribute('aria-pressed',String(!!SET.xtr)));break;}
