@@ -442,6 +442,7 @@ h2.t{font:800 30px/1.1 var(--display);letter-spacing:-.025em;text-wrap:balance}
 .trw{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 .trbtn{background:none;border:none;padding:6px 0;min-height:40px;color:var(--teal);font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:6px}
 .trbtn::before{content:"🌐";font-size:15px}
+.gaph .trbtn::before{content:"💡"}
 .trtext{background:var(--yellow-soft);border-radius:14px;padding:10px 14px;font-size:16px;line-height:1.5;color:var(--ink);width:100%}
 .trtext[hidden]{display:none}
 /* bottom navigation */
@@ -953,6 +954,7 @@ html.fs1 .wrap.qpg{min-height:calc(100dvh / 1.12)}html.fs2 .wrap.qpg{min-height:
 <script src="glossary.js"></script>
 <script src="lextr.js"></script>
 <script src="alts.js"></script>
+<script src="general.js"></script>
 <script>
 (function(){
 'use strict';
@@ -969,6 +971,7 @@ const SPECIAL_TRACKS=new Set(['acad','phd']);
 const SPECIAL_U=new Set((GEO_U+' '+SCI_U).split(' '));
 const GEO_W=new Set('w105 w107 w110 w121 w390 w392 w394 w395 w396 w616 w617 w618 w621 w625 w627 w628 w630 w642 w643 w650 w654 w670 w672 w673 w674 w699 w4234 w4237 w4240 w4243 w4280 w4283 w4287 w4291 w4295 w4296 w4319 w4320 w4341 w4350'.split(' '));
 const GEO_ACH=new Set(['gl30','gl100','ac3','ac10','ph3','ph11']);
+const GEN_ACH=new Set(['gx30','gx100']);
 let GEO=false;
 try{
   const s0=JSON.parse(localStorage.getItem('survey-english-set')||'{}');
@@ -976,19 +979,30 @@ try{
   else{const p0=JSON.parse(localStorage.getItem('survey-english-v2')||'null');GEO=!!(p0&&((p0.xp||0)>0||(p0.ans||0)>0));}
 }catch(e){}
 const isSpecU=u=>SPECIAL_U.has(u.id)||SPECIAL_TRACKS.has(u.track);
-const UNITS=COURSE.UNITS.map(u=>Object.assign({},u,{items:u.items.map((it,i)=>Object.assign({},it,{id:u.id+'#'+i,unit:u.id}))})).filter(u=>GEO||!isSpecU(u));
+/* general profile: rewritten items, lesson text, translations, glossary and extra writing units (general.js); progress ids stay the same */
+const GEN=GEO?null:(window.GEN||null);
+const genIt=(id,it)=>{const o=GEN&&GEN.items[id];return o?Object.assign({},it,o):it;};
+const genU=u=>{const l=GEN&&GEN.lessons&&GEN.lessons[u.id];return l?Object.assign({},u,l):u;};
+if(GEN&&GEN.tr){window.TR=window.TR||{};Object.keys(GEN.tr).forEach(k=>{window.TR[k]=Object.assign({},window.TR[k],GEN.tr[k]);});}
+const UNITS=COURSE.UNITS.map(u=>genU(Object.assign({},u,{items:u.items.map((it,i)=>genIt(u.id+'#'+i,Object.assign({},it,{id:u.id+'#'+i,unit:u.id})))}))).filter(u=>GEO||!isSpecU(u));
 const UBY={};UNITS.forEach(u=>{UBY[u.id]=u;});
 const TENSE=['a1-ps','a1-psnq','a1-pc','a1-psvc','a2-past','a2-irreg','a2-pastnq','a2-pastc','a2-pastvs','a2-future','a2-pp','a2-ppfs','a2-qtense','a2-tid'];
 const unitsOf=lv=>UNITS.filter(u=>u.lv===lv);
 /* extra tracks (academic English, reading): units live outside the level maths */
 const RDT=new Set(['read','talk']);
-const TRK=(window.TRACKS||[]).map(t=>GEO?t:Object.assign({},t,{units:SPECIAL_TRACKS.has(t.id)?[]:t.units.filter(u=>!SPECIAL_U.has(u.id))})).filter(t=>t.units.length),TUN={},TBY={};
+const genTrackUnits=t=>{
+  const us=t.units.filter(u=>!SPECIAL_U.has(u.id)).map(u=>genU(Object.assign({},u,{items:u.items.map((it,i)=>genIt(u.id+'#'+i,it))})));
+  if(GEN&&t.id==='wr'&&GEN.newUnits){const k=us.findIndex(u=>u.id==='wr-c1-edit');us.splice(k<0?us.length:k,0,...GEN.newUnits);}
+  return us;
+};
+const TRK=(window.TRACKS||[]).map(t=>GEO?t:Object.assign({},t,{units:SPECIAL_TRACKS.has(t.id)?[]:genTrackUnits(t)})).filter(t=>t.units.length),TUN={},TBY={};
 const GEOSTAT={units:0,words:GEO_W.size,gl:(window.GLOSS_TXT||'').split('\n').filter(Boolean).length};
 (function(){let n=SPECIAL_U.size;(window.TRACKS||[]).forEach(t=>{if(SPECIAL_TRACKS.has(t.id))n+=t.units.length;});GEOSTAT.units=n;})();
 TRK.forEach(t=>{TBY[t.id]=t;TUN[t.id]=t.units.map(u=>{const x=Object.assign({},u,{track:t.id,mode:u.mode||'en',items:u.items.map((it,i)=>Object.assign({},it,{id:u.id+'#'+i,unit:u.id}))});UBY[x.id]=x;return x;});});
-const GCAT=[{id:'geo',n:'Геодезія'},{id:'gis',n:'Мапи й ГІС'},{id:'rs',n:'Дистанційне зондування й БПЛА'},{id:'cad',n:'Земля й кадастр'},{id:'soil',n:'Ґрунти й відновлення'},{id:'sci',n:'Наукова робота'}];
+const GCAT_GEO=[{id:'geo',n:'Геодезія'},{id:'gis',n:'Мапи й ГІС'},{id:'rs',n:'Дистанційне зондування й БПЛА'},{id:'cad',n:'Земля й кадастр'},{id:'soil',n:'Ґрунти й відновлення'},{id:'sci',n:'Наукова робота'}];
+const GCAT=GEO?GCAT_GEO:((GEN&&GEN.cats)||[]);
 const GCATBY={};GCAT.forEach(c=>{GCATBY[c.id]=c;});
-const GL=(window.GLOSS_TXT||'').split('\n').filter(Boolean).map((l,i)=>{const q=l.split('|');return {id:'g'+i,en:q[0],ua:q[1],def:q[2],cat:q[3],gloss:true};}).filter(()=>GEO);
+const GL=(GEO?(window.GLOSS_TXT||''):((GEN&&GEN.glossary)||'')).split('\n').filter(Boolean).map((l,i)=>{const q=l.split('|');return {id:(GEO?'g':'x')+i,en:q[0],ua:q[1],def:q[2],cat:q[3],gloss:true};});
 const knownG=()=>GL.filter(w=>(S.box[w.id]||0)>=3).length;
 const trkPct=id=>{const us=TUN[id]||[];return us.length?Math.round(100*us.reduce((a,u)=>a+stars(u)/3,0)/us.length):0;};
 const WORDS=COURSE.WORDS.map((r,i)=>({id:'w'+i,en:r[0],ua:r[1],pos:r[2],lv:r[3],ex:r[4],exUa:r[5]})).filter(w=>GEO||!GEO_W.has(w.id));
@@ -1310,6 +1324,8 @@ const ACH_ALL=[
   {id:'dn25',n:'Слух і правопис',d:'Правильно запишіть 25 речень на диктанті',t:()=>(S.dn||0)>=25},
   {id:'gl30',n:'Мова фахівця',d:'Закріпіть 30 термінів глосарію',t:()=>knownG()>=30},
   {id:'gl100',n:'Повний глосарій',d:'Закріпіть усі терміни глосарію',t:()=>GL.length>0&&knownG()>=GL.length},
+  {id:'gx30',n:'Багатий словник',d:'Закріпіть 30 слів із глосарію',t:()=>knownG()>=30},
+  {id:'gx100',n:'Повний глосарій',d:'Закріпіть усі слова з глосарію',t:()=>GL.length>0&&knownG()>=GL.length},
   {id:'ac3',n:'Науковий стиль',d:'Отримайте щонайменше 2 зірки за 3 теми наукової англійської',t:()=>(TUN.acad||[]).filter(u=>stars(u)>=2).length>=3},
   {id:'ac10',n:'Автор статті',d:'Пройдіть усі теми наукової англійської на 2 зірки',t:()=>(TUN.acad||[]).length>0&&TUN.acad.every(u=>stars(u)>=2)},
   {id:'ph3',n:'Готовий до співбесіди',d:'Отримайте щонайменше 2 зірки за 3 теми для співбесіди й захисту',t:()=>(TUN.phd||[]).filter(u=>stars(u)>=2).length>=3},
@@ -1324,7 +1340,7 @@ const ACH_ALL=[
   {id:'my10',n:'Свій словник',d:'Додайте 10 власних слів',t:()=>MY().length>=10},
   {id:'diag',n:'Розвідка',d:'Пройдіть діагностику рівня',t:()=>S.diag>=1}
 ].concat(LV.map(l=>({id:'fin'+l.id,n:'Підсумок '+l.id,d:'Складіть підсумковий тест рівня '+l.id+' на 80%',t:()=>!!((S.fin||{})[l.id]||{}).pass}))).concat(LV.map(l=>({id:'lv'+l.id,n:'Рівень '+l.id+' пройдено',d:'Досягніть 80% на рівні '+l.id+' ('+l.name+')',t:()=>lvPct(l.id)>=80})));
-const ACH=ACH_ALL.filter(a=>GEO||!GEO_ACH.has(a.id));
+const ACH=ACH_ALL.filter(a=>GEO?!GEN_ACH.has(a.id):!GEO_ACH.has(a.id));
 let toastTimer=null;
 function toast(list){
   const el=$('#toast');if(!el)return;
@@ -2081,7 +2097,7 @@ function renderQ(){
       body+=`<div class="row">${sayBtn(q.speak,'Слухати')}${sayBtn(q.speak,'Повільно',true)}</div>`;
       if(!canTalk())body+=`<p class="note">У цьому браузері немає озвучення. Спробуйте Chrome або Safari.</p>`;
     }
-    if(q.sentence&&q.kind==='choice')body+=`<p class="sent">${blankHTML(q.sentence)}</p>${q.gapHint?`<p class="hint">Шукаємо слово: <b>${esc(q.gapHint)}</b></p>`:''}${trBlock(q.sub)}`;
+    if(q.sentence&&q.kind==='choice')body+=`<p class="sent">${blankHTML(q.sentence)}</p>${q.gapHint?(()=>{const on=!!(R&&((R.gapOn&&R.gapOn[R.i])||R.answered));return `<div class="trw gaph"><button type="button" class="trbtn" data-act="gaphint" aria-expanded="${on}">${on?'Сховати підказку':'Підказка: яке слово шукаємо'}</button><p class="hint" ${on?'':'hidden'}>Шукаємо слово: <b>${esc(q.gapHint)}</b></p></div>`;})():''}${trBlock(q.sub)}`;
     if(q.kind==='dict'){
       body+=`<p class="hint">Прослухайте речення й запишіть його. Регістр і розділові знаки не враховуємо.</p>
         ${canTalk()?'':'<p class="note">У цьому браузері немає озвучення, тож диктант тут недоступний. Спробуйте Chrome або Safari.</p>'}
@@ -2643,7 +2659,7 @@ function buildPath(lv){
   }[lv]||[];
   const sps=SP.map((a,i)=>{
     const k=a[0],c=a[1]||k,after=a[2];
-    const M={vl:['Неправильні дієслова','Картки: три форми дієслова.'],vq2:['Дієслова: друга форма','Оберіть Past Simple.'],vq3:['Дієслова: третя форма','Оберіть Past Participle.'],vt:['Дієслова: письмово','Напишіть другу й третю форми.'],gl:['терміни: картки','Нові терміни геодезії та ГІС із визначеннями.'],gq:['терміни: тест','Оберіть термін за визначенням.'],pr:['фрази для спілкування','Що сказати, коли не зрозумів або хочеш уточнити.'],pa:['британська чи американська','10 питань про UK і US.'],tm:['часи упереміш','12 вправ на всі часи, які ви вже пройшли.']}[c]||['',''];
+    const M={vl:['Неправильні дієслова','Картки: три форми дієслова.'],vq2:['Дієслова: друга форма','Оберіть Past Simple.'],vq3:['Дієслова: третя форма','Оберіть Past Participle.'],vt:['Дієслова: письмово','Напишіть другу й третю форми.'],gl:['терміни: картки',(GEO?'Нові терміни геодезії та ГІС із визначеннями.':'Нові слова й терміни з визначеннями.')],gq:['терміни: тест','Оберіть термін за визначенням.'],pr:['фрази для спілкування','Що сказати, коли не зрозумів або хочеш уточнити.'],pa:['британська чи американська','10 питань про UK і US.'],tm:['часи упереміш','12 вправ на всі часи, які ви вже пройшли.']}[c]||['',''];
     return {id:'sp:'+lv+':'+i+':'+c,k,code:c,lv,after,head:M[0],desc:M[1]};
   });
   Q.x=interleave([dcs,mxs,sps].sort((a,b)=>b.length-a.length));
@@ -2820,7 +2836,7 @@ function catData(){
   ];
   const trow=(attrs,ico,name,meta)=>`<button class="trow" ${attrs}>${ico}<span class="trn"><b>${name}</b><small>${meta}</small></span><span class="trc" aria-hidden="true">›</span></button>`;
   const tTools=[
-    ...(GEO?[trow('data-act="gls"',mico('list'),'Глосарій',`${GL.length} термінів · ${knownG()} закріплено`)]:[]),
+    trow('data-act="gls"',mico('list'),'Глосарій',`${GL.length} ${GEO?'термінів':'слів'} · ${knownG()} закріплено`),
     trow('data-act="dictmenu"',mico('ear'),'Диктант','Записано: '+(S.dn||0)),
     trow('data-act="tenses"',mico('clock'),'Часи',tensePct()+'% · шпаргалка й вправи'),
     trow('data-act="verbs"',mico('swap'),'Неправильні дієслова',`${knownV()} з ${VERBS.length} закріплено`),
@@ -3153,8 +3169,8 @@ function glsView(){
   const p=Math.round(100*GL.reduce((a,w)=>a+Math.min(S.box[w.id]||0,3)/3,0)/GL.length),sel=glSel();
   app.innerHTML=`<div class="wrap">
     <div class="top"><button class="ghost" data-act="cat">← Каталог</button></div>
-    <header class="hero"><div class="eyebrow">Глосарій</div><h2 class="t">Геодезія і землеустрій: ${p}%</h2>
-      <p class="lead">${GL.length} термінів із англійськими визначеннями: геодезія, мапи й ГІС, дистанційне зондування, кадастр, ґрунти й відновлення, наукова робота. Закріплено ${knownG()}.</p>
+    <header class="hero"><div class="eyebrow">Глосарій</div><h2 class="t">${GEO?'Геодезія і землеустрій':'Слова за темами'}: ${p}%</h2>
+      <p class="lead">${GL.length} ${GEO?'термінів':'слів і термінів'} із англійськими визначеннями: ${GEO?'геодезія, мапи й ГІС, дистанційне зондування, кадастр, ґрунти й відновлення, наукова робота':GCAT.map(c=>c.n.toLowerCase()).join(', ')}. Закріплено ${knownG()}.</p>
       <span class="meter" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" aria-label="Прогрес глосарію"><i style="width:${p}%"></i></span></header>
     <section class="sec"><h2>Практика</h2>
       <div class="chips" role="group" aria-label="Розділ глосарію"><button class="chip" data-act="gc" data-c="all" aria-pressed="${ui.gc==='all'}">Усі · ${GL.length}</button>${GCAT.map(c=>`<button class="chip" data-act="gc" data-c="${c.id}" aria-pressed="${ui.gc===c.id}">${esc(c.n)} · ${GL.filter(w=>w.cat===c.id).length}</button>`).join('')}</div>
@@ -3481,7 +3497,7 @@ function settingsView(){
       <div class="row"><button class="btn primary" data-act="pwa-in">Увійти через Google</button></div>`}</div></section>
     <section class="sec"><h2>Зміст курсу</h2><div class="panel">
       <div class="chips"><button class="chip" data-act="geo" data-v="0" aria-pressed="${!GEO}">Загальний курс</button><button class="chip" data-act="geo" data-v="1" aria-pressed="${GEO}">З геодезією й наукою</button></div>
-      <p class="hint">${GEO?'Увімкнено профіль «З геодезією й наукою»: глосарій на '+GEOSTAT.gl+' термінів, наукова англійська, співбесіда й захист, тексти й діалоги про зйомку, кадастр, ґрунти та наукову роботу.':'Показано загальний курс. Профіль «З геодезією й наукою» додає глосарій ('+GEOSTAT.gl+' термінів), наукову англійську, співбесіду й захист та ще '+GEOSTAT.units+' тем, текстів і діалогів.'} Перемикання нічого не стирає: весь прогрес, серії, зірки й ачівки лишаються спільними, а приховане повертається з усіма результатами.</p></div></section>
+      <p class="hint">${GEO?'Увімкнено профіль «З геодезією й наукою»: геодезичний глосарій на '+GEOSTAT.gl+' термінів, наукова англійська, співбесіда й захист, тексти й діалоги про зйомку, кадастр, ґрунти та наукову роботу.':'Показано загальний курс. Профіль «З геодезією й наукою» додає геодезичний глосарій ('+GEOSTAT.gl+' термінів), наукову англійську, співбесіду й захист та ще '+GEOSTAT.units+' тем, текстів і діалогів.'} Перемикання нічого не стирає: весь прогрес, серії, зірки й ачівки лишаються спільними, а приховане повертається з усіма результатами.</p></div></section>
     <section class="sec"><h2>Тема</h2><div class="panel">
       <div class="chips">${[['','Авто'],['light','Світла'],['dark','Темна']].map(r=>`<button class="chip" data-act="theme" data-v="${r[0]}" aria-pressed="${(SET.theme||'')===r[0]}">${r[1]}</button>`).join('')}</div>
       <p class="hint">Авто — як налаштовано в телефоні чи комп’ютері.</p></div></section>
@@ -3712,6 +3728,13 @@ function zoomClose(){
     case 'my-del':myDel(b.dataset.id);break;
     case 'my-train':{const l=shuffle(MY()).slice(0,10);if(!l.length){toastMsg('Спершу додайте слова.');break;}startRound('review',{preset:l});break;}
     case 'tenses':tensesView();break;
+    case 'gaphint':{
+      if(view!=='q'||!R)break;
+      R.gapOn=R.gapOn||{};
+      const w=b.closest('.gaph'),t=w&&w.querySelector('.hint');
+      if(t){const show=t.hidden;R.gapOn[R.i]=show;t.hidden=!show;b.textContent=show?'Сховати підказку':'Підказка: яке слово шукаємо';b.setAttribute('aria-expanded',String(show));}
+      break;
+    }
     case 'tr':{
       if(view!=='q'||!R)break;
       R.trOn=R.trOn||{};
