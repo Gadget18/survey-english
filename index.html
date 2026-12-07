@@ -1466,7 +1466,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.7.2';const APP_BUILD='7 грудня 2026';
+const APP_VERSION='3.7.3';const APP_BUILD='7 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:24};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||24);}
@@ -2162,8 +2162,8 @@ function renderQ(){
     <div class="top"><button class="ghost" data-act="home" aria-label="Вийти в меню">← Меню</button>
       <div class="bar" id="segs">${segs()}</div><div class="combo${R.combo>=3?' hot':''}" id="combo">${comboTxt()}</div><button class="flag" data-act="rep" aria-label="Повідомити про помилку або залишити відгук" title="Повідомити про помилку">⚑</button></div>
     <section class="q${lvOfTag(q)&&!modeOf(q)?' l-'+lvOfTag(q):''}"><div class="tag">${lvPlate(q)}${esc(R.hideTag&&q.gram?(R.key==='diag'?(R.intro?'Вступний тест на перевірку рівня англійської · ':'Тест рівня · ')+R.curLv+' · питання '+dpos().k+' з '+dpos().m:R.key==='final'?'Підсумковий тест · '+R.finLv+' · питання '+(R.i+1)+' з '+R.n:'Швидке повторення'):(lvOfTag(q)?String(q.tag).replace(/^[A-C][12]\s*·\s*/,''):q.tag))}${retry?' · повторення':''}</div>${body}</section>
-    ${R.key==='diag'?`<p class="note dnote">Залишилось питань на рівні ${R.curLv}: ${Math.max(0,dpos().m-dpos().k)}. Якщо правильних відповідей не менше 70%, тест перейде на наступний рівень, інакше завершиться.${R.short?' Цей тест займе не більше 20–25 хвилин, а зазвичай менше. Якщо не впевнені, натисніть «Не знаю»: так результат буде чесним.':''}</p>`:''}
-    ${R.key==='diag'&&R.intro?'<div class="row idkrow"><button class="btn block" id="idk" data-act="idk">Не знаю / не впевнений</button></div>':''}
+    ${R.key==='diag'?`<p class="note dnote">Залишилось питань на рівні ${R.curLv}: ${Math.max(0,dpos().m-dpos().k)}. Якщо правильних відповідей не менше 70%, тест перейде на наступний рівень, інакше завершиться.${R.short?' Цей тест займе не більше 20–25 хвилин, а зазвичай менше. Якщо не впевнені, натисніть «Не знаю»: так результат буде чесним.':' Якщо не впевнені, натисніть «Не знаю»: так результат буде чесним.'}</p>`:''}
+    ${R.key==='diag'?'<div class="row idkrow"><button class="btn block" id="idk" data-act="idk">Не знаю / не впевнений</button></div>':''}
     <div id="fb" aria-live="polite"></div>
     <p class="qfoot">Сьогодні: ${Math.min(todayCount(),GOAL)} з ${GOAL} завдань${streakNow()>0?' · серія '+streakNow()+' '+pl(streakNow(),'день','дні','днів'):''}</p></div>`;
   window.scrollTo(0,0);
@@ -2339,7 +2339,7 @@ function itemStat(it,ok){
 }
 function recStat(q,ok){dayStat(ok);if(!q.retry&&!q.item.dict)itemStat(q.item,ok);}
 function giveUp(){
-  if(!R||R.answered||R.key!=='diag'||!R.intro)return;
+  if(!R||R.answered||R.key!=='diag')return;
   const q=R.qs[R.i];
   document.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;if(q.opts&&q.opts[k]&&q.opts[k].ok)b.classList.add('ok');});
   document.querySelectorAll('.tok').forEach(b=>{b.disabled=true;});
@@ -2913,7 +2913,7 @@ function catData(){
   const nd=dueList(allItems()).filter(inFocus).length;
   const tRev=[
     `<button class="mission" data-act="mode" data-m="weak">${mico('target')}<span class="mname">Слабкі місця</span><span class="mdesc">Раунд з ваших найслабших тем і слів.</span><span class="mmeta">${nw?'Слабких місць: '+nw:'Поки немає'}</span></button>`,
-    `<button class="mission${S.diag?'':' due'}" data-act="diag" data-l="A1"${S.diag?'':' data-s="1"'}>${mico('flag')}<span class="mname">${S.diag?'Тест рівня (повний)':'Вступний тест на перевірку рівня англійської'}</span><span class="mdesc">${S.diag?'Окремий від вступного: з A1, по 2 питання з кожної теми, щоб знайти пропущені теми.':'Короткий тест з A1: по одному питанню з різних тем. Є кнопка «Не знаю».'}</span><span class="mmeta">${S.diag?'Пройдено разів: '+S.diag+' · 44–92 питання на рівень, 15–40 хв':'до 20–25 хв, зазвичай менше'}</span></button>`
+    `<button class="mission${S.diag?'':' due'}" data-act="diag" data-l="A1"${S.diag?'':' data-s="1"'}>${mico('flag')}<span class="mname">${S.diag?'Тест рівня (повний)':'Вступний тест на перевірку рівня англійської'}</span><span class="mdesc">${S.diag?'Окремий від вступного: з A1, по 2 питання з кожної теми, щоб знайти пропущені теми. Є кнопка «Не знаю».':'Короткий тест з A1: по одному питанню з різних тем. Є кнопка «Не знаю».'}</span><span class="mmeta">${S.diag?'Пройдено разів: '+S.diag+' · 44–92 питання на рівень, 15–40 хв':'до 20–25 хв, зазвичай менше'}</span></button>`
   ];
   const tTr=[
     ...(GEO?[`<button class="mission" data-act="trk" data-t="acad">${mico('cap')}<span class="mname">Наукова англійська</span><span class="mdesc">Анотація, вступ, методи, результати: готові звороти.</span><span class="mmeta">${trkPct('acad')}% · C1</span></button>`,
