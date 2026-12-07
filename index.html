@@ -1466,7 +1466,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.9.1';const APP_BUILD='7 грудня 2026';
+const APP_VERSION='3.9.2';const APP_BUILD='7 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:24};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||24);}
@@ -2263,7 +2263,9 @@ function submitAnswer(){
     const inp=$('#ans');if(!inp||!inp.value.trim()){if(inp)inp.focus({preventScroll:true});return;}
     q.userInp=inp.value;
     const sb=$('#submit');if(sb)sb.disabled=true;inp.readOnly=true;
-    finish(dnorm(inp.value)===dnorm(q.answer),q);
+    const exactD=dnorm(inp.value)===dnorm(q.answer);
+    q.dtypo=exactD?null:dictTypo(dnorm(inp.value),dnorm(q.answer),q.item);
+    finish(exactD||!!q.dtypo,q);
     return;
   }
   if(q.kind==='order'){
@@ -2320,6 +2322,16 @@ function typoNear(v,t){
   return !(r&&r.lemma.length>=3);
 }
 /* edit distance where swapping two neighbouring letters counts as one slip */
+/* dictation: on A1–A2–B1 sentences one misspelt word is accepted and marked (same guards as typed answers) */
+function dictTypo(v,t,it){
+  if(!it||!TYPO_LV.has(it.set))return null;
+  const vs=v.split(' '),ts=t.split(' ');
+  if(vs.length!==ts.length)return null;
+  const bad=[];for(let i=0;i<ts.length;i++)if(vs[i]!==ts[i])bad.push(i);
+  if(bad.length!==1)return null;
+  const i=bad[0];
+  return typoNear(vs[i],ts[i])?{w:vs[i],c:ts[i]}:null;
+}
 function osa(a,b){
   const m=a.length,n=b.length,d=[];
   for(let i=0;i<=m;i++){d[i]=[i];}
@@ -2413,7 +2425,7 @@ function fbHTML(ok,q,gain,extra){
     sayRow=sayBtn(it.en,'Термін')+sayBtn(it.def,'Визначення');
   }else if(it.dict){
     const d=wdiff(dnorm(q.userInp||''),dnorm(it.fullS)),miss=d.cb.filter(x=>!x[1]).map(x=>x[0]);
-    info=`<div class="en">${tapify(esc(it.fullS))}</div>${dictTr(it.fullS)?`<div class="ua">${esc(dictTr(it.fullS))}</div>`:''}${ok?'':`<div class="dline">Ви написали: ${d.ua.length?d.ua.map(x=>x[1]?esc(x[0]):'<s>'+esc(x[0])+'</s>').join(' '):'(порожньо)'}</div>${miss.length?`<div class="dline">Пропущено або неправильно: ${miss.map(x=>'<mark>'+esc(x)+'</mark>').join(' ')}</div>`:''}`}`;
+    info=`<div class="en">${tapify(esc(it.fullS))}</div>${dictTr(it.fullS)?`<div class="ua">${esc(dictTr(it.fullS))}</div>`:''}${ok?(q.dtypo?`<div class="dline">Зараховано, але з опечаткою. Ви написали «${esc(q.dtypo.w)}», правильно: «${esc(q.dtypo.c)}».</div>`:''):`<div class="dline">Ви написали: ${d.ua.length?d.ua.map(x=>x[1]?esc(x[0]):'<s>'+esc(x[0])+'</s>').join(' '):'(порожньо)'}</div>${miss.length?`<div class="dline">Пропущено або неправильно: ${miss.map(x=>'<mark>'+esc(x)+'</mark>').join(' ')}</div>`:''}`}`;
     sayRow=sayBtn(it.fullS,'Слухати')+sayBtn(it.fullS,'Повільно',true);
   }else if(it.verb){
     info=`<div class="en">${esc(it.en)} — ${esc(showV(it.v2))} — ${esc(showV(it.v3))}</div><div class="ua">${esc(it.ua)}</div>`;
