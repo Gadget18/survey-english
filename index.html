@@ -413,7 +413,7 @@ h2.t{font:800 30px/1.1 var(--display);letter-spacing:-.025em;text-wrap:balance}
 /* tracks, paragraph order, own words */
 .tok.long{display:block;width:100%;text-align:left;white-space:normal;line-height:1.4;font-size:16px;margin:5px 0;padding:10px 14px}
 .passage{margin:0 0 12px}
-.rdp{margin:0 0 12px}.rdp .row{margin-top:4px}.rdp .tw,.passage .tw{border-bottom:0}
+.dlgbar{margin:0 0 14px;gap:8px}.rdp{margin:0 0 12px}.rdp .row{margin-top:4px}.rdp .tw,.passage .tw{border-bottom:0}
 .lesson .rdp p{margin:0 0 4px}
 .xfbox{width:100%;border:2px solid var(--line2);border-radius:12px;padding:10px 12px;font:12px/1.4 'IBM Plex Mono',monospace;background:var(--card);color:var(--ink);margin:10px 0 0;word-break:break-all;resize:vertical}
 .addmy textarea{width:100%;min-height:110px;border:2px solid var(--line2);border-radius:12px;padding:10px 12px;font:inherit;background:var(--card);color:var(--ink);margin:8px 0}
@@ -1494,7 +1494,7 @@ function ttsErr(e){
   else if(c==='rate_limited')toastMsg('Озвучення на паузі: забагато запитів. Спробуйте за хвилину.');
 }
 function say(text,slow,acc){
-  const eng=effEng();
+  dlgReset();const eng=effEng();
   if(eng==='claude'){
     try{
       if(slow)T.speak(slowParts(text).map(t=>({text:t,voice:SET.cv,rate:0.7,language:'en'}))).catch(ttsErr);
@@ -1502,7 +1502,48 @@ function say(text,slow,acc){
     }catch(e){}
   }else if(eng==='device')deviceSay(text,slow,acc);
 }
+/* whole dialogue: every line in turn, the second speaker with another voice */
+const DLG_ALT={buttery:'airy',airy:'buttery',glassy:'rounded',rounded:'glassy'};
+let dlgBtn=null;
+function dlgReset(){if(dlgBtn){try{dlgBtn.textContent=dlgBtn.dataset.lbl;dlgBtn.setAttribute('aria-pressed','false');}catch(e){}dlgBtn=null;}}
+function dlgLines(uid){
+  const u=UBY[uid];if(!u)return [];const spk=[];
+  return (u.en.match(/<p>[\s\S]*?<\/p>/g)||[]).map(pp=>{
+    const m=pp.match(/<b>([^<:]+):?<\/b>/),sn=m?m[1].trim():'';
+    if(sn&&spk.indexOf(sn)<0)spk.push(sn);
+    const tx=pp.replace(/<b>[^<]*<\/b>/,' ').replace(/<[^>]+>/g,' ').replace(/&#39;|&apos;/g,"'").replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
+    return {t:tx,s:sn?spk.indexOf(sn)%2:0};
+  }).filter(l=>l.t);
+}
+function sayDialog(btn){
+  const was=dlgBtn===btn;speechCancel();
+  if(was)return;
+  const slow=!!btn.dataset.slow,ls=dlgLines(btn.dataset.u);if(!ls.length)return;
+  btn.dataset.lbl=btn.textContent;btn.textContent='■ Зупинити';btn.setAttribute('aria-pressed','true');dlgBtn=btn;
+  const eng=effEng();
+  if(eng==='claude'){
+    const parts=[];
+    ls.forEach(l=>{
+      const v=l.s?(DLG_ALT[SET.cv]||SET.cv):SET.cv;
+      (slow?slowParts(l.t):[l.t]).forEach(t=>parts.push({text:t,voice:v,rate:slow?0.7:SET.rate,language:'en'}));
+    });
+    try{T.speak(parts).then(()=>{if(dlgBtn===btn)dlgReset();}).catch(e=>{ttsErr(e);if(dlgBtn===btn)dlgReset();});}catch(e){dlgReset();}
+  }else if(eng==='device'){
+    try{
+      const v=devPick(),all=[];
+      ls.forEach(l=>(slow?slowParts(l.t):[l.t]).forEach(t=>all.push({t,s:l.s})));
+      all.forEach((x,i)=>{
+        const u=new SpeechSynthesisUtterance(x.t);
+        u.lang=(v&&v.lang)||'en-US';if(v)u.voice=v;
+        u.rate=slow?0.5:0.9*SET.rate;u.pitch=x.s?1.25:0.95;
+        if(i===all.length-1){u.onend=u.onerror=()=>{if(dlgBtn===btn)dlgReset();};}
+        speechSynthesis.speak(u);
+      });
+    }catch(e){dlgReset();}
+  }
+}
 function speechCancel(){
+  dlgReset();
   if(devOK){try{speechSynthesis.cancel();}catch(e){}}
   if(T){try{T.stop().catch(()=>{});}catch(e){}}
 }
@@ -1610,7 +1651,7 @@ document.addEventListener('click',e=>{if(WP&&!e.target.closest('#wp')&&!e.target
 function lessonHTML(u){
   if(RDT.has(u.track)){
     const ps=(u.en.match(/<p>[\s\S]*?<\/p>/g)||[u.en]);
-    const spk=[];return `<div class="lesson">${ps.map(pp=>{const tx=pp.replace(/<b>[^<]*<\/b>/,' ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();if(u.track==='talk'){const sm=pp.match(/<b>([^<:]+):?<\/b>/),sn=sm?sm[1].trim():'';if(sn&&!(spk.indexOf(sn)>=0))spk.push(sn);const si=sn?Math.min(spk.indexOf(sn),2):0;return `<div class="rdp talkp s${si}">${tapify(pp)}${sayIco(tx,'репліка')}</div>`;}return u.track==='talk'?`<div class="rdp talkp">${tapify(pp)}${sayIco(tx,'репліка')}</div>`:`<div class="rdp">${tapify(pp)}${sayBtn(tx,'Слухати абзац')}</div>`;}).join('')}${u.uk?`<details><summary>Переклад українською</summary>${u.uk}</details>`:''}</div>`;
+    const spk=[];return `<div class="lesson">${u.track==='talk'&&canTalk()?`<div class="row dlgbar"><button class="btn small primary" data-act="dlgall" data-u="${u.id}" aria-pressed="false">▶ Слухати весь діалог</button><button class="btn small" data-act="dlgall" data-u="${u.id}" data-slow="1" aria-pressed="false">Повільно</button></div>`:''}${ps.map(pp=>{const tx=pp.replace(/<b>[^<]*<\/b>/,' ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();if(u.track==='talk'){const sm=pp.match(/<b>([^<:]+):?<\/b>/),sn=sm?sm[1].trim():'';if(sn&&!(spk.indexOf(sn)>=0))spk.push(sn);const si=sn?Math.min(spk.indexOf(sn),2):0;return `<div class="rdp talkp s${si}">${tapify(pp)}${sayIco(tx,'репліка')}</div>`;}return u.track==='talk'?`<div class="rdp talkp">${tapify(pp)}${sayIco(tx,'репліка')}</div>`:`<div class="rdp">${tapify(pp)}${sayBtn(tx,'Слухати абзац')}</div>`;}).join('')}${u.uk?`<details><summary>Переклад українською</summary>${u.uk}</details>`:''}</div>`;
   }
   const m=u.mode||LVBY[u.lv].mode;let h;
   const ukx=(u.uk||'')+((window.LESSON_X||{})[u.id]||'');
@@ -3639,6 +3680,7 @@ function zoomClose(){
     case 'home':ui.confirm=false;home();break;
     case 'zoom':zoomOpen(b.dataset.u);break;
     case 'say':say(b.dataset.t,!!b.dataset.slow,b.dataset.acc||undefined);break;
+    case 'dlgall':sayDialog(b);break;
     case 'tw':showWord(b.dataset.w,b);break;
     case 'verbs':verbsView();break;
     case 'trk':if(RDT.has(b.dataset.t))ui.rlv=b.dataset.l||null;trackView(b.dataset.t);break;
