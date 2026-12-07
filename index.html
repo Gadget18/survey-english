@@ -306,6 +306,12 @@ html,body{background:#fff!important}#nav,.no-print,#pfab,.toast{display:none!imp
 .sent{font-size:19px;line-height:1.55;max-width:60ch}
 .sent.g{font-size:22px;line-height:1.5}
 .blank{display:inline-block;min-width:84px;border-bottom:3px solid var(--blue);margin:0 2px;vertical-align:baseline}
+.blank.fill{padding:0 8px;border:2px solid;border-radius:9px;font-weight:700;color:var(--ink);animation:bfill .28s ease-out}
+.blank.fill.ok{border-color:var(--good);background:var(--good-bg)}
+.blank.fill.no{border-color:var(--bad);background:var(--bad-bg)}
+.blank.fill.typo{border-color:var(--yellow);background:var(--yellow-soft)}
+@keyframes bfill{from{transform:scale(.92);opacity:.5}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.blank.fill{animation:none}}
 .hint{color:var(--mute);font-size:15px}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .opts{display:grid;gap:10px}
@@ -1466,7 +1472,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.9.2';const APP_BUILD='7 грудня 2026';
+const APP_VERSION='3.9.3';const APP_BUILD='7 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:24};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||24);}
@@ -2142,7 +2148,7 @@ function renderQ(){
     }
     if(q.sentence&&q.kind==='choice')body+=`<p class="sent">${blankHTML(q.sentence)}</p>${q.gapHint?(()=>{const on=!!(R&&((R.gapOn&&R.gapOn[R.i])||R.answered));return `<div class="trw gaph"><button type="button" class="trbtn" data-act="gaphint" aria-expanded="${on}">${on?'Сховати підказку':'Підказка: яке слово шукаємо'}</button><p class="hint" ${on?'':'hidden'}>Шукаємо слово: <b>${esc(q.gapHint)}</b></p></div>`;})():''}${trBlock(q.sub)}`;
     if(q.kind==='dict'){
-      body+=`<p class="hint">Прослухайте речення й запишіть його. Регістр і розділові знаки не враховуємо.</p>
+      body+=`<p class="hint">Прослухайте речення й запишіть його. Регістр не враховуємо. Пропущена кома чи крапка не знижує оцінку, але гра покаже це як опечатку.</p>
         ${canTalk()?'':'<p class="note">У цьому браузері немає озвучення, тож диктант тут недоступний. Спробуйте Chrome або Safari.</p>'}
         <div class="pat${dTier(q)==='let'?'':' pt'}" id="pat">${patternOf(q)}</div>
         <input class="field" id="ans" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" lang="en" placeholder="Напишіть речення" aria-label="Ваше речення англійською">
@@ -2265,7 +2271,8 @@ function submitAnswer(){
     const sb=$('#submit');if(sb)sb.disabled=true;inp.readOnly=true;
     const exactD=dnorm(inp.value)===dnorm(q.answer);
     q.dtypo=exactD?null:dictTypo(dnorm(inp.value),dnorm(q.answer),q.item);
-    finish(exactD||!!q.dtypo,q);
+    const pSlip=exactD&&punctSlip(inp.value,q.answer);
+    finish(exactD||!!q.dtypo,q,pSlip?PUNCT_MSG+'«'+q.answer+'».':'');
     return;
   }
   if(q.kind==='order'){
@@ -2276,7 +2283,8 @@ function submitAnswer(){
     const ok=okList.includes(ordKey(got));
     document.querySelectorAll('.tok').forEach(b=>{b.disabled=true;});
     const sb=$('#submit');if(sb)sb.disabled=true;
-    finish(ok,q,ok?'':'Ви склали: '+got);
+    const oSlip=ok&&!([q.item.fullS].concat((window.ALTS&&window.ALTS[q.item.id])||[]).some(x=>!punctSlip(got,x)));
+    finish(ok,q,ok?(oSlip?PUNCT_MSG+'«'+q.item.fullS+'».':''):'Ви склали: '+got);
     return;
   }
   if(q.kind==='free'){
@@ -2296,7 +2304,22 @@ function submitAnswer(){
   inp.disabled=true;
   const sb=$('#submit'),hb=$('#hintbtn');if(sb)sb.disabled=true;if(hb)hb.disabled=true;
   const near=!ok&&targets.some(a=>lev(v,norm(a))<=1);
+  fillBlank(inp.value,ok?(typoT?'typo':'ok'):'no');
   finish(ok,q,typoT?'Зараховано, але з опечаткою. Ви написали «'+inp.value.trim()+'», правильно: «'+typoT+'».':near?'Майже: одна літера не така.':'');
+}
+/* a missing or wrong comma/full stop does not fail the answer, but it is shown as a slip (yellow note) */
+const pnorm=t=>String(t).toLowerCase().replace(/[’‘ʼ]/g,"'").replace(/\s+([.,!?;:])/g,'$1').replace(/[^a-z' .,!?;:\-]/g,' ').replace(/\s+/g,' ').trim().replace(/[.!?]+$/,m=>m[0]);
+const punctSlip=(u,c)=>pnorm(u).replace(/[\s-]/g,'')!==pnorm(c).replace(/[\s-]/g,'');
+const PUNCT_MSG='Зараховано, але з опечаткою: пропущено або зайві розділові знаки (кома, крапка). Правильно: ';
+/* after a typed answer the written word(s) go into the gap of the sentence: green = right, yellow = right with a typo, red = wrong */
+function fillBlank(txt,cls){
+  const bl=[...document.querySelectorAll('.sent .blank:not(.fill)')];if(!bl.length)return;
+  const ws=String(txt).trim().split(/\s+/).filter(Boolean);if(!ws.length)return;
+  const parts=ws.length===bl.length?ws:[ws.join(' ')];
+  bl.forEach((e,i)=>{
+    if(i>=parts.length){e.remove();return;}
+    e.textContent=parts[i];e.classList.add('fill',cls);
+  });
 }
 /* typo tolerance for typed answers on A1–A2–B1 (also inside the tests): one slip (two in very long words) is accepted and marked, unless the slip makes another real word or the exercise is about word forms (those units, irregular verbs and spelling stay strict) */
 const TYPO_LV=new Set(['A1','A2','B1']);
@@ -3390,7 +3413,7 @@ function dictView(){
     <div class="top"><button class="ghost" data-act="cat">← Каталог</button></div>
     <header class="hero"><div class="eyebrow">Диктант</div><h2 class="t">Слухайте й пишіть</h2>
       <p class="lead">Гра озвучує речення, а ви записуєте його повністю. Після перевірки видно, які слова пропущено чи написано неправильно. Підказка показує перші літери слів.</p>
-      <p class="note">Правильно записано речень: ${S.dn||0}. Регістр і розділові знаки не враховуються. Потрібне озвучення: у Chrome чи Safari воно є, а голос можна змінити в налаштуваннях.</p></header>
+      <p class="note">Правильно записано речень: ${S.dn||0}. Регістр не враховується, а пропущені коми й крапки показуються як опечатки. Потрібне озвучення: у Chrome чи Safari воно є, а голос можна змінити в налаштуваннях.</p></header>
     <section class="sec"><div class="chips"><button class="chip" data-act="dshort" aria-pressed="${!!(SET.dshort||SET.quick)}"${SET.quick?' disabled':''}>Короткі диктанти: 5 речень до 8 слів</button></div>${SET.quick?'<p class="note">Швидкий режим уже робить диктанти короткими.</p>':''}</section>
     <section class="sec"><h2>Оберіть набір</h2><div class="missions">${rows}</div></section></div>`;
   window.scrollTo(0,0);
