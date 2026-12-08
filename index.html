@@ -764,7 +764,7 @@ html,body{background:#fff!important}#nav,.no-print,#pfab,.toast{display:none!imp
 /* section headings: survey line */
 .sh{display:flex;align-items:center;gap:12px;font:600 16px/1.2 var(--mono);letter-spacing:.02em;color:var(--ink);text-transform:none}
 .sh::before,.sh::after{content:"";flex:1;border-top:2px dashed var(--line2)}
-.lvbox>h2.sh{padding:0 2px;justify-content:flex-start;font:600 16px/1.2 var(--mono)}
+.lvbox>h2.sh{padding:0 2px;justify-content:center;text-align:center;font:600 16px/1.2 var(--mono)}
 .lvbox>h2.sh::before,.lvbox>h2.sh::after{display:none}
 .grp>summary{padding:4px 0 10px;gap:10px}
 .gh{flex:1;min-width:0}
@@ -1498,7 +1498,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.13.4';const APP_BUILD='8 грудня 2026';
+const APP_VERSION='3.13.5';const APP_BUILD='8 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:24};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||24);}
