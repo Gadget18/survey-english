@@ -1301,9 +1301,13 @@ const dkey=d=>{d=d||new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'
 const yesterday=()=>{const d=new Date();d.setDate(d.getDate()-1);return dkey(d);};
 function bump(){
   const t=dkey();
-  if(S.today!==t){S.today=t;S.todayN=0;S.streak=(S.last===yesterday())?S.streak+1:1;S.last=t;S.best=Math.max(S.best||0,S.streak);}
+  if(S.today!==t){S.today=t;S.todayN=0;}
   S.todayN++;
-  if(S.todayN>=GOAL&&S.goalDay!==t){S.goalDay=t;S.goalDays++;}
+  /* a day counts for the streak only when the daily goal is reached */
+  if(S.todayN>=GOAL&&S.goalDay!==t){
+    S.goalDay=t;S.goalDays++;
+    S.streak=(S.last===yesterday())?S.streak+1:1;S.last=t;S.best=Math.max(S.best||0,S.streak);
+  }
 }
 const streakNow=()=>(S.last===dkey()||S.last===yesterday())?S.streak:0;
 const todayCount=()=>S.today===dkey()?S.todayN:0;
@@ -1356,11 +1360,11 @@ const ACH_ALL=[
   {id:'perf1',n:'Без помилок',d:'Пройдіть раунд без жодної помилки з першого разу',t:()=>S.perfect>=1},
   {id:'perf5',n:'Бездоганна п\'ятірка',d:'П\'ять раундів без помилок',t:()=>S.perfect>=5},
   {id:'combo10',n:'Серія з десяти',d:'Десять правильних відповідей поспіль',t:()=>S.maxCombo>=10},
-  {id:'st3',n:'Три дні поспіль',d:'Займайтеся 3 дні поспіль',t:()=>streakNow()>=3},
-  {id:'st7',n:'Тиждень без пропусків',d:'7 днів поспіль',t:()=>streakNow()>=7},
-  {id:'st14',n:'Два тижні',d:'14 днів поспіль',t:()=>streakNow()>=14},
-  {id:'st30',n:'Місяць у грі',d:'30 днів поспіль',t:()=>streakNow()>=30},
-  {id:'st60',n:'Залізна звичка',d:'60 днів поспіль',t:()=>streakNow()>=60},
+  {id:'st3',n:'Три дні поспіль',d:'Виконуйте денну норму 3 дні поспіль',t:()=>streakNow()>=3},
+  {id:'st7',n:'Тиждень без пропусків',d:'Денна норма 7 днів поспіль',t:()=>streakNow()>=7},
+  {id:'st14',n:'Два тижні',d:'Денна норма 14 днів поспіль',t:()=>streakNow()>=14},
+  {id:'st30',n:'Місяць у грі',d:'Денна норма 30 днів поспіль',t:()=>streakNow()>=30},
+  {id:'st60',n:'Залізна звичка',d:'Денна норма 60 днів поспіль',t:()=>streakNow()>=60},
   {id:'goal1',n:'Денна норма',d:'Виконайте денну норму завдань',t:()=>S.goalDays>=1},
   {id:'goal7',n:'Норма тиждень',d:'Виконайте денну норму 7 разів',t:()=>S.goalDays>=7},
   {id:'ans100',n:'Сотня відповідей',d:'100 відповідей',t:()=>S.ans>=100},
@@ -1495,7 +1499,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.12.2';const APP_BUILD='7 грудня 2026';
+const APP_VERSION='3.13.0';const APP_BUILD='7 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:24};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||24);}
@@ -3148,7 +3152,7 @@ function home(){
       ${(!S.xp&&!tc&&!streakNow())?'<p class="hhint">Зробіть перше завдання й рушайте вгору.</p>':(tc>=GOAL?'<p class="hhint">Норму на сьогодні виконано.</p>':'')}
       <div class="kpis">
         <div class="kpi goal">${ring(tc,GOAL)}<span><b>з ${GOAL}</b><small>сьогодні</small></span></div>
-        <div class="kpi"><b>${streakNow()>0?FLAME:''}${streakNow()}</b><small>${streakNow()>0?pl(streakNow(),'день','дні','днів')+' поспіль':'почніть серію'}</small></div>
+        <div class="kpi"><b>${streakNow()>0?FLAME:''}${streakNow()}</b><small>${streakNow()>0?(S.last===dkey()?pl(streakNow(),'день','дні','днів')+' поспіль':'виконайте норму'):'почніть серію'}</small></div>
         <div class="kpi"><b>${fmtM(dM(S.xp))}</b><small>висота</small></div>
       </div>
       <div class="profile mini">${profileSVG()}
@@ -3384,7 +3388,7 @@ function achView(){
   app.innerHTML=`<div class="wrap">
     ${progTabs('ach')}
     <header class="hero"><div class="eyebrow">Ачівки</div><h2 class="t">${on.length} з ${ACH.length}</h2>
-      <p class="lead">Серія днів зараз: ${streakNow()}. Займайтеся щодня хоча б кілька хвилин, і ачівки за серії відкриються самі.</p></header>
+      <p class="lead">Серія днів зараз: ${streakNow()}. Серія росте, коли ви виконуєте денну норму завдань (її можна змінити в налаштуваннях). Так відкриються й ачівки за серії.</p></header>
     <section class="sec"><h2>Отримані</h2><div class="achgrid">${on.length?on.map(a=>card(a,true)).join(''):'<p class="note">Поки жодної. Перша чекає після першої правильної відповіді.</p>'}</div></section>
     <section class="sec"><h2>Попереду</h2><div class="achgrid">${off.map(a=>card(a,false)).join('')}</div></section></div>`;
   window.scrollTo(0,0);
