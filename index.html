@@ -1495,7 +1495,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.12.1';const APP_BUILD='7 грудня 2026';
+const APP_VERSION='3.12.2';const APP_BUILD='7 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:24};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||24);}
@@ -3057,9 +3057,11 @@ function resetTick(){clearInterval(ui.resetT);ui.resetT=setInterval(()=>{const b
 function catData(){
   const nw=weakUnits().filter(inFocus).length+weakWords().filter(inFocus).length;
   const nd=dueList(allItems()).filter(inFocus).length;
+  const trowS=(attrs,ico,name,meta)=>`<button class="trow" ${attrs}>${ico}<span class="trn"><b>${name}</b><small>${meta}</small></span><span class="trc" aria-hidden="true">›</span></button>`;
+  const slim=[];
   const tRev=[
-    `<button class="mission" data-act="mode" data-m="weak">${mico('target')}<span class="mname">Слабкі місця</span><span class="mdesc">Раунд з ваших найслабших тем і слів.</span><span class="mmeta">${nw?'Слабких місць: '+nw:'Поки немає'}</span></button>`,
-    `<button class="mission${S.diag?'':' due'}" data-act="diag" data-l="A1"${S.diag?'':' data-s="1"'}>${mico('flag')}<span class="mname">${S.diag?'Тест рівня (повний)':'Вступний тест на перевірку рівня англійської'}</span><span class="mdesc">${S.diag?'Окремий від вступного: з A1, по 2 питання з кожної теми, щоб знайти пропущені теми. Є кнопка «Не знаю».':'Короткий тест з A1: по одному питанню з різних тем. Є кнопка «Не знаю».'}</span><span class="mmeta">${S.diag?'Пройдено разів: '+S.diag+' · 44–92 питання на рівень, 15–40 хв':'до 20–25 хв, зазвичай менше'}</span></button>`
+    ...(nw?[`<button class="mission" data-act="mode" data-m="weak">${mico('target')}<span class="mname">Слабкі місця</span><span class="mdesc">Раунд з ваших найслабших тем і слів.</span><span class="mmeta">Слабких місць: ${nw}</span></button>`]:(slim.push(trowS('data-act="mode" data-m="weak"',mico('target'),'Слабкі місця','поки немає: з’являться після помилок')),[])),
+    ...(S.diag?(slim.push(trowS('data-act="diag" data-l="A1"',mico('flag'),'Тест рівня (повний)','пройдено разів: '+S.diag+' · 44–92 питання на рівень, 15–40 хв')),[]):[`<button class="mission due" data-act="diag" data-l="A1"${S.diag?'':' data-s="1"'}>${mico('flag')}<span class="mname">${S.diag?'Тест рівня (повний)':'Вступний тест на перевірку рівня англійської'}</span><span class="mdesc">${S.diag?'Окремий від вступного: з A1, по 2 питання з кожної теми, щоб знайти пропущені теми. Є кнопка «Не знаю».':'Короткий тест з A1: по одному питанню з різних тем. Є кнопка «Не знаю».'}</span><span class="mmeta">до 20–25 хв, зазвичай менше</span></button>`])
   ];
   const tTr=[
     ...(GEO?[`<button class="mission" data-act="trk" data-t="acad">${mico('cap')}<span class="mname">Наукова англійська</span><span class="mdesc">Анотація, вступ, методи, результати: готові звороти.</span><span class="mmeta">${trkPct('acad')}% · C1</span></button>`,
@@ -3092,7 +3094,7 @@ function catData(){
   ];
   const pick=k=>tTools.find(x=>x.includes(k));
   const gram=`<button class="mission big" data-act="gram"><span class="bigtop">${mico('pen','gram')}<span class="bigtag">раунд з 12 питань</span></span><span class="mname">Граматичні вправи</span><span class="mdesc">Оберіть тему або рівень, і гра складе раунд саме з неї. Помилки повертаються на повторення.</span><span class="bigcta">Почати <i aria-hidden="true">›</i></span></button>`;
-  return {qa,gram,rev:tRev,tr:tTr,modes:[pick('data-act="dictmenu"'),pick('data-m="pair"'),pick('data-m="phr"')],refs:[pick('data-act="words"'),pick('data-act="shmenu"'),pick('data-act="tenses"'),pick('data-act="verbs"'),pick('data-act="gls"')]};
+  return {qa,gram,slim,rev:tRev,tr:tTr,modes:[pick('data-act="dictmenu"'),pick('data-m="pair"'),pick('data-m="phr"')],refs:[pick('data-act="words"'),pick('data-act="shmenu"'),pick('data-act="tenses"'),pick('data-act="verbs"'),pick('data-act="gls"')]};
 }
 const progTabs=a=>`<div class="sgs ptabs" role="group" aria-label="Розділи прогресу">${[['stats','Статистика'],['ach','Ачівки'],['plan','План і час']].map(x=>`<button class="sg" data-act="${x[0]}" aria-pressed="${a===x[0]}">${x[1]}</button>`).join('')}</div>`;
 function catView(){
@@ -3100,7 +3102,7 @@ function catView(){
   const t=ui.cat||'modes',C=catData();
   const tabs=[['modes','Режими'],['tracks','Напрямки'],['refs','Довідники']];
   const meta={modes:['Режими','Швидкі раунди й повторення: обирайте те, що потрібно зараз.'],tracks:['Напрямки','Окремі курси: наука, співбесіда, читання, діалоги, письмо, вимова.'],refs:['Довідники','Словник, часи, неправильні дієслова й глосарій завжди під рукою.']}[t];
-  const body=t==='modes'?`<div class="missions bigwrap">${C.gram}</div><div class="qrow">${C.qa.join('')}</div>${picCardHTML()}<div class="missions">${C.rev.join('')}</div><div class="trows">${C.modes.join('')}</div>`
+  const body=t==='modes'?`<div class="missions bigwrap">${C.gram}</div><div class="qrow">${C.qa.join('')}</div>${picCardHTML()}${C.rev.length?`<div class="missions">${C.rev.join('')}</div>`:''}<div class="trows">${C.modes.concat(C.slim).join('')}</div>`
     :t==='tracks'?`<div class="missions">${C.tr.join('')}</div>`
     :`<div class="trows">${C.refs.join('')}</div>`;
   app.innerHTML=`<div class="wrap cat">
