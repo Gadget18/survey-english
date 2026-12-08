@@ -680,6 +680,9 @@ html,body{background:#fff!important}#nav,.no-print,#pfab,.toast{display:none!imp
 .profile.mini svg.prof{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}
 .profile.mini .rank{font-size:13px;align-items:baseline}
 .profile.mini .rank strong{font-size:14px}
+.pstat{display:flex;flex-direction:column;gap:8px;background:rgba(6,14,64,.42);border-radius:14px;padding:10px 12px 12px;margin-top:2px}
+.profile.mini svg.prof{overflow:hidden;border-radius:12px}
+.profile.mini .meter{background:rgba(255,255,255,.25)}
 .rk1{display:inline-flex;align-items:center;gap:6px}
 .infob{display:inline-grid;place-items:center;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;cursor:pointer}
 .infob svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
@@ -1522,7 +1525,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.13.11';const APP_BUILD='8 грудня 2026';
+const APP_VERSION='3.13.12';const APP_BUILD='8 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:24};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||24);}
@@ -3184,8 +3187,8 @@ function home(){
         <div class="kpi"><b>${fmtM(dM(S.xp))}</b><small>висота</small></div>
       </div>
       <div class="profile mini">${profileSVG()}
-        <div class="rank"><span class="rk1"><strong>Курс пройдено на ${ov}%</strong><button class="infob" data-act="howh" aria-expanded="false" aria-label="Як рахується висота" title="Як рахується висота"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button></span><span class="mute">${(()=>{const n=nextAlt();return n?`до ${n.id} ще ≈ ${dMf(n.left,10)}`:'Усі рівні пройдено';})()}</span></div>
-        <span class="meter" role="progressbar" aria-valuenow="${ov}" aria-valuemin="0" aria-valuemax="100" aria-label="Загальний прогрес курсу"><i style="width:${ov}%"></i></span>
+        <div class="pstat"><div class="rank"><span class="rk1"><strong>Курс пройдено на ${ov}%</strong><button class="infob" data-act="howh" aria-expanded="false" aria-label="Як рахується висота" title="Як рахується висота"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button></span><span class="mute">${(()=>{const n=nextAlt();return n?`до ${n.id} ще ≈ ${dMf(n.left,10)}`:'Усі рівні пройдено';})()}</span></div>
+        <span class="meter" role="progressbar" aria-valuenow="${ov}" aria-valuemin="0" aria-valuemax="100" aria-label="Загальний прогрес курсу"><i style="width:${ov}%"></i></span></div>
         <p class="note howp" hidden>Метри дають за правильні відповіді. Вершина C1 дорівнює висоті Евересту, 8 850 м, а рівень зараховується після підсумкового тесту.</p>
       </div>
     </header>
