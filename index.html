@@ -307,6 +307,7 @@ html,body{background:#fff!important}#nav,.no-print,#pfab,.toast{display:none!imp
 .sent{font-size:19px;line-height:1.55;max-width:60ch}
 .sent.g{font-size:22px;line-height:1.5}
 .blank{display:inline-block;min-width:84px;border-bottom:3px solid var(--blue);margin:0 2px;vertical-align:baseline}
+.starsum{font-size:22px;margin:0 0 10px}.starsum .stars .s{font-size:24px;vertical-align:-2px}
 .exitdlg{position:fixed;inset:0;background:rgba(10,15,40,.5);display:flex;align-items:center;justify-content:center;z-index:9999;padding:24px}
 .exitbox{background:var(--card);color:var(--ink);border-radius:20px;padding:22px;max-width:360px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 .exitq{font-size:20px;font-weight:800;margin:0 0 6px}
@@ -1482,7 +1483,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.11.1';const APP_BUILD='7 грудня 2026';
+const APP_VERSION='3.12.0';const APP_BUILD='7 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:24};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||24);}
@@ -2950,7 +2951,7 @@ function pathView(){
     const p=buildPath(l.id),d=p.filter(stepDone).length;all+=p.length;dn+=d;
     const rowOf=st=>{
       const done=stepDone(st);
-      return `<button class="urow l-${l.id}" data-act="pathgo" data-s="${esc(st.id)}"><span class="un"><b>${esc(PTAG[st.k]||'')}: ${esc(st.head)}</b><span>${esc(stepDesc(st,done))}</span></span><span class="ustat">${st.id===nid?'<span class="gaptag here">ви тут</span>':done?'<span class="gaptag ok">✓</span>':''}</span></button>`;
+      return `<button class="urow l-${l.id}" data-act="pathgo" data-s="${esc(st.id)}"><span class="un"><b>${esc(PTAG[st.k]||'')}: ${esc(st.head)}</b><span>${esc(stepDesc(st,done))}</span></span><span class="ustat">${st.u?starsHTML(stars(st.u)):''}${st.id===nid?'<span class="gaptag here">ви тут</span>':done?'<span class="gaptag ok">✓</span>':''}</span></button>`;
     };
     const nst=Math.ceil(p.length/STG);
     let openK=p.findIndex(st=>!stepDone(st));openK=openK<0?-1:Math.floor(openK/STG);
@@ -2961,7 +2962,7 @@ function pathView(){
       return `<details class="stage"${k===openK?' open':''}><summary><span class="stn">Кроки ${k*STG+1}–${k*STG+part.length}</span><span class="stdots" aria-hidden="true">${dots}</span><span class="stc">${sd}/${part.length}</span></summary><div class="ulist">${part.map(rowOf).join('')}</div></details>`;
     }).join('');
     const pc=p.length?Math.round(100*d/p.length):0;
-    return `<details class="pathlv l-${l.id}"${i===ci?' open':''}><summary><span class="lvt"><span class="lvp">${l.id}</span>${esc(l.name)}</span><span class="mute">${d} з ${p.length}</span></summary><span class="pbar" aria-hidden="true"><i style="width:${pc}%"></i></span><div class="stages">${stages}</div></details>`;
+    return `<details class="pathlv l-${l.id}"${i===ci?' open':''}><summary><span class="lvt"><span class="lvp">${l.id}</span>${esc(l.name)}</span><span class="mute">${d} з ${p.length}${(()=>{const us=p.filter(st=>st.u),got=us.reduce((n,st)=>n+stars(st.u),0);return us.length?` · ★ ${got}/${us.length*3}`:'';})()}</span></summary><span class="pbar" aria-hidden="true"><i style="width:${pc}%"></i></span><div class="stages">${stages}</div></details>`;
   }).join('');
   app.innerHTML=`<div class="wrap">
     <div class="top"><button class="ghost" data-act="home">← Меню</button></div>
@@ -3850,6 +3851,9 @@ function settingsView(){
       <div class="row"><button class="btn small" data-act="syncnow"${SY.ref&&!SY.ro?'':' disabled'}>Синхронізувати зараз</button><button class="btn small" data-act="pwa-out">Вийти</button></div>`
       :`<p class="note">Увійдіть через Google, і прогрес зберігатиметься в приватному сховищі та підтягуватиметься на інших пристроях. Без входу гра працює, але прогрес лишається лише на цьому пристрої.</p>
       <div class="row"><button class="btn primary" data-act="pwa-in">Увійти через Google</button></div>`}</div></section>
+    <section class="sec"><h2>Зірки</h2><div class="panel"><p class="starsum"><span class="stars" aria-hidden="true"><span class="s on">★</span></span> <b>${Object.values(UBY).reduce((n,u)=>n+stars(u),0)}</b> з ${Object.keys(UBY).length*3}</p>
+      <div class="chips">${LV.map(l=>{const us=Object.values(UBY).filter(u=>u.lv===l.id);return us.length?`<span class="chip">${l.id}: ${us.reduce((n,u)=>n+stars(u),0)}/${us.length*3}</span>`:'';}).join('')}</div>
+      <p class="hint">Зірки нараховуються за теми (граматика, читання, діалоги, письмо, вимова тощо), до трьох за кожну. Їх видно на маршруті, у списках тем і в самих уроках.</p></div></section>
     <section class="sec"><h2>Зміст курсу</h2><div class="panel">
       <div class="chips"><button class="chip" data-act="geo" data-v="0" aria-pressed="${!GEO}">Загальний курс</button><button class="chip" data-act="geo" data-v="1" aria-pressed="${GEO}">З геодезією</button></div>
       <p class="hint">${GEO?'Увімкнено профіль «З геодезією». Обсяг і розділи такі самі, як у загальному курсі, але зміст геодезичний: глосарій із '+GEOSTAT.gl+' термінів, тексти й діалоги про зйомку, кадастр і ґрунти, наукова англійська, співбесіда й захист PhD.':'Показано загальний курс. Обсяг і розділи такі самі, як у профілі «З геодезією», але зміст повсякденний і робочий: глосарій із '+GENGL+' термінів, тексти й діалоги про побут, роботу й суспільство, академічна англійська, співбесіда й презентація.'} Перемикання нічого не стирає: весь прогрес, серії, зірки й ачівки лишаються спільними, а приховане повертається з усіма результатами.</p></div></section>
