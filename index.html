@@ -1365,8 +1365,6 @@ const ACH_ALL=[
   {id:'st14',n:'Два тижні',d:'Денна норма 14 днів поспіль',t:()=>streakNow()>=14},
   {id:'st30',n:'Місяць у грі',d:'Денна норма 30 днів поспіль',t:()=>streakNow()>=30},
   {id:'st60',n:'Залізна звичка',d:'Денна норма 60 днів поспіль',t:()=>streakNow()>=60},
-  {id:'goal1',n:'Денна норма',d:'Виконайте денну норму завдань',t:()=>S.goalDays>=1},
-  {id:'goal7',n:'Норма тиждень',d:'Виконайте денну норму 7 разів',t:()=>S.goalDays>=7},
   {id:'ans100',n:'Сотня відповідей',d:'100 відповідей',t:()=>S.ans>=100},
   {id:'ans500',n:'П\'ятсот відповідей',d:'500 відповідей',t:()=>S.ans>=500},
   {id:'ans1500',n:'Півтори тисячі',d:'1500 відповідей',t:()=>S.ans>=1500},
@@ -1499,7 +1497,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.13.1';const APP_BUILD='7 грудня 2026';
+const APP_VERSION='3.13.2';const APP_BUILD='7 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:24};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||24);}
