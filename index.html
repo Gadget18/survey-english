@@ -1499,7 +1499,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.13.0';const APP_BUILD='7 грудня 2026';
+const APP_VERSION='3.13.1';const APP_BUILD='7 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:24};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||24);}
@@ -3389,8 +3389,8 @@ function achView(){
     ${progTabs('ach')}
     <header class="hero"><div class="eyebrow">Ачівки</div><h2 class="t">${on.length} з ${ACH.length}</h2>
       <p class="lead">Серія днів зараз: ${streakNow()}. Серія росте, коли ви виконуєте денну норму завдань (її можна змінити в налаштуваннях). Так відкриються й ачівки за серії.</p></header>
-    <section class="sec"><h2>Отримані</h2><div class="achgrid">${on.length?on.map(a=>card(a,true)).join(''):'<p class="note">Поки жодної. Перша чекає після першої правильної відповіді.</p>'}</div></section>
-    <section class="sec"><h2>Попереду</h2><div class="achgrid">${off.map(a=>card(a,false)).join('')}</div></section></div>`;
+    <section class="sec"><h2>Попереду</h2><div class="achgrid">${off.map(a=>card(a,false)).join('')}</div></section>
+    <section class="sec"><h2>Отримані</h2><div class="achgrid">${on.length?on.map(a=>card(a,true)).join(''):'<p class="note">Поки жодної. Перша чекає після першої правильної відповіді.</p>'}</div></section></div>`;
   window.scrollTo(0,0);
 }
 function wordsView(){
