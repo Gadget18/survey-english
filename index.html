@@ -308,6 +308,18 @@ html,body{background:#fff!important}#nav,.no-print,#pfab,.toast{display:none!imp
 .sent.g{font-size:22px;line-height:1.5}
 .blank{display:inline-block;min-width:84px;border-bottom:3px solid var(--blue);margin:0 2px;vertical-align:baseline}
 .starsum{font-size:22px;margin:0 0 10px}.starsum .stars .s{font-size:24px;vertical-align:-2px}
+.mission.big{background:linear-gradient(135deg,#2a45d6,#4568ff 58%,#6b5cff);color:#fff;border:0;padding:20px 22px 20px;gap:6px;min-height:176px;position:relative;overflow:hidden;box-shadow:0 18px 34px -16px rgba(42,69,214,.8)}
+.mission.big::after{content:"";position:absolute;right:-46px;top:-46px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.28),rgba(255,255,255,0) 70%);pointer-events:none}
+.mission.big:hover{border-color:transparent}
+.mission.big .bigtop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.mission.big .mi{background:rgba(255,255,255,.2);color:#fff;margin:0;width:46px;height:46px;border-radius:14px}
+.mission.big .mi svg{width:26px;height:26px}
+.mission.big .bigtag{font:700 12.5px/1 var(--body);letter-spacing:0;background:rgba(255,255,255,.18);border-radius:999px;padding:7px 12px;color:#fff}
+.mission.big .mname{font-size:24px;color:#fff}
+.mission.big .mdesc{color:rgba(255,255,255,.9);font-size:15px;line-height:1.4;max-width:32ch;font-weight:500;letter-spacing:0}
+.mission.big .bigcta{align-self:flex-start;margin-top:10px;background:#fff;color:#2a45d6;font:800 15px/1 var(--body);border-radius:999px;padding:11px 18px;display:inline-flex;gap:8px;align-items:center}
+.mission.big .bigcta i{font-style:normal;font-size:18px;line-height:1}
+.bigwrap{margin-bottom:12px}
 .exitdlg{position:fixed;inset:0;background:rgba(10,15,40,.5);display:flex;align-items:center;justify-content:center;z-index:9999;padding:24px}
 .exitbox{background:var(--card);color:var(--ink);border-radius:20px;padding:22px;max-width:360px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 .exitq{font-size:20px;font-weight:800;margin:0 0 6px}
@@ -1483,7 +1495,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.12.0';const APP_BUILD='7 грудня 2026';
+const APP_VERSION='3.12.1';const APP_BUILD='7 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:24};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||24);}
@@ -3079,7 +3091,8 @@ function catData(){
     `<button class="qa" data-act="mode" data-m="mix">${mico('route')}<b>Мікс дня</b><small>10 питань: граматика й слова</small></button>`
   ];
   const pick=k=>tTools.find(x=>x.includes(k));
-  return {qa,rev:tRev,tr:tTr,modes:[pick('data-act="gram"'),pick('data-act="dictmenu"'),pick('data-m="pair"'),pick('data-m="phr"')],refs:[pick('data-act="words"'),pick('data-act="shmenu"'),pick('data-act="tenses"'),pick('data-act="verbs"'),pick('data-act="gls"')]};
+  const gram=`<button class="mission big" data-act="gram"><span class="bigtop">${mico('pen','gram')}<span class="bigtag">раунд з 12 питань</span></span><span class="mname">Граматичні вправи</span><span class="mdesc">Оберіть тему або рівень, і гра складе раунд саме з неї. Помилки повертаються на повторення.</span><span class="bigcta">Почати <i aria-hidden="true">›</i></span></button>`;
+  return {qa,gram,rev:tRev,tr:tTr,modes:[pick('data-act="dictmenu"'),pick('data-m="pair"'),pick('data-m="phr"')],refs:[pick('data-act="words"'),pick('data-act="shmenu"'),pick('data-act="tenses"'),pick('data-act="verbs"'),pick('data-act="gls"')]};
 }
 const progTabs=a=>`<div class="sgs ptabs" role="group" aria-label="Розділи прогресу">${[['stats','Статистика'],['ach','Ачівки'],['plan','План і час']].map(x=>`<button class="sg" data-act="${x[0]}" aria-pressed="${a===x[0]}">${x[1]}</button>`).join('')}</div>`;
 function catView(){
@@ -3087,7 +3100,7 @@ function catView(){
   const t=ui.cat||'modes',C=catData();
   const tabs=[['modes','Режими'],['tracks','Напрямки'],['refs','Довідники']];
   const meta={modes:['Режими','Швидкі раунди й повторення: обирайте те, що потрібно зараз.'],tracks:['Напрямки','Окремі курси: наука, співбесіда, читання, діалоги, письмо, вимова.'],refs:['Довідники','Словник, часи, неправильні дієслова й глосарій завжди під рукою.']}[t];
-  const body=t==='modes'?`${picCardHTML()}<div class="qrow">${C.qa.join('')}</div><div class="missions">${C.rev.join('')}</div><div class="trows">${C.modes.join('')}</div>`
+  const body=t==='modes'?`<div class="missions bigwrap">${C.gram}</div><div class="qrow">${C.qa.join('')}</div>${picCardHTML()}<div class="missions">${C.rev.join('')}</div><div class="trows">${C.modes.join('')}</div>`
     :t==='tracks'?`<div class="missions">${C.tr.join('')}</div>`
     :`<div class="trows">${C.refs.join('')}</div>`;
   app.innerHTML=`<div class="wrap cat">
