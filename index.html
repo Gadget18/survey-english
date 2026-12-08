@@ -820,12 +820,13 @@ html,body{background:#fff!important}#nav,.no-print,#pfab,.toast{display:none!imp
 .mdesc,.qa small,.trn small,.achl-t{color:color-mix(in srgb,var(--mute) 68%,var(--ink))}
 .mission.feature .mdesc{color:rgba(15,26,60,.82)}
 
-.kpis{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;justify-items:center;align-items:center;max-width:460px;margin:0 auto}
+.kpis{display:flex;justify-content:space-evenly;align-items:center;gap:14px;width:100%;max-width:520px;margin:0 auto;padding:0 4px;box-sizing:border-box}
+.kpi{flex:none}
 .kpi{align-items:center;text-align:center}
 .kpi b{justify-content:center}
 .kpi.goal{flex-direction:row;text-align:left;align-items:center}
 .kpi.goal>span{align-items:flex-start}
-@media(max-width:380px){.kpis{grid-template-columns:auto 1fr 1fr;gap:4px}.kpi.goal{grid-column:auto;gap:8px}.ring{width:52px;height:52px}.kpi b{font-size:21px}}
+@media(max-width:380px){.kpis{gap:8px;padding:0}.kpi.goal{gap:8px}.ring{width:52px;height:52px}.kpi b{font-size:21px}}
 
 /* v53: прапори — маленькі, вбудовані в слоган, не схожі на кнопки */
 .slogan{display:block;min-width:0;line-height:1.4}
@@ -1518,7 +1519,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.13.8';const APP_BUILD='8 грудня 2026';
+const APP_VERSION='3.13.9';const APP_BUILD='8 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:24};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||24);}
