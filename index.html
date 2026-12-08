@@ -1497,7 +1497,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.13.2';const APP_BUILD='7 грудня 2026';
+const APP_VERSION='3.13.3';const APP_BUILD='8 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:24};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||24);}
@@ -3929,7 +3929,19 @@ const xfCode=()=>JSON.stringify({app:'survey-english',v:2,t:Date.now(),s:JSON.st
 function xfHTML(){
   return `<section class="sec"><h2>Перенесення прогресу</h2><div class="panel"><p class="note">Скопіюйте код прогресу, щоб мати резервну копію або перенести прогрес в застосунок на телефоні.</p>
     <div class="row"><button class="btn small" data-act="xf-copy">Скопіювати код прогресу</button></div>
-    ${ui.xf?`<textarea class="xfbox" id="xfcode" readonly rows="5" aria-label="Код прогресу" spellcheck="false">${esc(ui.xf)}</textarea><p class="note">${ui.xfmsg||''}</p>`:''}</div></section>`;
+    ${ui.xf?`<textarea class="xfbox" id="xfcode" readonly rows="5" aria-label="Код прогресу" spellcheck="false">${esc(ui.xf)}</textarea><p class="note">${ui.xfmsg||''}</p>`:''}
+    <p class="note" style="margin-top:14px">Або вставте код з іншого пристрою, щоб додати його прогрес до цього (нічого не втратиться: беруться найкращі результати).</p>
+    <textarea class="xfbox" id="xfin" rows="3" aria-label="Вставити код прогресу" spellcheck="false" placeholder="Вставте код тут"></textarea>
+    <div class="row"><button class="btn small" data-act="xf-in">Імпортувати код</button></div>${ui.xfin?`<p class="note">${ui.xfin}</p>`:''}</div></section>`;
+}
+function xfImport(){
+  const el=document.getElementById('xfin');let raw=el?el.value.trim():'';
+  let r=null;
+  try{const o=JSON.parse(raw);r=typeof o.s==='string'?JSON.parse(o.s):(o.app?null:o);}catch(e){}
+  if(!r||typeof r!=='object'||Array.isArray(r)){ui.xfin='Не вдалося прочитати код. Скопіюйте його повністю й спробуйте ще раз.';settingsView();return;}
+  S=mergeS(S,r);save();
+  ui.xfin='Прогрес додано. Зірок: '+Object.keys(S.units||{}).reduce((n,k)=>n+((S.units[k]&&S.units[k].s)||0),0)+', XP: '+(S.xp||0)+'.';
+  settingsView();
 }
 async function xfCopy(){
   const c=xfCode();ui.xf=c;ui.xfmsg='Натисніть на поле, виділіть усе й скопіюйте.';
@@ -4145,6 +4157,7 @@ function zoomClose(){
     case 'plan':planView();break;
     case 'settings':goalMsg='';settingsView();break;
     case 'xf-copy':xfCopy();break;
+    case 'xf-in':xfImport();break;
     case 'scen':ui.sc=b.dataset.s;planView();break;
     case 'pm':ui.pm=+b.dataset.m;planView();break;
     case 'eng':SET.eng=b.dataset.e;saveSet();settingsView();break;
@@ -4350,7 +4363,7 @@ function gaInit(){
     if(!GA_ID||window.__gaOn)return;window.__gaOn=1;
     window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments);};
     let cid='';try{cid=localStorage.getItem('se-aid')||'';if(!cid){cid=(Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)+Date.now().toString(36)).slice(0,24);localStorage.setItem('se-aid',cid);}}catch(e){}
-    gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied'});
+    gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});
     gtag('js',new Date());
     const cfg={client_storage:'none',allow_google_signals:false,allow_ad_personalization_signals:false,send_page_view:false,page_location:location.origin+location.pathname,page_referrer:''};
     if(cid)cfg.client_id=cid;
