@@ -751,6 +751,14 @@ html,body{background:#fff!important}#nav,.no-print,#pfab,.toast{display:none!imp
 .lvpick-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .lvpick-h b{font:700 15px var(--display)}
 .lvpick-h small{font:500 13px var(--body);color:var(--mute)}
+.lvpick:not(.open){padding:8px 12px;gap:0}
+.lvpick-h{align-items:center}
+.lvchg{border:1px solid var(--line2);background:var(--paper);color:var(--accent);border-radius:999px;min-height:32px;padding:0 14px;font:700 13px var(--body);cursor:pointer;flex:none}
+.lvchg:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.qdone{display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 14px;min-height:44px;text-align:left;color:var(--ink);font:600 14px var(--body)}
+.qdone svg{width:20px;height:20px;flex:none;fill:none;stroke:#13a35f;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.qdone span{flex:1}
+.qdone small{font:600 12px var(--body);color:var(--accent)}
 .sgs{display:grid;grid-template-columns:1.35fr repeat(5,1fr);gap:4px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:4px}
 .sg{border:0;background:none;border-radius:10px;min-height:42px;font:700 14px var(--body);color:var(--mute);transition:background .12s,color .12s}
 .sg:hover{color:var(--ink)}
@@ -1510,7 +1518,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.13.7';const APP_BUILD='8 грудня 2026';
+const APP_VERSION='3.13.8';const APP_BUILD='8 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:24};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||24);}
@@ -3128,6 +3136,11 @@ function catView(){
   </div>`;
   window.scrollTo(0,0);
 }
+function lvPickHTML(auto){
+  const open=!!ui.lvOpen;
+  return `<div class="lvpick${open?' open':''}"><div class="lvpick-h"><span><b>Рівень занять</b> <small>${SET.lv?'вибрано вручну: '+esc(SET.lv):'авто · зараз '+esc(auto)}</small></span><button class="lvchg" data-act="lvopen" aria-expanded="${open}">${open?'Згорнути':'Змінити'}</button></div>
+    ${open?`<div class="sgs" role="group" aria-label="Оберіть рівень занять"><button class="sg" data-act="setlv" data-l="auto" aria-pressed="${!SET.lv}">Авто</button>${LV.map(l=>`<button class="sg" data-act="setlv" data-l="${l.id}" aria-pressed="${SET.lv===l.id}">${l.id}</button>`).join('')}</div>`:''}</div>`;
+}
 function home(){
   view='home';R=null;runClear();speechCancel();flushPending();
   const ci=focusIdx(),cur=LV[ci],cp=lvPct(cur.id),ov=overall(),auto=LV[curLevel()].id;
@@ -3174,7 +3187,8 @@ function home(){
     </header>
     <section class="sec cta"><div class="missions">${cta}</div>
       <div class="qrow one">
-        <button class="qa${nd?' due':''}" data-act="mode" data-m="due">${mico('due')}<b>Повторити слова</b><small>${nd?nd+' '+pl(nd,'слово','слова','слів')+' на сьогодні':'усе повторено на сьогодні'}</small>${nd?`<i class="qbadge" aria-hidden="true">${nd>99?'99+':nd}</i>`:''}</button>
+        ${nd?'':`<button class="qdone" data-act="mode" data-m="due" aria-label="Повторити слова: усе повторено на сьогодні"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Усе повторено на сьогодні</span><small>Повторити слова</small></button>`}
+        ${nd?`<button class="qa due" data-act="mode" data-m="due">${mico('due')}<b>Повторити слова</b><small>${nd?nd+' '+pl(nd,'слово','слова','слів')+' на сьогодні':'усе повторено на сьогодні'}</small><i class="qbadge" aria-hidden="true">${nd>99?'99+':nd}</i></button>`:''}
       </div>
     </section>
     <section class="sec lvsec">
@@ -3182,8 +3196,7 @@ function home(){
         <div class="lvnow"><div class="lvnow-h"><b>${esc(cur.id)} · ${esc(cur.name)}</b><span class="mute">${esc(cur.ua)}</span></div>
           <span class="meter${cp>=80?' teal':''}" role="progressbar" aria-valuenow="${cp}" aria-valuemin="0" aria-valuemax="100" aria-label="Прогрес рівня ${cur.id}"><i style="width:${cp}%"></i></span>
           <small class="mute">${cp}% · граматика ${Math.round(gPct(cur.id))}% · лексика ${Math.round(vPct(cur.id))}%${fin?` · тест ${fin.best}%${fin.pass?' ✓':''}`:''}</small></div>
-        <div class="lvpick"><div class="lvpick-h"><b>Рівень занять</b><small>${SET.lv?'вибрано вручну':'авто · зараз '+esc(auto)}</small></div>
-          <div class="sgs" role="group" aria-label="Оберіть рівень занять"><button class="sg" data-act="setlv" data-l="auto" aria-pressed="${!SET.lv}">Авто</button>${LV.map(l=>`<button class="sg" data-act="setlv" data-l="${l.id}" aria-pressed="${SET.lv===l.id}">${l.id}</button>`).join('')}</div></div>
+        ${lvPickHTML(auto)}
       </div>
     </section>
     ${achStrip()}
@@ -3901,6 +3914,9 @@ function settingsView(){
     <section class="sec"><h2>Вібрація</h2><div class="panel">
       <div class="chips"><button class="chip" data-act="vib" data-v="1" aria-pressed="${!SET.novib}">Увімкнена</button><button class="chip" data-act="vib" data-v="0" aria-pressed="${!!SET.novib}">Вимкнена</button></div>
       <p class="note">Коротка вібрація на правильну й хибну відповідь, на серію з 3, 5 і 10 правильних, на нову ачівку та на завершення рівня.${canVib()?"":(isIOS?" На iPhone це легкий тактильний відгук (потрібен iOS 17.4 або новіший і ввімкнені «Звуки та тактильні сигнали» в Налаштуваннях iPhone; режим «Заощадження енергії» може її вимкнути). Старіші версії iOS вібрацію сайтам не дають.":" Цей пристрій або браузер вібрацію не підтримує, тому перемикач тут нічого не змінить.")}</p></div></section>
+    <section class="sec"><h2>Рівень занять</h2><div class="panel">
+      <p class="note" style="margin:0 0 8px">${SET.lv?'Заняття йдуть на рівні '+esc(SET.lv)+', вибраному вручну.':'Режим «Авто»: рівень підбирається за вашим прогресом, зараз '+esc(LV[curLevel()].id)+'.'}</p>
+      <div class="sgs" role="group" aria-label="Оберіть рівень занять"><button class="sg" data-act="setlv" data-l="auto" aria-pressed="${!SET.lv}">Авто</button>${LV.map(l=>`<button class="sg" data-act="setlv" data-l="${l.id}" aria-pressed="${SET.lv===l.id}">${l.id}</button>`).join('')}</div></div></section>
     <section class="sec"><h2>Інтенсивність навчання</h2><div class="panel">
       <div class="chips">${[[12,'Легка · 12'],[24,'Звичайна · 24'],[40,'Інтенсивна · 40'],[60,'Марафон · 60']].map(r=>`<button class="chip" data-act="goalset" data-v="${r[0]}" aria-pressed="${GOAL===r[0]}">${r[1]}</button>`).join('')}</div>
       <h3>Своя кількість</h3>
@@ -4097,9 +4113,10 @@ function zoomClose(){
     case 'mode':startRound(b.dataset.m,{level:b.dataset.l});break;
     case 'diag':startRound('diag',{level:b.dataset.l,short:b.dataset.s==='1'});break;
     case 'final':startRound('final',{level:b.dataset.l});break;
+    case 'lvopen':{ui.lvOpen=!ui.lvOpen;if(view==='set')settingsView();else home();break;}
     case 'setlv':{
       if(b.dataset.l==='auto')SET.lv='';else SET.lv=b.dataset.l;
-      saveSet();home();toastMsg(SET.lv?'Заняття на рівні '+SET.lv:'Рівень підбирається автоматично');break;
+      saveSet();ui.lvOpen=false;if(view==='set')settingsView();else home();toastMsg(SET.lv?'Заняття на рівні '+SET.lv:'Рівень підбирається автоматично');break;
     }
     case 'cmode':{const v=b.dataset.v==='1';typeof track==='function'&&track('mode_selected',{chosen:v?'geodesy':'general'});SET.modeSet=true;SET.geo=v;saveSet();
       if(v!==GEO){try{location.reload();}catch(e){welcomeView();}}else welcomeView();break;}
