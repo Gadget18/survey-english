@@ -106,6 +106,11 @@ h2.t{font:800 30px/1.1 var(--display);letter-spacing:-.025em;text-wrap:balance}
 .sync.ok i{background:var(--good)}
 .sync.work i,.sync.connecting i{background:var(--yellow);box-shadow:0 0 0 2px var(--line2)}
 .sync.slow i,.sync.ro i{background:var(--bad)}
+.syncbox:has(.sync.local),.syncbox:has(.sync.ro){display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fff6d6;border:1px solid #f2d36b;border-radius:14px;padding:10px 12px;color:#4a3b00}
+.syncbox:has(.sync.local) .sync,.syncbox:has(.sync.ro) .sync{color:#4a3b00;font-weight:600}
+.syncbox:has(.sync.local) .sync i{background:#e0a800}
+.syncbtn{border:0;border-radius:999px;background:var(--ink);color:#fff;min-height:36px;padding:0 16px;font:700 13px var(--body);cursor:pointer}
+.syncbox:not(:has(.sync.local)):not(:has(.sync.ro)) .syncbtn{display:none}
 
 .sec{display:flex;flex-direction:column;gap:10px}
 .sec h2{font:700 19px/1.2 var(--display);letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
@@ -540,7 +545,7 @@ html,body{background:#fff!important}#nav,.no-print,#pfab,.toast{display:none!imp
 :root[data-theme="dark"] .mi-cap,:root[data-theme="dark"] .mi-book,:root[data-theme="dark"] .mi-chat,:root[data-theme="dark"] .mi-pen,:root[data-theme="dark"] .mi-mic{color:#8ea6ff}
 :root[data-theme="dark"] .mi-clock,:root[data-theme="dark"] .mi-cal,:root[data-theme="dark"] .mi-bars,:root[data-theme="dark"] .mi-swap,:root[data-theme="dark"] .mi-globe{color:#5fdc9a}
 .hero svg{overflow:visible}
-@media (max-width:520px){.hero svg .pn{font-size:25px}}
+@media (max-width:520px){.hero svg .pn{font-size:25px}.hero svg .pa{font-size:20px}}
 @media (prefers-reduced-motion:reduce){.opt.ok,.opt.no,.fb{animation:none}}
 
 /* design v32: mode colours, streak, word cards */
@@ -643,6 +648,9 @@ html,body{background:#fff!important}#nav,.no-print,#pfab,.toast{display:none!imp
 .lvn.cur .lvn-code{outline:3px solid var(--blue);outline-offset:3px}
 .lvn-ck{position:absolute;right:-6px;top:-6px;width:20px;height:20px;border-radius:50%;background:var(--good);color:#fff;font:800 12px/20px var(--body);font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--card)}
 .lvn-p{font:700 13px var(--body);margin-top:5px;font-variant-numeric:tabular-nums}
+.lvn.far .lvn-code{opacity:.45;filter:saturate(.6)}
+.lvn.far .lvn-p{visibility:hidden}
+.lvn.far .lvn-a{opacity:.7}
 .lvn-a{font:500 11px var(--body);color:var(--mute);white-space:nowrap}
 .lvnow{display:flex;flex-direction:column;gap:6px;padding:2px 2px 0}
 .lvnow-h{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
@@ -676,7 +684,7 @@ html,body{background:#fff!important}#nav,.no-print,#pfab,.toast{display:none!imp
 
 /* v37: hero with compact mountain, CTA card, tighter rhythm */
 .hero.compact{padding:20px 20px 18px;gap:14px}
-.profile.mini{gap:6px;padding:10px 12px 12px;background:rgba(255,255,255,.1);border-radius:18px}
+.profile.mini{gap:8px;padding:0;background:none;border-radius:0}
 .profile.mini svg.prof{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}
 .profile.mini .rank{font-size:13px;align-items:baseline}
 .profile.mini .rank strong{font-size:14px}
@@ -696,12 +704,13 @@ html,body{background:#fff!important}#nav,.no-print,#pfab,.toast{display:none!imp
 .profile.mini .meter{height:6px;background:rgba(255,255,255,.22)}
 .profile.mini .meter i{background:var(--yellow)}
 .profile.mini .how summary{font-size:12px}
-.ctacard{cursor:pointer;gap:10px;padding:18px 18px 14px}
+.ctacard{cursor:pointer;gap:8px;padding:14px 16px 12px}
 .ctamain{all:unset;display:flex;flex-direction:column;gap:3px;cursor:pointer;text-align:left}
 .ctamain:focus-visible{outline:3px solid var(--blue);outline-offset:4px;border-radius:8px}
-.ctamain .mname{font:700 22px/1.2 var(--display);letter-spacing:-.01em}
+.ctamain .mname{font:700 19px/1.25 var(--display);letter-spacing:-.01em}
 .ctafoot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .ctafoot .mmeta{margin:0;padding:0;color:rgba(15,26,60,.82)}
+.ctacard .ctaall{background:none!important;box-shadow:none!important;border:0!important;padding:4px 0!important;min-height:0!important;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .ctaall{display:inline-flex;align-items:center;gap:4px;background:rgba(15,26,60,.12);border:0;border-radius:999px;padding:7px 12px 7px 14px;font:700 13px var(--body);color:var(--on-yellow);min-height:34px}
 .ctaall svg{width:13px;height:13px}
 .ctaall:hover{background:rgba(15,26,60,.2)}
@@ -756,12 +765,13 @@ html,body{background:#fff!important}#nav,.no-print,#pfab,.toast{display:none!imp
 .lvpick-h small{font:500 13px var(--body);color:var(--mute)}
 .lvpick:not(.open){padding:8px 12px;gap:0}
 .lvpick-h{align-items:center}
-.lvchg{border:1px solid var(--line2);background:var(--paper);color:var(--accent);border-radius:999px;min-height:32px;padding:0 14px;font:700 13px var(--body);cursor:pointer;flex:none}
+.lvchg{border:1px solid var(--line2);background:var(--paper);color:var(--blue);border-radius:999px;min-height:32px;padding:0 14px;font:700 13px var(--body);cursor:pointer;flex:none}
 .lvchg:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .qdone{display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 14px;min-height:44px;text-align:left;color:var(--ink);font:600 14px var(--body)}
 .qdone svg{width:20px;height:20px;flex:none;fill:none;stroke:#13a35f;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .qdone span{flex:1}
-.qdone small{font:600 12px var(--body);color:var(--accent)}
+.qdone small{font:600 12px var(--body);color:var(--blue);white-space:nowrap}
+.qdone span{white-space:nowrap}
 .sgs{display:grid;grid-template-columns:1.35fr repeat(5,1fr);gap:4px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:4px}
 .sg{border:0;background:none;border-radius:10px;min-height:42px;font:700 14px var(--body);color:var(--mute);transition:background .12s,color .12s}
 .sg:hover{color:var(--ink)}
@@ -1191,6 +1201,7 @@ function setSy(st){
   SY.st=st;
   document.querySelectorAll('.sync').forEach(el=>{el.className='sync '+st;const s=el.querySelector('span');if(s)s.textContent=SY_TXT[st];});
 }
+const syncHomeHTML=()=>`<div class="syncbox">${syncHTML()}${window.PWA?'<button class="syncbtn" data-act="pwa-in">Увійти й синхронізувати</button>':''}</div>`;
 const syncHTML=()=>`<div class="sync ${SY.st}" role="status"><i></i><span>${SY_TXT[SY.st]}</span></div>`;
 function queueSync(){
   if(!SY.ref||SY.ro)return;
@@ -1525,7 +1536,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.13.12';const APP_BUILD='8 грудня 2026';
+const APP_VERSION='3.14.0';const APP_BUILD='8 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:24};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||24);}
@@ -3054,10 +3065,10 @@ function profileSVG(){
   const marks=ys.map((y,i)=>{
     const x=xs(i),on=i===0||lvPct(LV[i-1].id)>=80;
     return `<path d="M${x-9} ${y+3}L${x+9} ${y+3}L${x} ${y-13}Z" fill="${on?'var(--yellow)':'var(--hero)'}" stroke="${on?'var(--yellow)':'#fff'}" stroke-width="2"/>
-      <text x="${x}" y="${y-21}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="21" font-weight="600" fill="#fff" class="pn">${names[i]}</text>
-      ${i>0?(()=>{const t=dMf(alts[i],50).replace(/\u00A0/g,' '),w=Math.round(t.length*11.4+18);return `<rect x="${(x-w/2).toFixed(1)}" y="${y+10}" width="${w}" height="25" rx="12.5" fill="#0b1650" fill-opacity=".38"/><text x="${x}" y="${y+28}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="18" font-weight="500" fill="#fff" class="pa">${t}</text>`;})():''}`;
+      <text x="${x}" y="${y-21}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="25" font-weight="600" fill="#fff" class="pn">${names[i]}</text>
+      ${i>0?(()=>{const t=dMf(alts[i],50).replace(/\u00A0/g,' '),w=Math.round(t.length*12+18);return `<rect x="${(x-w/2).toFixed(1)}" y="${y+10}" width="${w}" height="30" rx="15" fill="#0b1650" fill-opacity=".42"/><text x="${x}" y="${y+32}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="20" font-weight="500" fill="#fff" class="pa">${t}</text>`;})():''}`;
   }).join('');
-  return `<svg class="prof" viewBox="0 0 ${W} 148" role="img" aria-label="Профіль курсу: загальний прогрес ${overall()}%">
+  return `<svg class="prof" viewBox="0 -10 ${W} 168" role="img" aria-label="Профіль курсу: загальний прогрес ${overall()}%">
     <path d="${terr}" fill="#fff" opacity=".16"/>
     <polyline points="${trail}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-dasharray="6 6"/>
     <polyline points="${done}" fill="none" stroke="var(--yellow)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -3156,7 +3167,7 @@ function home(){
   const due=dueList(allItems()).filter(inFocus),nd=due.length,nh=due.filter(trouble).length;
   const nx=nextStep(),ns=nx&&nx.s,pp=ns?pathPos(ns.lv):null;
   const cta=ns
-    ?`<div class="mission feature ctacard" data-act="path"><button class="ctamain" data-act="path"><span class="mname">${esc(PTAG[ns.k]||'')}: ${esc(ns.head)}</span><span class="mdesc">${nx.gap?'Mind the gap: тут була прогалина. ':''}${esc(stepDesc(ns,false))}</span></button><div class="ctafoot"><span class="mmeta">Продовжити курс · крок ${pp.done+1} з ${pp.total} · рівень ${ns.lv}</span><button class="ctaall" data-act="pathview" aria-label="Відкрити весь маршрут курсу">Весь маршрут<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>`
+    ?`<div class="mission feature ctacard" data-act="path"><button class="ctamain" data-act="path"><span class="mname">${esc(PTAG[ns.k]||'')}: ${esc(ns.head)}</span>${nx.gap?'<span class="mdesc">Mind the gap: тут була прогалина.</span>':''}</button><div class="ctafoot"><span class="mmeta">Крок ${pp.done+1} з ${pp.total} · рівень ${ns.lv}</span><button class="ctaall" data-act="pathview" aria-label="Відкрити весь маршрут курсу">Весь маршрут<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>`
     :`<button class="mission feature" data-act="pathview"><span class="mname">Курс пройдено</span><span class="mdesc">Усі рівні від A1 до C1 завершено. Повторюйте слабкі місця й слова.</span><span class="mmeta">Відкрити маршрут</span></button>`;
   const lvcards=LV.map((l,i)=>{
     const p=lvPct(l.id);
@@ -3169,8 +3180,8 @@ function home(){
   const wide=(()=>{try{return matchMedia('(min-width:960px)').matches;}catch(e){return false;}})();
   const ring=(v,max)=>{const r=26,c=2*Math.PI*r,f=Math.min(1,max?v/max:0);return `<svg class="ring" viewBox="0 0 64 64" role="img" aria-label="Сьогодні ${v} з ${max} завдань"><circle cx="32" cy="32" r="${r}" fill="none" stroke="rgba(255,255,255,.24)" stroke-width="7"/>${f>0?`<circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--yellow)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(c*f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 32 32)"/>`:''}<text x="32" y="38" text-anchor="middle" font-family="Onest,sans-serif" font-size="18" font-weight="800" fill="#fff">${v}</text></svg>`;};
   const strip=LV.map((l,i)=>{
-    const p=lvPct(l.id),done=p>=80,isc=i===ci;
-    return `<button class="lvn l-${l.id}${isc?' cur':''}${done?' done':''}" data-act="lv" data-l="${l.id}" aria-label="Рівень ${l.id}: ${p}%${done?', пройдено':isc?', зараз':''}"><span class="lvn-code">${l.id}${done?'<i class="lvn-ck" aria-hidden="true">✓</i>':''}</span><span class="lvn-p">${p}%</span><span class="lvn-a">${dMf(ALT()[i],50)}</span></button>`;
+    const p=lvPct(l.id),done=p>=80,isc=i===ci,nxt=i===ci+1;
+    return `<button class="lvn l-${l.id}${isc?' cur':''}${done?' done':''}${(!isc&&!done&&!nxt)?' far':''}" data-act="lv" data-l="${l.id}" aria-label="Рівень ${l.id}: ${p}%${done?', пройдено':isc?', зараз':''}"><span class="lvn-code">${l.id}${done?'<i class="lvn-ck" aria-hidden="true">✓</i>':''}</span><span class="lvn-p">${p}%</span><span class="lvn-a">${dMf(ALT()[i],50)}</span></button>`;
   }).join('');
   const fin=(S.fin||{})[cur.id];
   const grp=(id,title,open,inner,list)=>`<details class="grp" data-g="${id}"${open?' open':''}><summary><span class="gh sh">${esc(title)}</span><span class="gc" aria-hidden="true"></span></summary>${list?`<div class="trows">${inner}</div>`:`<div class="missions tiles">${inner}</div>`}</details>`;
@@ -3194,7 +3205,7 @@ function home(){
     </header>
     <section class="sec cta"><div class="missions">${cta}</div>
       <div class="qrow one">
-        ${nd?'':`<button class="qdone" data-act="mode" data-m="due" aria-label="Повторити слова: усе повторено на сьогодні"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Усе повторено на сьогодні</span><small>Повторити слова</small></button>`}
+        ${nd?'':`<button class="qdone" data-act="mode" data-m="due" aria-label="Повторити слова: усе повторено на сьогодні"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Усе повторено</span><small>Повторити слова</small></button>`}
         ${nd?`<button class="qa due" data-act="mode" data-m="due">${mico('due')}<b>Повторити слова</b><small>${nd?nd+' '+pl(nd,'слово','слова','слів')+' на сьогодні':'усе повторено на сьогодні'}</small><i class="qbadge" aria-hidden="true">${nd>99?'99+':nd}</i></button>`:''}
       </div>
     </section>
@@ -3209,7 +3220,7 @@ function home(){
     ${achStrip()}
     </div>
     <div class="hf">
-    ${syncHTML()}
+    ${syncHomeHTML()}
     </div>
   </div>`;
   window.scrollTo(0,0);
