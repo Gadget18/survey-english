@@ -106,6 +106,15 @@ h2.t{font:800 30px/1.1 var(--display);letter-spacing:-.025em;text-wrap:balance}
 .sync.ok i{background:var(--good)}
 .sync.work i,.sync.connecting i{background:var(--yellow);box-shadow:0 0 0 2px var(--line2)}
 .sync.slow i,.sync.ro i{background:var(--bad)}
+.sec.skgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.skc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.skc.wide{grid-column:1/-1}
+.skc small{font:600 13px/1.25 var(--body);color:var(--mute)}
+.skc b{font:800 26px/1.1 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.skc b span{font:600 14px var(--body);color:var(--mute);letter-spacing:0}
+.skc em{font:500 12px/1.35 var(--body);color:var(--mute);font-style:normal}
+.skc em:empty{display:none}
+.skc .alltime{color:var(--mute);opacity:.9}
 .syncbox:has(.sync.local),.syncbox:has(.sync.ro){display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fff6d6;border:1px solid #f2d36b;border-radius:14px;padding:10px 12px;color:#4a3b00}
 .syncbox:has(.sync.local) .sync,.syncbox:has(.sync.ro) .sync{color:#4a3b00;font-weight:600}
 .syncbox:has(.sync.local) .sync i{background:#e0a800}
@@ -1536,7 +1545,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.14.0';const APP_BUILD='8 грудня 2026';
+const APP_VERSION='3.14.1';const APP_BUILD='8 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:24};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||24);}
@@ -3748,6 +3757,11 @@ function statsView(){
   view='stats';speechCancel();
   const acc=S.ans?Math.round(100*S.ok/S.ans):0;
   const dayCount=Object.keys(S.days).length;
+  const wk=(from,to)=>{let a=0,c=0;for(let i=from;i<to;i++){const d=S.days[dkey(new Date(Date.now()-i*864e5))];if(d){a+=d[0];c+=d[1];}}return {a,c,p:a?Math.round(100*c/a):null};};
+  const w7=wk(0,7),w7p=wk(7,14);
+  const trend=w7.p==null?'':(w7p.a>=10&&w7.a>=10?(w7.p>w7p.p?`↑ на ${w7.p-w7p.p} п.п. проти попередніх 7 днів`:w7.p<w7p.p?`↓ на ${w7p.p-w7.p} п.п. проти попередніх 7 днів`:'так само, як у попередні 7 днів'):'');
+  const items=allItems(),kw=items.filter(x=>(S.box[x.id]||0)>=3).length,kt=UNITS.filter(u=>stars(u)>=2).length;
+  const kcard=(lab,val,of,pct,sub)=>`<div class="skc"><small>${lab}</small><b>${val}${of?`<span> з ${of}</span>`:''}</b>${pct==null?'':`<span class="meter teal" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${lab}"><i style="width:${pct}%"></i></span>`}${sub?`<em>${sub}</em>`:''}</div>`;
   const wu=weakUnits(),ww=weakWords();
   const started=UNITS.filter(u=>S.ut[u.id]&&S.ut[u.id].a>0);
   const rank=started.slice().sort((a,b)=>uAcc(a)-uAcc(b));
@@ -3769,8 +3783,10 @@ function statsView(){
   if(!rec.length)rec.push(S.ans<30?'Даних ще мало. Виконайте кілька раундів, і тут з’являться слабкі місця.':'Явних слабких місць немає. Продовжуйте за планом або пройдіть перевірку рівня.');
   app.innerHTML=`<div class="wrap">
     ${progTabs('stats')}
-    <header class="hero"><div class="eyebrow">Статистика й аналітика</div><h2 class="t">Точність ${acc}%</h2>
+    <header class="hero"><div class="eyebrow">Статистика й аналітика</div><h2 class="t">Курс пройдено на ${overall()}%</h2>
       <p class="lead">${S.ans} відповідей · ${dayCount} днів у грі · найкраща серія ${Math.max(S.best||0,streakNow())} · ${fmtM(dM(S.xp))} висоти</p></header>
+    <section class="sec skgrid">${kcard('Засвоєно слів і фраз',kw,items.length,items.length?Math.round(100*kw/items.length):0,'вже не потребують частих повторень')}${kcard('Засвоєно тем',kt,UNITS.length,UNITS.length?Math.round(100*kt/UNITS.length):0,'від двох зірок і більше')}
+      <div class="skc wide"><small>Точність за 7 днів</small><b>${w7.p==null?'—':w7.p+'%'}<span> · ${w7.a} ${pl(w7.a,'відповідь','відповіді','відповідей')}</span></b>${trend?`<em>${trend}</em>`:`<em>${w7.a<10?'ще мало даних за тиждень':''}</em>`}<em class="alltime">За весь час: ${acc}% з ${S.ans} відповідей</em></div></section>
     <section class="sec"><h2>Що повторити</h2><div class="panel">${rec.map(r=>`<p>${r}</p>`).join('')}
       <div class="row"><button class="btn primary" data-act="mode" data-m="weak"${wu.length||ww.length?'':' disabled'}>Повторити слабке</button></div></div></section>
     <section class="sec"><h2>Активність за 14 днів</h2><div class="panel">${daysChart()}
