@@ -1551,7 +1551,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.15.1';const APP_BUILD='8 грудня 2026';
+const APP_VERSION='3.15.2';const APP_BUILD='8 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:24};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||24);}
@@ -2318,7 +2318,7 @@ function renderQ(){
       body+=`<div class="row">${sayBtn(q.speak,'Слухати')}${sayBtn(q.speak,'Повільно',true)}</div>`;
       if(!canTalk())body+=`<p class="note">У цьому браузері немає озвучення. Спробуйте Chrome або Safari.</p>`;
     }
-    if(q.sentence&&q.kind==='choice')body+=`<p class="sent">${blankHTML(q.sentence)}</p>${q.gapHint?(()=>{const on=!!(R&&((R.gapOn&&R.gapOn[R.i])||R.answered));return `<div class="trw gaph"><button type="button" class="trbtn" data-act="gaphint" aria-expanded="${on}">${on?'Сховати підказку':'Підказка: яке слово шукаємо'}</button><p class="hint" ${on?'':'hidden'}>Шукаємо слово: <b>${esc(q.gapHint)}</b></p></div>`;})():''}${trBlock(q.sub)}`;
+    if(q.sentence&&q.kind==='choice')body+=`<p class="sent">${blankHTML(q.sentence)}</p>${q.gapHint?(()=>{const on=!!(R&&(R.answered||!R.gapOn||R.gapOn[R.i]===undefined||R.gapOn[R.i]));return `<div class="trw gaph"><button type="button" class="trbtn" data-act="gaphint" aria-expanded="${on}">${on?'Сховати підказку':'Підказка: яке слово шукаємо'}</button><p class="hint" ${on?'':'hidden'}>Шукаємо слово: <b>${esc(q.gapHint)}</b></p></div>`;})():''}${trBlock(q.sub)}`;
     if(q.kind==='dict'){
       body+=`<p class="hint">Прослухайте речення й запишіть його. Регістр не враховуємо. Пропущена кома чи крапка не знижує оцінку, але гра покаже це як одруківку.</p>
         ${canTalk()?'':'<p class="note">У цьому браузері немає озвучення, тож диктант тут недоступний. Спробуйте Chrome або Safari.</p>'}
