@@ -1450,7 +1450,6 @@ const ACH=ACH_ALL.filter(a=>GEO?!GEN_ACH.has(a.id):!GEO_ACH.has(a.id));
 let toastTimer=null;
 function toast(list){
   const el=$('#toast');if(!el)return;
-  vib([30,40,30]);
   el.innerHTML=list.map(a=>`<div><b>Нова ачівка</b><div>${esc(a.n)}</div></div>`).join('');
   el.classList.add('show');
   clearTimeout(toastTimer);
@@ -1545,33 +1544,11 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.14.1';const APP_BUILD='8 грудня 2026';
+const APP_VERSION='3.14.2';const APP_BUILD='8 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:24};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||24);}
 function saveSet(){try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}
-const canVib=()=>{try{return typeof navigator.vibrate==='function';}catch(e){return false;}};
-const isIOS=(()=>{try{return /iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);}catch(e){return false;}})();
-function iosTap(){
-  try{
-    const l=document.createElement('label');l.setAttribute('aria-hidden','true');
-    l.style.cssText='position:fixed;left:0;top:0;width:24px;height:24px;opacity:.01;pointer-events:none;overflow:hidden;z-index:-1';
-    const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;
-    l.appendChild(i);document.body.appendChild(l);
-    l.click();
-    setTimeout(()=>{try{l.remove();}catch(e){}},700);
-  }catch(e){}
-}
-function vib(p){
-  if(SET.novib)return;
-  try{
-    if(canVib()){navigator.vibrate(p);return;}
-    if(isIOS){
-      const a=Array.isArray(p)?p:[p];let t=0,n=0;
-      for(let k=0;k<a.length&&n<5;k+=2){const at=t;n++;if(at===0)iosTap();else setTimeout(iosTap,Math.min(at,420));t+=a[k]+(a[k+1]||0);}
-    }
-  }catch(e){}
-}
 /* every screen gets one level-one heading for screen readers, named after its first visible title */
 try{const ap=document.getElementById('app');if(ap)new MutationObserver(()=>{
   if(ap.querySelector('h1'))return;
@@ -2573,7 +2550,6 @@ function finish(ok,q,extra){
   const sg=$('#segs');if(sg)sg.innerHTML=segs();
   const cb=$('#combo');if(cb){cb.innerHTML=comboTxt();cb.classList.toggle('hot',R.combo>=3);if(R.combo===3||R.combo===5||R.combo===10||(R.combo>10&&R.combo%10===0)){cb.classList.remove('pulse');void cb.offsetWidth;cb.classList.add('pulse');}}
   if(ok)gainPop(gain);
-  if(ok){vib((R.combo===3||R.combo===5||R.combo===10||(R.combo>10&&R.combo%10===0))?[20,40,20,40,70]:14);}else vib([45,55,45]);
   $('#fb').innerHTML=fbHTML(ok,q,gain,extra);
   const nx=$('#next');if(nx)nx.focus({preventScroll:true});
   if(q.picQ){
@@ -2742,7 +2718,6 @@ function celHTML(id,why){
 let celPrev=null;
 function showCel(id){
   const el=$('#cel');if(!el)return;
-  vib([60,60,60,60,140]);
   celPrev=document.activeElement;
   el.innerHTML=celHTML(id);el.hidden=false;
   const b=el.querySelector('.btn.primary')||el.querySelector('[data-cel="close"]');if(b)b.focus();
@@ -3945,9 +3920,6 @@ function settingsView(){
     <section class="sec"><h2>Анімація</h2><div class="panel">
       <div class="chips"><button class="chip" data-act="anim" data-v="1" aria-pressed="${!SET.noanim}">Увімкнена</button><button class="chip" data-act="anim" data-v="0" aria-pressed="${!!SET.noanim}">Вимкнена</button></div>
       <p class="note">Вимкнена анімація прибирає переверт карток, «+10 м», тремтіння хибної відповіді, конфеті й плавні переходи. Якщо вона вимкнена в налаштуваннях пристрою, гра теж її не показує.</p></div></section>
-    <section class="sec"><h2>Вібрація</h2><div class="panel">
-      <div class="chips"><button class="chip" data-act="vib" data-v="1" aria-pressed="${!SET.novib}">Увімкнена</button><button class="chip" data-act="vib" data-v="0" aria-pressed="${!!SET.novib}">Вимкнена</button></div>
-      <p class="note">Коротка вібрація на правильну й хибну відповідь, на серію з 3, 5 і 10 правильних, на нову ачівку та на завершення рівня.${canVib()?"":(isIOS?" На iPhone це легкий тактильний відгук (потрібен iOS 17.4 або новіший і ввімкнені «Звуки та тактильні сигнали» в Налаштуваннях iPhone; режим «Заощадження енергії» може її вимкнути). Старіші версії iOS вібрацію сайтам не дають.":" Цей пристрій або браузер вібрацію не підтримує, тому перемикач тут нічого не змінить.")}</p></div></section>
     <section class="sec"><h2>Рівень занять</h2><div class="panel">
       <p class="note" style="margin:0 0 8px">${SET.lv?'Заняття йдуть на рівні '+esc(SET.lv)+', вибраному вручну.':'Режим «Авто»: рівень підбирається за вашим прогресом, зараз '+esc(LV[curLevel()].id)+'.'}</p>
       <div class="sgs" role="group" aria-label="Оберіть рівень занять"><button class="sg" data-act="setlv" data-l="auto" aria-pressed="${!SET.lv}">Авто</button>${LV.map(l=>`<button class="sg" data-act="setlv" data-l="${l.id}" aria-pressed="${SET.lv===l.id}">${l.id}</button>`).join('')}</div></div></section>
@@ -4229,7 +4201,6 @@ function zoomClose(){
     case 'cv':SET.cv=b.dataset.v;saveSet();settingsView();say(SAMPLE);break;
     case 'rate':SET.rate=+b.dataset.r;saveSet();try{if(T&&T.setRate)T.setRate(SET.rate);}catch(e){}settingsView();say(SAMPLE);break;
     case 'rep':openRep(b.dataset.t||'');break;
-    case 'vib':SET.novib=b.dataset.v==='0';saveSet();settingsView();if(!SET.novib)vib([30,40,30]);break;
     case 'theme':SET.theme=b.dataset.v||'';saveSet();applyTheme();settingsView();break;
     case 'geo':{const v=b.dataset.v==='1';if(v===GEO)break;SET.geo=v;saveSet();saveLocal();try{location.reload();}catch(e){settingsView();}break;}
     case 'fs':SET.fs=+b.dataset.v||0;saveSet();applyFs();settingsView();break;
