@@ -1551,7 +1551,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.15.4';const APP_BUILD='8 грудня 2026';
+const APP_VERSION='3.15.5';const APP_BUILD='9 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:24};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||24);}
@@ -2300,7 +2300,8 @@ function renderQ(){
       body+=g.includes('___')?`<p class="sent g">${tapify(esc(g)).replace(/___/g,slots)}</p>`:tf?`<p class="sent g">${tapify(esc(tf[1]))}<span class="bq">${tapify(esc(tf[2]))}</span></p>`:`<p class="sent g">${tapify(esc(g))}</p>`;
       if(q.kind==='type'&&q.wc){
         const a=q.wc[0],b=q.wc[q.wc.length-1],nm=['','одне слово','два слова','три слова','чотири слова'];
-        body+=`<p class="hint wcount">${a===b?'Треба вписати: '+(nm[a]||a+' слів')+'.':'Треба вписати: від '+a+' до '+b+' слів. Скорочена форма (на кшталт don\u2019t) рахується за одне слово.'}</p>`;
+        const oneLetter=/^Spell the word/i.test(g)&&q.answers&&q.answers.every(x=>/^[A-Za-z]$/.test(x.trim()));
+        body+=`<p class="hint wcount">${oneLetter?'Треба вписати: одну літеру.':a===b?'Треба вписати: '+(nm[a]||a+' слів')+'.':'Треба вписати: від '+a+' до '+b+' слів. Скорочена форма (на кшталт don\u2019t) рахується за одне слово.'}</p>`;
       }
       body+=trBlock(q.tr);
       if(q.kind==='type')body+=`<input class="field" id="ans" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" lang="en" placeholder="Ваша відповідь" aria-label="Ваша відповідь англійською">
