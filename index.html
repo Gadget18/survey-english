@@ -312,6 +312,12 @@ html,body{background:#fff!important}#nav,.no-print,#pfab,.toast{display:none!imp
 .seg.bad{background:var(--bad)}
 .seg.warn{background:var(--yellow)}
 .seg.cur{background:var(--blue)}
+.sent .bq{display:block;margin-top:8px}
+.sndb{min-width:40px;min-height:40px;padding:0;display:inline-grid;place-items:center;border-radius:50%;flex:none}
+.sndb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sndb[aria-pressed="false"]{opacity:.6}
+.volrow{display:flex;align-items:center;gap:12px;margin-top:12px;font:600 14px var(--body)}
+.volrow input{flex:1;accent-color:var(--accent);min-height:32px}
 .combo{font:700 14px var(--body);color:var(--accent);min-width:60px;text-align:right;font-variant-numeric:tabular-nums}
 .q{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:22px 20px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--shadow)}
 .tag{font:600 13px var(--body);color:var(--teal)}
@@ -1450,6 +1456,7 @@ const ACH=ACH_ALL.filter(a=>GEO?!GEN_ACH.has(a.id):!GEO_ACH.has(a.id));
 let toastTimer=null;
 function toast(list){
   const el=$('#toast');if(!el)return;
+  snd('ach');
   el.innerHTML=list.map(a=>`<div><b>Нова ачівка</b><div>${esc(a.n)}</div></div>`).join('');
   el.classList.add('show');
   clearTimeout(toastTimer);
@@ -1544,11 +1551,47 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.14.2';const APP_BUILD='8 грудня 2026';
+const APP_VERSION='3.15.1';const APP_BUILD='8 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:24};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||24);}
 function saveSet(){try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}
+/* Звуки: короткі сигнали, синтезовані Web Audio, без файлів */
+let AC=null,MG=null;
+function sndInit(){
+  if(AC)return AC;
+  try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();MG=AC.createGain();MG.connect(AC.destination);}catch(e){AC=null;}
+  return AC;
+}
+const sndVol=()=>typeof SET.vol==='number'?Math.max(0,Math.min(1,SET.vol)):.6;
+function sndTone(f,t0,d,type,g,glide){
+  const o=AC.createOscillator(),e=AC.createGain();
+  o.type=type||'sine';o.frequency.setValueAtTime(f,t0);if(glide)o.frequency.exponentialRampToValueAtTime(glide,t0+d);
+  e.gain.setValueAtTime(0.0001,t0);e.gain.exponentialRampToValueAtTime(g||.45,t0+0.012);e.gain.exponentialRampToValueAtTime(0.0001,t0+d);
+  o.connect(e);e.connect(MG);o.start(t0);o.stop(t0+d+0.04);
+}
+const SND={
+  ok:[[880,0,.12],[1319,.07,.2]],
+  typo:[[660,0,.14,'triangle'],[660,.11,.14,'triangle',.3]],
+  no:[[250,0,.3,'triangle',.5,160]],
+  c3:[[784,0,.1],[988,.08,.1],[1319,.16,.24]],
+  c5:[[659,0,.1],[784,.08,.1],[988,.16,.1],[1319,.24,.26]],
+  c10:[[523,0,.1],[659,.08,.1],[784,.16,.1],[1047,.24,.1],[1319,.32,.12],[1568,.4,.34]],
+  done:[[523,0,.14],[659,.13,.14],[784,.26,.14],[1047,.4,.5,'sine',.5]],
+  ach:[[784,0,.1],[1047,.1,.1],[1319,.2,.1],[1568,.3,.1],[2093,.42,.5,'sine',.4]]
+};
+function snd(name){
+  if(SET.nosnd)return;
+  try{
+    const a=sndInit();if(!a||!SND[name])return;
+    if(a.state==='suspended')a.resume();
+    MG.gain.value=sndVol()*.55;
+    const t=a.currentTime+.01;
+    SND[name].forEach(n=>sndTone(n[0],t+n[1],n[2],n[3],n[4],n[5]));
+  }catch(e){}
+}
+document.addEventListener('pointerdown',()=>{if(!SET.nosnd){const a=sndInit();if(a&&a.state==='suspended')a.resume();}},{capture:true,passive:true});
+const sndBtn=()=>`<button class="ghost sndb" data-act="sndt" aria-pressed="${!SET.nosnd}" aria-label="${SET.nosnd?'Увімкнути звуки':'Вимкнути звуки'}">${SET.nosnd?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M15.5 9a4 4 0 010 6M18 6.5a8 8 0 010 11"/></svg>'}</button>`;
 /* every screen gets one level-one heading for screen readers, named after its first visible title */
 try{const ap=document.getElementById('app');if(ap)new MutationObserver(()=>{
   if(ap.querySelector('h1'))return;
@@ -2253,7 +2296,8 @@ function renderQ(){
     }else{
       const g=q.gsent;
       const one='<span class="blank">&nbsp;</span>',slots=q.kind==='type'&&q.wc?Array(q.wc[0]).fill(one).join(' '):one;
-      body+=g.includes('___')?`<p class="sent g">${tapify(esc(g)).replace(/___/g,slots)}</p>`:`<p class="sent g">${tapify(esc(g))}</p>`;
+      const tf=/^(True, False or Not given\?)\s+(«[\s\S]*»)$/.exec(g);
+      body+=g.includes('___')?`<p class="sent g">${tapify(esc(g)).replace(/___/g,slots)}</p>`:tf?`<p class="sent g">${tapify(esc(tf[1]))}<span class="bq">${tapify(esc(tf[2]))}</span></p>`:`<p class="sent g">${tapify(esc(g))}</p>`;
       if(q.kind==='type'&&q.wc){
         const a=q.wc[0],b=q.wc[q.wc.length-1],nm=['','одне слово','два слова','три слова','чотири слова'];
         body+=`<p class="hint wcount">${a===b?'Треба вписати: '+(nm[a]||a+' слів')+'.':'Треба вписати: від '+a+' до '+b+' слів. Скорочена форма (на кшталт don\u2019t) рахується за одне слово.'}</p>`;
@@ -2295,7 +2339,7 @@ function renderQ(){
   }
   app.innerHTML=`<div class="wrap qpg ${modeOf(q)}">
     <div class="top"><button class="ghost" data-act="home" aria-label="Вийти в меню">← Меню</button>
-      <div class="bar" id="segs">${segs()}</div><div class="combo${R.combo>=3?' hot':''}" id="combo">${comboTxt()}</div><button class="flag" data-act="rep" aria-label="Повідомити про помилку або залишити відгук" title="Повідомити про помилку">⚑</button></div>
+      <div class="bar" id="segs">${segs()}</div><div class="combo${R.combo>=3?' hot':''}" id="combo">${comboTxt()}</div>${sndBtn()}<button class="flag" data-act="rep" aria-label="Повідомити про помилку або залишити відгук" title="Повідомити про помилку">⚑</button></div>
     <section class="q${lvOfTag(q)&&!modeOf(q)?' l-'+lvOfTag(q):''}"><div class="tag">${lvPlate(q)}${esc(R.hideTag&&q.gram?(R.key==='diag'?(R.intro?'Вступний тест на перевірку рівня англійської · ':'Тест рівня · ')+R.curLv+' · питання '+dpos().k+' з '+dpos().m:R.key==='final'?'Підсумковий тест · '+R.finLv+' · питання '+(R.i+1)+' з '+R.n:'Швидке повторення'):(lvOfTag(q)?String(q.tag).replace(/^[A-C][12]\s*·\s*/,''):q.tag))}${retry?' · повторення':''}</div>${body}</section>
     ${R.key==='diag'?`<p class="note dnote">Залишилось питань на рівні ${R.curLv}: ${Math.max(0,dpos().m-dpos().k)}. Якщо правильних відповідей не менше 70%, тест перейде на наступний рівень, інакше завершиться.${R.short?' Цей тест займе не більше 20–25 хвилин, а зазвичай менше. Якщо не впевнені, натисніть «Не знаю»: так результат буде чесним.':' Якщо не впевнені, натисніть «Не знаю»: так результат буде чесним.'}</p>`:''}
     ${R.key==='diag'?'<div class="row idkrow"><button class="btn block" id="idk" data-act="idk">Не знаю / не впевнений</button></div>':''}
@@ -2550,6 +2594,7 @@ function finish(ok,q,extra){
   const sg=$('#segs');if(sg)sg.innerHTML=segs();
   const cb=$('#combo');if(cb){cb.innerHTML=comboTxt();cb.classList.toggle('hot',R.combo>=3);if(R.combo===3||R.combo===5||R.combo===10||(R.combo>10&&R.combo%10===0)){cb.classList.remove('pulse');void cb.offsetWidth;cb.classList.add('pulse');}}
   if(ok)gainPop(gain);
+  snd(ok?(q.slip?'typo':(R.combo===10||(R.combo>10&&R.combo%10===0)?'c10':R.combo===5?'c5':R.combo===3?'c3':'ok')):'no');
   $('#fb').innerHTML=fbHTML(ok,q,gain,extra);
   const nx=$('#next');if(nx)nx.focus({preventScroll:true});
   if(q.picQ){
@@ -2643,7 +2688,7 @@ function renderCard(){
     ?`<div class="row" style="flex-wrap:nowrap"><button class="btn block" data-act="know" data-k="0">Ще не знаю</button><button class="btn block know-y" data-act="know" data-k="1">Знаю</button></div>`
     :`<button class="btn primary block" data-act="flip">Показати переклад</button>`;
   app.innerHTML=`<div class="wrap">
-    <div class="top"><button class="ghost" data-act="home" aria-label="Вийти в меню">← Меню</button><div class="bar">${seg}</div><div class="combo">${R.i+1}/${R.n}</div></div>
+    <div class="top"><button class="ghost" data-act="home" aria-label="Вийти в меню">← Меню</button><div class="bar">${seg}</div><div class="combo">${R.i+1}/${R.n}</div>${sndBtn()}</div>
     <section class="card wc${R.flipped?' back':''}${R.anim?' flp':''} l-${w.lv||''}"${R.flipped?'':' data-act="flip" role="button" tabindex="0" aria-label="Показати переклад"'}><div class="tag">${w.lv?`<span class="lvp">${esc(w.lv)}</span>`:''}${w.gloss?esc(GCATBY[w.cat].n)+' · термін':w.verb?'Неправильне дієслово':'нове слово'}</div><div class="big">${esc(w.en)}</div><div class="pos">${w.gloss?'':w.verb?'три форми: V1 · V2 · V3':esc(POS[w.pos]||'')}</div>
       <div class="row">${sayBtn(w.verb&&R.flipped?w.en+', '+valts(w.v2)[0]+', '+valts(w.v3)[0]:w.en,'Слухати')}${sayBtn(w.en,'Повільно',true)}</div>${back}</section>
     ${btns}</div>`;
@@ -2784,6 +2829,7 @@ function closeRound(){
 function summary(){
   view='sum';runClear();speechCancel();
   closeRound();checkAch();
+  snd('done');
   const k=R.key,learn=k==='learn';
   typeof track==='function'&&track(k==='diag'?'level_test_done':'round_end',{round:k,intro:R.intro?1:0,place:R.place?R.place.id:''});
   let head='',sub='',extra='';
@@ -3920,6 +3966,10 @@ function settingsView(){
     <section class="sec"><h2>Анімація</h2><div class="panel">
       <div class="chips"><button class="chip" data-act="anim" data-v="1" aria-pressed="${!SET.noanim}">Увімкнена</button><button class="chip" data-act="anim" data-v="0" aria-pressed="${!!SET.noanim}">Вимкнена</button></div>
       <p class="note">Вимкнена анімація прибирає переверт карток, «+10 м», тремтіння хибної відповіді, конфеті й плавні переходи. Якщо вона вимкнена в налаштуваннях пристрою, гра теж її не показує.</p></div></section>
+    <section class="sec"><h2>Звуки</h2><div class="panel">
+      <div class="chips"><button class="chip" data-act="snd" data-v="1" aria-pressed="${!SET.nosnd}">Увімкнені</button><button class="chip" data-act="snd" data-v="0" aria-pressed="${!!SET.nosnd}">Вимкнені</button></div>
+      <label class="volrow"><span>Гучність</span><input type="range" id="sndvol" min="0" max="100" step="5" value="${Math.round(sndVol()*100)}" aria-label="Гучність звуків"></label>
+      <p class="note">Короткі сигнали на правильну й хибну відповідь, на серії з 3, 5 і 10 правильних, на нову ачівку та на завершення раунду. Вимкнути звук можна й під час раунду кнопкою з динаміком угорі. Якщо на iPhone увімкнений беззвучний режим, браузер може не відтворювати звуки.</p></div></section>
     <section class="sec"><h2>Рівень занять</h2><div class="panel">
       <p class="note" style="margin:0 0 8px">${SET.lv?'Заняття йдуть на рівні '+esc(SET.lv)+', вибраному вручну.':'Режим «Авто»: рівень підбирається за вашим прогресом, зараз '+esc(LV[curLevel()].id)+'.'}</p>
       <div class="sgs" role="group" aria-label="Оберіть рівень занять"><button class="sg" data-act="setlv" data-l="auto" aria-pressed="${!SET.lv}">Авто</button>${LV.map(l=>`<button class="sg" data-act="setlv" data-l="${l.id}" aria-pressed="${SET.lv===l.id}">${l.id}</button>`).join('')}</div></div></section>
@@ -4205,6 +4255,8 @@ function zoomClose(){
     case 'geo':{const v=b.dataset.v==='1';if(v===GEO)break;SET.geo=v;saveSet();saveLocal();try{location.reload();}catch(e){settingsView();}break;}
     case 'fs':SET.fs=+b.dataset.v||0;saveSet();applyFs();settingsView();break;
     case 'anim':SET.noanim=b.dataset.v==='0';saveSet();applyAnim();settingsView();break;
+    case 'snd':SET.nosnd=b.dataset.v==='0';saveSet();settingsView();if(!SET.nosnd)snd('ok');break;
+    case 'sndt':{SET.nosnd=!SET.nosnd;saveSet();document.querySelectorAll('.sndb').forEach(x=>{x.outerHTML=sndBtn();});if(!SET.nosnd)snd('ok');break;}
     case 'animtog':SET.noanim=!SET.noanim;saveSet();applyAnim();home();break;
     case 'dshort':{const y=window.scrollY;SET.dshort=!SET.dshort;saveSet();dictView();window.scrollTo(0,y);break;}
     case 'sample':say(SAMPLE);break;
@@ -4253,7 +4305,8 @@ function zoomClose(){
   }
 }));
 app.addEventListener('change',e=>{if(e.target.id==='dvsel'){SET.dv=e.target.value;saveSet();say(SAMPLE);}});
-app.addEventListener('input',e=>{if(e.target.id==='search'){ui.q=e.target.value;fillList();}else if(e.target.id==='gsearch'){ui.gq=e.target.value;fillGl();}else if(e.target.id==='tsearch'){ui.tq=e.target.value;fillTS();}});
+app.addEventListener('change',e=>{if(e.target.id==='sndvol'){SET.vol=(+e.target.value||0)/100;saveSet();snd('ok');}});
+app.addEventListener('input',e=>{if(e.target.id==='sndvol'){SET.vol=(+e.target.value||0)/100;}else if(e.target.id==='search'){ui.q=e.target.value;fillList();}else if(e.target.id==='gsearch'){ui.gq=e.target.value;fillGl();}else if(e.target.id==='tsearch'){ui.tq=e.target.value;fillTS();}});
 document.addEventListener('keydown',e=>{
   {const rp=document.getElementById('rep');if(rp&&!rp.hidden){if(e.key==='Escape')closeRep();return;}}
   if(!R)return;
