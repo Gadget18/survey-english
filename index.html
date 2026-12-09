@@ -1537,6 +1537,24 @@ function pickOthers(item,n,keyFn,list,conf){
   }
   return out;
 }
+/* Дистрактори для вправ «Вставте слово»: частини мови, які в цьому місці речення граматично не підходять,
+   щоб правильним був лише один варіант. */
+const GAP_BAD={adj:['adj','n'],n:['n','adj'],v:['v','n'],adv:['adv','adj'],prep:['prep','adv'],pron:['pron','n']};
+function gapOthers(w,n,list,conf){
+  const bad=GAP_BAD[w.pos];
+  if(!bad)return pickOthers(w,n,x=>x.en,list,conf);
+  const badEn=new Set(WORDS.filter(x=>bad.includes(x.pos)).map(x=>x.en.toLowerCase()));
+  const ok=x=>x.id!==w.id&&!bad.includes(x.pos)&&['n','v','adj','adv','prep'].includes(x.pos)&&!badEn.has(x.en.toLowerCase())&&!/\s/.test(x.en)&&(!conf||!conf(w,x));
+  const seen=new Set([w.en.toLowerCase()]),out=[];
+  const pools=[list,WORDS];
+  for(const pool of pools){
+    for(const x of shuffle(pool.filter(ok))){
+      const k=x.en.toLowerCase();
+      if(!seen.has(k)){seen.add(k);out.push(x);if(out.length===n)return out;}
+    }
+  }
+  return out.concat(pickOthers(w,n-out.length,x=>x.en,list,conf).filter(x=>!seen.has(x.en.toLowerCase()))).slice(0,n);
+}
 function lev(a,b){
   const m=a.length,n=b.length,d=[];
   for(let i=0;i<=m;i++)d[i]=[i];
@@ -1551,7 +1569,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.15.2';const APP_BUILD='8 грудня 2026';
+const APP_VERSION='3.15.3';const APP_BUILD='8 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:24};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||24);}
@@ -1862,13 +1880,13 @@ function buildGl(w){
 function buildMyGap(w){
   const m=w.ex&&w.ex.match(new RegExp('\\b'+w.en.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i'));
   if(!m)return buildQuiz(w);
-  const oth=pickOthers(w,3,x=>x.en,WORDS,(a,b)=>b.en.toLowerCase()===m[0].toLowerCase());
+  const oth=gapOthers(w,3,WORDS,(a,b)=>b.en.toLowerCase()===m[0].toLowerCase());
   const opts=shuffle([{t:m[0],ok:true}].concat(oth.map(x=>({t:x.en,ok:false}))));
   return {kind:'choice',tag:'Вставте слово',sentence:w.ex.replace(m[0],'['+m[0]+']'),sub:'',gapHint:w.ua,opts,item:w};
 }
 function buildGap(w){
   const form=w.ex.match(/\[(.+?)\]/)[1];
-  const oth=pickOthers(w,3,x=>x.en,wordsOf(w.lv),wordConf);
+  const oth=gapOthers(w,3,wordsOf(w.lv),wordConf);
   const opts=shuffle([{t:form,ok:true}].concat(oth.map(x=>({t:x.en,ok:false}))));
   return {kind:'choice',tag:'Вставте слово',sentence:w.ex,sub:w.exUa,gapHint:w.ua,opts,item:w};
 }
