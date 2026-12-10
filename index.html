@@ -1552,7 +1552,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.15.7';const APP_BUILD='9 грудня 2026';
+const APP_VERSION='3.15.8';const APP_BUILD='9 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:24};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||24);}
@@ -3200,7 +3200,7 @@ function lvPickHTML(auto){
 function home(){
   view='home';R=null;runClear();speechCancel();flushPending();
   const ci=focusIdx(),cur=LV[ci],cp=lvPct(cur.id),ov=overall(),auto=LV[curLevel()].id;
-  const tc=Math.min(todayCount(),GOAL);
+  const tc=todayCount();
   const nu=nextUnit(),nw=weakUnits().filter(inFocus).length+weakWords().filter(inFocus).length;
   const due=dueList(allItems()).filter(inFocus),nd=due.length,nh=due.filter(trouble).length;
   const nx=nextStep(),ns=nx&&nx.s,pp=ns?pathPos(ns.lv):null;
@@ -3216,7 +3216,7 @@ function home(){
       <span class="lvmeta">${p}% · граматика ${Math.round(gPct(l.id))}% · лексика ${Math.round(vPct(l.id))}% · ≈ ${dMf(ALT()[i],50)}${(S.fin||{})[l.id]?` · тест ${S.fin[l.id].best}%${S.fin[l.id].pass?' ✓':''}`:''}</span></button>`;
   }).join('');
   const wide=(()=>{try{return matchMedia('(min-width:960px)').matches;}catch(e){return false;}})();
-  const ring=(v,max)=>{const r=26,c=2*Math.PI*r,f=Math.min(1,max?v/max:0);return `<svg class="ring" viewBox="0 0 64 64" role="img" aria-label="Сьогодні ${v} з ${max} завдань"><circle cx="32" cy="32" r="${r}" fill="none" stroke="rgba(255,255,255,.24)" stroke-width="7"/>${f>0?`<circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--yellow)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(c*f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 32 32)"/>`:''}<text x="32" y="38" text-anchor="middle" font-family="Onest,sans-serif" font-size="18" font-weight="800" fill="#fff">${v}</text></svg>`;};
+  const ring=(v,max)=>{const r=26,c=2*Math.PI*r,f=Math.min(1,max?v/max:0);return `<svg class="ring" viewBox="0 0 64 64" role="img" aria-label="Сьогодні ${v} з ${max} завдань"><circle cx="32" cy="32" r="${r}" fill="none" stroke="rgba(255,255,255,.24)" stroke-width="7"/>${f>0?`<circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--yellow)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(c*f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 32 32)"/>`:''}<text x="32" y="38" text-anchor="middle" font-family="Onest,sans-serif" font-size="${v>=1000?12:v>=100?15:18}" font-weight="800" fill="#fff">${v}</text></svg>`;};
   const strip=LV.map((l,i)=>{
     const p=lvPct(l.id),done=p>=80,isc=i===ci,nxt=i===ci+1;
     return `<button class="lvn l-${l.id}${isc?' cur':''}${done?' done':''}${(!isc&&!done&&!nxt)?' far':''}" data-act="lv" data-l="${l.id}" aria-label="Рівень ${l.id}: ${p}%${done?', пройдено':isc?', зараз':''}"><span class="lvn-code">${l.id}${done?'<i class="lvn-ck" aria-hidden="true">✓</i>':''}</span><span class="lvn-p">${p}%</span><span class="lvn-a">${dMf(ALT()[i],50)}</span></button>`;
