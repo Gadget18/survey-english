@@ -1552,7 +1552,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.15.8';const APP_BUILD='9 грудня 2026';
+const APP_VERSION='3.15.9';const APP_BUILD='9 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:24};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||24);}
@@ -3774,6 +3774,7 @@ function daysChart(){
     const h=n?Math.max(4,Math.round(n/mx*mh)):3,acc=n?o/n:0;
     const col=!n?'var(--line)':acc>=.8?'var(--good)':acc>=.6?'var(--yellow)':'var(--bad)';
     bars+=`<rect x="${x}" y="${base-h}" width="${bw}" height="${h}" rx="3" fill="${col}"><title>${k}: ${n} відповідей, правильно ${n?Math.round(acc*100):0}%</title></rect>
+      ${n?`<text x="${x+bw/2}" y="${base-h-3}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="${n>=1000?7:9}" font-weight="600" fill="var(--ink)">${n}</text>`:''}
       <text x="${x+bw/2}" y="${H-6}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="var(--mute)">${k.slice(8)}</text>`;
   });
   const gy=base-GOAL/mx*mh;
@@ -3819,7 +3820,7 @@ function statsView(){
     <section class="sec"><h2>Що повторити</h2><div class="panel">${rec.map(r=>`<p>${r}</p>`).join('')}
       <div class="row"><button class="btn primary" data-act="mode" data-m="weak"${wu.length||ww.length?'':' disabled'}>Повторити слабке</button></div></div></section>
     <section class="sec"><h2>Активність за 14 днів</h2><div class="panel">${daysChart()}
-      <p class="note">Висота стовпчика — кількість відповідей за день. Колір: зелений — понад 80% правильних, жовтий — 60–80%, червоний — нижче 60%. Пунктир — денна норма ${GOAL} завдань.</p></div></section>
+      <p class="note">Число над стовпчиком і його висота — кількість відповідей за день. Колір: зелений — понад 80% правильних, жовтий — 60–80%, червоний — нижче 60%. Пунктир — денна норма ${GOAL} завдань.</p></div></section>
     <section class="sec"><h2>Теми: від слабких до сильних</h2>
       ${rank.length?`<div class="ulist">${rank.map(unitRow).join('')}</div>`:'<p class="note">Тут з’являться теми, які ви вже практикували. Точність рахується за першою відповіддю на питання.</p>'}
       <p class="note">Не починали: ${UNITS.length-started.length} з ${UNITS.length} тем.</p></section>
