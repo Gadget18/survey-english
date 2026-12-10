@@ -1552,7 +1552,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.15.13';const APP_BUILD='9 грудня 2026';
+const APP_VERSION='3.15.14';const APP_BUILD='9 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:50};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||50);}
@@ -1581,17 +1581,30 @@ const SND={
   done:[[523,0,.14],[659,.13,.14],[784,.26,.14],[1047,.4,.5,'sine',.5]],
   ach:[[784,0,.1],[1047,.1,.1],[1319,.2,.1],[1568,.3,.1],[2093,.42,.5,'sine',.4]]
 };
-function snd(name){
+function sndKill(){try{if(AC&&AC.state!=='closed'){const c=AC.close();if(c&&c.catch)c.catch(()=>{});}}catch(e){}AC=null;MG=null;}
+/* iOS stops the audio engine when the app is minimised ("interrupted" or "closed"): drop it so the next tap builds a fresh one */
+function sndRevive(){try{if(AC&&AC.state!=='running')sndKill();}catch(e){}try{if(devOK){speechSynthesis.cancel();}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sndRevive();});
+window.addEventListener('pageshow',sndRevive);
+window.addEventListener('focus',()=>{try{if(AC&&AC.state!=='running'&&AC.state!=='suspended')sndKill();}catch(e){}});
+function snd(name,again){
   if(SET.nosnd)return;
   try{
     const a=sndInit();if(!a||!SND[name])return;
-    if(a.state==='suspended')a.resume();
-    MG.gain.value=sndVol()*.55;
-    const t=a.currentTime+.01;
-    SND[name].forEach(n=>sndTone(n[0],t+n[1],n[2],n[3],n[4],n[5]));
+    const play=()=>{MG.gain.value=sndVol()*.55;const t=a.currentTime+.01;SND[name].forEach(n=>sndTone(n[0],t+n[1],n[2],n[3],n[4],n[5]));};
+    if(a.state==='running'){play();return;}
+    const p=a.resume&&a.resume();
+    Promise.resolve(p).then(()=>{if(a.state==='running')play();else if(!again){sndKill();snd(name,true);}}).catch(()=>{if(!again){sndKill();snd(name,true);}});
   }catch(e){}
 }
-document.addEventListener('pointerdown',()=>{if(!SET.nosnd){const a=sndInit();if(a&&a.state==='suspended')a.resume();}},{capture:true,passive:true});
+function sndUnlock(){
+  if(SET.nosnd)return;
+  const a=sndInit();if(!a)return;
+  if(a.state==='running')return;
+  const go=()=>{try{const s=a.createBufferSource();s.buffer=a.createBuffer(1,1,22050);s.connect(a.destination);s.start(0);}catch(e){}};
+  try{Promise.resolve(a.resume()).then(go).catch(()=>{sndKill();});}catch(e){sndKill();}
+}
+document.addEventListener('pointerdown',sndUnlock,{capture:true,passive:true});
 const sndBtn=()=>`<button class="ghost sndb" data-act="sndt" aria-pressed="${!SET.nosnd}" aria-label="${SET.nosnd?'Увімкнути звуки':'Вимкнути звуки'}">${SET.nosnd?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M15.5 9a4 4 0 010 6M18 6.5a8 8 0 010 11"/></svg>'}</button>`;
 /* every screen gets one level-one heading for screen readers, named after its first visible title */
 try{const ap=document.getElementById('app');if(ap)new MutationObserver(()=>{
