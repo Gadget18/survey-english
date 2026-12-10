@@ -1127,7 +1127,7 @@ const valts=x=>x.split('/').map(t=>t.trim());
 const showV=x=>valts(x).join(' / ');
 const PR=(COURSE.PAIRS||[]).map((r,i)=>({id:'k'+i,uk:r[0],us:r[1],kind:r[2],pair:true}));
 const POS={n:'іменник',v:'дієслово',adj:'прикметник',link:'сполучне слово',adv:'прислівник',prep:'прийменник',conj:'сполучник',pron:'займенник',excl:'вигук'};
-let GOAL=24;const GOAL_MIN=3,GOAL_MAX=500;const clampGoal=v=>{v=Math.round(+v);return isFinite(v)?Math.min(GOAL_MAX,Math.max(GOAL_MIN,v)):24;};
+let GOAL=48;const GOAL_MIN=3,GOAL_MAX=500;const clampGoal=v=>{v=Math.round(+v);return isFinite(v)?Math.min(GOAL_MAX,Math.max(GOAL_MIN,v)):48;};
 
 /* ---------- state ---------- */
 const KEY='survey-english-v2';
@@ -1552,10 +1552,10 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.15.9';const APP_BUILD='9 грудня 2026';
+const APP_VERSION='3.15.10';const APP_BUILD='9 грудня 2026';
 const SKEY='survey-english-set';
-let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:24};
-function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||24);}
+let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:48};
+function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||48);}
 function saveSet(){try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}
 /* Звуки: короткі сигнали, синтезовані Web Audio, без файлів */
 let AC=null,MG=null;
@@ -3983,7 +3983,7 @@ function settingsView(){
       <p class="note" style="margin:0 0 8px">${SET.lv?'Заняття йдуть на рівні '+esc(SET.lv)+', вибраному вручну.':'Режим «Авто»: рівень підбирається за вашим прогресом, зараз '+esc(LV[curLevel()].id)+'.'}</p>
       <div class="sgs" role="group" aria-label="Оберіть рівень занять"><button class="sg" data-act="setlv" data-l="auto" aria-pressed="${!SET.lv}">Авто</button>${LV.map(l=>`<button class="sg" data-act="setlv" data-l="${l.id}" aria-pressed="${SET.lv===l.id}">${l.id}</button>`).join('')}</div></div></section>
     <section class="sec"><h2>Інтенсивність навчання</h2><div class="panel">
-      <div class="chips">${[[12,'Легка · 12'],[24,'Звичайна · 24'],[40,'Інтенсивна · 40'],[60,'Марафон · 60']].map(r=>`<button class="chip" data-act="goalset" data-v="${r[0]}" aria-pressed="${GOAL===r[0]}">${r[1]}</button>`).join('')}</div>
+      <div class="chips">${[[24,'Легка · 24'],[48,'Звичайна · 48'],[72,'Інтенсивна · 72'],[96,'Марафон · 96']].map(r=>`<button class="chip" data-act="goalset" data-v="${r[0]}" aria-pressed="${GOAL===r[0]}">${r[1]}</button>`).join('')}</div>
       <h3>Своя кількість</h3>
       <div class="row"><input class="sel" id="goalinp" type="number" inputmode="numeric" min="${GOAL_MIN}" max="${GOAL_MAX}" step="1" value="${GOAL}" aria-label="Завдань на день, від ${GOAL_MIN}" style="max-width:110px"><button class="btn small" data-act="goalcustom">Задати</button></div>
       <p class="note">${goalMsg?esc(goalMsg):'Завдань на день: '+GOAL+'. Мінімум '+GOAL_MIN+'.'}</p>
