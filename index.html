@@ -425,7 +425,22 @@ html,body{background:#fff!important}#nav,.no-print,#pfab,.toast{display:none!imp
 /* achievements */
 .achgrid{display:grid;grid-template-columns:1fr;gap:10px}
 @media (min-width:560px){.achgrid{grid-template-columns:1fr 1fr}}
-.ach{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.ach{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;display:flex;flex-direction:row;align-items:center;gap:12px}
+.ach .at{display:flex;flex-direction:column;gap:2px;min-width:0}
+.aico{position:relative;display:grid;place-items:center;flex:none;width:54px;height:54px;border-radius:50%;font-style:normal;box-shadow:inset 0 0 0 3px rgba(255,255,255,.55),0 4px 10px -4px rgba(60,40,10,.45)}
+.aico>svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.aico em{position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);font:700 10.5px/1 var(--mono,'IBM Plex Mono',monospace);font-style:normal;background:#0c1a4f;color:#fff;border-radius:999px;padding:3px 7px 2px;white-space:nowrap;box-shadow:0 0 0 2px var(--card)}
+.aico u{position:absolute;right:-3px;top:-3px;width:19px;height:19px;border-radius:50%;background:var(--card);display:grid;place-items:center;box-shadow:0 0 0 1.5px var(--line2);text-decoration:none;color:var(--mute)}
+.aico u svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.aico.t-g{background:linear-gradient(145deg,#ffe07a,var(--yellow) 60%,#f0a800);color:var(--on-yellow)}
+.aico.t-s{background:linear-gradient(145deg,#f4f7fc,#c6d1e1 60%,#9fb0c8);color:#1c2a44;box-shadow:inset 0 0 0 3px rgba(255,255,255,.65),0 4px 10px -4px rgba(40,60,100,.5)}
+.aico.t-b{background:linear-gradient(145deg,#f3c9a0,#d98f52 60%,#b8743a);color:#3b1f0a;box-shadow:inset 0 0 0 3px rgba(255,255,255,.5),0 4px 10px -4px rgba(120,60,10,.55)}
+.aico.t-p{background:linear-gradient(145deg,#93a8ff,#3d5bf5 60%,#2b44c9);color:#fff;box-shadow:inset 0 0 0 3px rgba(255,255,255,.45),0 4px 10px -4px rgba(30,50,160,.6)}
+.aico.t-v{background:linear-gradient(145deg,#c9b0ff,#7a56d6 60%,#5a3bb0);color:#fff;box-shadow:inset 0 0 0 3px rgba(255,255,255,.45),0 4px 10px -4px rgba(80,40,160,.6)}
+.aico.t-off{background:var(--line);color:var(--mute);box-shadow:inset 0 0 0 3px rgba(255,255,255,.35);opacity:.9}
+.aico.t-off em{background:var(--mute)}
+.ach{padding-bottom:16px}
+.tach{display:flex;align-items:center;gap:12px}.tach .aico{width:44px;height:44px}.tach .aico>svg{width:22px;height:22px}
 .ach b{font:700 17px var(--display)}
 .ach span{color:var(--mute);font-size:14px}
 .ach.on{border-color:var(--yellow);background:var(--yellow-soft)}
@@ -1455,11 +1470,19 @@ const ACH_ALL=[
   {id:'diag',n:'Розвідка',d:'Пройдіть діагностику рівня',t:()=>S.diag>=1}
 ].concat(LV.map(l=>({id:'fin'+l.id,n:'Підсумок '+l.id,d:'Складіть підсумковий тест рівня '+l.id+' на 80%',t:()=>!!((S.fin||{})[l.id]||{}).pass}))).concat(LV.map(l=>({id:'lv'+l.id,n:'Рівень '+l.id+' пройдено',d:'Досягніть 80% на рівні '+l.id+' ('+l.name+')',t:()=>lvPct(l.id)>=80})));
 const ACH=ACH_ALL.filter(a=>GEO?!GEN_ACH.has(a.id):!GEO_ACH.has(a.id));
+/* Значки ачівок: власний малюнок, число й колір рівня для кожної */
+const AGL={"flag":"<path d=\"M6 21V4M6 5h11l-2.5 4 2.5 4H6\"/>","book":"<path d=\"M4 5.5c2-1 5-1 8 .5 3-1.5 6-1.5 8-.5V19c-2-1-5-1-8 .5-3-1.5-6-1.5-8-.5z\"/><path d=\"M12 6v13.5\"/>","star":"<path d=\"M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z\"/>","target":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"1.4\"/>","shield":"<path d=\"M12 3l7 3v5.5c0 4.5-3 8-7 9.5-4-1.5-7-5-7-9.5V6z\"/><path d=\"M8.7 12l2.4 2.4 4.3-4.8\"/>","bolt":"<path d=\"M13 3L5.5 13.5H11L10 21l8-11h-5.5z\"/>","flame":"<path d=\"M12 3c1 3.5 5 5.5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 .3 1.5 1 2.2 2 2.5C10.5 8.5 11 5.5 12 3z\"/>","check":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8 12.3l3 3 5-6\"/>","cards":"<rect x=\"3.5\" y=\"8\" width=\"13\" height=\"10\" rx=\"2\"/><path d=\"M7.5 5.5h11a2 2 0 012 2V15\"/>","chat":"<path d=\"M4 5h16v11H9.5L5.5 20v-4H4z\"/>","swap":"<path d=\"M4 8h13l-3-3M20 16H7l3 3\"/>","undo":"<path d=\"M4 12a8 8 0 108-8\"/><path d=\"M4 4v5h5\"/>","loop":"<path d=\"M20 11a8 8 0 00-14-4M4 4v4h4M4 13a8 8 0 0014 4M20 20v-4h-4\"/>","clock":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3.5 2\"/>","phones":"<path d=\"M4 15v-3a8 8 0 0116 0v3\"/><rect x=\"3.5\" y=\"14\" width=\"4\" height=\"6\" rx=\"1.5\"/><rect x=\"16.5\" y=\"14\" width=\"4\" height=\"6\" rx=\"1.5\"/>","term":"<rect x=\"5\" y=\"3.5\" width=\"14\" height=\"17\" rx=\"2\"/><path d=\"M9 8h6M12 8v8\"/>","abc":"<rect x=\"3.5\" y=\"5\" width=\"17\" height=\"14\" rx=\"2\"/><path d=\"M7 15l2-6 2 6M7.8 13h2.4M14 9v6M14 9h2a1.5 1.5 0 010 3h-2\"/>","cap":"<path d=\"M2.5 9L12 4.5 21.5 9 12 13.5z\"/><path d=\"M6.5 11.5v4.5c0 1.5 2.5 3 5.5 3s5.5-1.5 5.5-3v-4.5M21.5 9v6\"/>","mic":"<rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M6 11a6 6 0 0012 0M12 17v4\"/>","pen":"<path d=\"M4 20l1-4L16 5l3 3L8 19z\"/><path d=\"M14 7l3 3\"/>","wave":"<path d=\"M4 10v4h4l5 4V6l-5 4z\"/><path d=\"M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11\"/>","dialog":"<path d=\"M3.5 4.5h11v7h-5l-3 3v-3h-3z\"/><path d=\"M17 9.5h3.5v7h-1.5v2.5l-3-2.5h-5.5v-2\"/>","page":"<path d=\"M6 3.5h9l3.5 3.5v13.5H6z\"/><path d=\"M9 11h6M9 14h6M9 17h4\"/>","plusbook":"<path d=\"M6 3.5h12v17H6z\"/><path d=\"M12 9v6M9 12h6\"/>","compass":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M15.5 8.5l-2 5-5 2 2-5z\"/>","clip":"<path d=\"M8 4.5h8v3H8z\"/><path d=\"M6 6h12v15H6z\"/><path d=\"M9 14l2 2 4-4\"/>","mount":"<path d=\"M2.5 20l6.5-11 4 6.5 3-4.5 5.5 9z\"/><path d=\"M9 9V4.5l4.5 1.5L9 7.5\"/>"};
+const ATC={"b": "#b8743a", "s": "#6f86a6", "g": "#d99a1a", "v": "#7a56d6", "p": "#3d5bf5"};
+const AIC={"first":["flag","","p"],"read5":["book","5","b"],"star1":["star","1","b"],"star10":["star","10","s"],"star30":["star","30","g"],"star60":["star","60","v"],"perf1":["target","","s"],"perf5":["shield","5","g"],"combo10":["bolt","10","g"],"st3":["flame","3","b"],"st7":["flame","7","s"],"st14":["flame","14","s"],"st30":["flame","30","g"],"st60":["flame","60","v"],"ans100":["check","100","b"],"ans500":["check","500","s"],"ans1500":["check","1500","g"],"w20":["cards","20","b"],"w50":["cards","50","s"],"w100":["cards","100","g"],"ph15":["chat","15","s"],"uk15":["swap","15","s"],"back10":["undo","10","s"],"iv25":["loop","25","b"],"iv60":["loop","60","s"],"iv100":["loop","100","g"],"iv150":["loop","150","v"],"tenses":["clock","","g"],"dn25":["phones","25","s"],"gl30":["term","30","s"],"gl100":["term","✓","g"],"gx30":["abc","30","s"],"gx100":["abc","✓","g"],"ac3":["cap","3","s"],"ac10":["cap","✓","g"],"ph3":["mic","3","s"],"ph11":["mic","✓","g"],"wr3":["pen","3","s"],"wr15":["pen","✓","g"],"pn3":["wave","3","s"],"pn15":["wave","✓","g"],"dl3":["dialog","3","s"],"dl15":["dialog","✓","g"],"rd3":["page","3","s"],"my10":["plusbook","10","b"],"diag":["compass","","p"],"finA1":["clip","A1","b"],"lvA1":["mount","A1","b"],"finA2":["clip","A2","b"],"lvA2":["mount","A2","b"],"finB1":["clip","B1","s"],"lvB1":["mount","B1","s"],"finB2":["clip","B2","s"],"lvB2":["mount","B2","s"],"finC1":["clip","C1","g"],"lvC1":["mount","C1","g"]};
+function achIcon(id,on){
+  const m=AIC[id]||['star','','p'];
+  return `<i class="aico ${on?'t-'+m[2]:'t-off'}" aria-hidden="true"><svg viewBox="0 0 24 24">${AGL[m[0]]||''}</svg>${m[1]?`<em>${m[1]}</em>`:''}${on?'':'<u><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></u>'}</i>`;
+}
 let toastTimer=null;
 function toast(list){
   const el=$('#toast');if(!el)return;
   snd('ach');
-  el.innerHTML=list.map(a=>`<div><b>Нова ачівка</b><div>${esc(a.n)}</div></div>`).join('');
+  el.innerHTML=list.map(a=>`<div class="tach">${achIcon(a.id,true)}<div><b>Нова ачівка</b><div>${esc(a.n)}</div></div></div>`).join('');
   el.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer=setTimeout(()=>el.classList.remove('show'),5000);
@@ -1553,7 +1576,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.16.0';const APP_BUILD='9 грудня 2026';
+const APP_VERSION='3.17.0';const APP_BUILD='9 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:50};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||50);}
@@ -2884,7 +2907,7 @@ function summary(){
     if(R.missed.length)extra+=`<section class="sec"><h2>Повторіть</h2><ul class="mlist">${R.missed.map(w=>w.gram?`<li><span>${esc(w.fullS)}</span><span></span></li>`:w.pair?`<li><span>${esc(w.uk)}</span><span>${esc(w.us)}</span></li>`:w.verb?`<li><span>${esc(w.en)}</span><span>${esc(showV(w.v2))} · ${esc(showV(w.v3))}</span></li>`:`<li><span>${esc(w.en)}</span><span>${esc(w.ua)}</span></li>`).join('')}</ul></section>`;
     else extra+=`<p class="note">Помилок немає. Так тримати.</p>`;
   }
-  const ach=(R.ach||[]).length?`<section class="sec"><h2>Нові ачівки</h2><div class="achgrid">${R.ach.map(a=>`<div class="ach on"><b>${esc(a.n)}</b><span>${esc(a.d)}</span></div>`).join('')}</div></section>`:'';
+  const ach=(R.ach||[]).length?`<section class="sec"><h2>Нові ачівки</h2><div class="achgrid">${R.ach.map(a=>`<div class="ach on">${achIcon(a.id,true)}<div class="at"><b>${esc(a.n)}</b><span>${esc(a.d)}</span></div></div>`).join('')}</div></section>`:'';
   let nxu=null;
   if(k==='unit'){
     const lst=R.unit.track?TUN[R.unit.track]:UNITS;
@@ -3479,7 +3502,7 @@ function lessonView(uid){
 function achView(){
   view='ach';
   const on=ACH.filter(a=>S.ach[a.id]),off=ACH.filter(a=>!S.ach[a.id]);
-  const card=(a,u)=>`<div class="ach ${u?'on':'off'}"><b>${esc(a.n)}</b><span>${esc(a.d)}</span>${u?`<span class="when">Отримано ${esc(S.ach[a.id])}</span>`:''}</div>`;
+  const card=(a,u)=>`<div class="ach ${u?'on':'off'}">${achIcon(a.id,u)}<div class="at"><b>${esc(a.n)}</b><span>${esc(a.d)}</span>${u?`<span class="when">Отримано ${esc(S.ach[a.id])}</span>`:''}</div></div>`;
   app.innerHTML=`<div class="wrap">
     ${progTabs('ach')}
     <header class="hero"><div class="eyebrow">Ачівки</div><h2 class="t">${on.length} з ${ACH.length}</h2>
