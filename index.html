@@ -1362,6 +1362,7 @@ function bump(){
   if(S.todayN>=GOAL&&S.goalDay!==t){
     S.goalDay=t;S.goalDays++;
     S.streak=(S.last===yesterday())?S.streak+1:1;S.last=t;S.best=Math.max(S.best||0,S.streak);
+    try{typeof track==='function'&&track('goal_reached',{goal:GOAL,streak:S.streak,goal_days:S.goalDays});}catch(e){}
   }
 }
 const streakNow=()=>(S.last===dkey()||S.last===yesterday())?S.streak:0;
@@ -1470,7 +1471,7 @@ function toastMsg(t){
 }
 function checkAch(){
   const out=[];
-  ACH.forEach(a=>{if(!S.ach[a.id]&&a.t()){S.ach[a.id]=dkey();out.push(a);}});
+  ACH.forEach(a=>{if(!S.ach[a.id]&&a.t()){S.ach[a.id]=dkey();out.push(a);try{typeof track==='function'&&track('achievement',{ach_id:a.id});}catch(e){}}});
   if(out.length){save();toast(out);if(R)R.ach=(R.ach||[]).concat(out);}
   return out;
 }
@@ -1552,7 +1553,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.15.15';const APP_BUILD='9 грудня 2026';
+const APP_VERSION='3.16.0';const APP_BUILD='9 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:50};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||50);}
@@ -2056,7 +2057,7 @@ const VM={
   pic:{name:'Вгадай за малюнком',n:10,build:buildPic}
 };
 function begin(key,qs,extra){
-  typeof track==='function'&&track('round_start',{round:key});
+  typeof track==='function'&&(track('round_start',{round:key,level:LV[curLevel()].id}),window.__lvSeen=curLevel());
   R=Object.assign({key,qs,n:qs.length,i:0,ok:0,first:0,xp:0,combo:0,maxCombo:0,res:[],missed:[],retried:new Set(),answered:false,ach:[]},extra||{});
   R.pBefore=R.lvk?lvPct(R.lvk):null;
   renderQ();
@@ -2850,9 +2851,10 @@ function closeRound(){
 function summary(){
   view='sum';runClear();speechCancel();
   closeRound();checkAch();
+  try{if(typeof track==='function'){const li=curLevel();if(window.__lvSeen!=null&&li>window.__lvSeen)track('level_up',{level:LV[li].id});window.__lvSeen=li;}}catch(e){}
   snd('done');
   const k=R.key,learn=k==='learn';
-  typeof track==='function'&&track(k==='diag'?'level_test_done':'round_end',{round:k,intro:R.intro?1:0,place:R.place?R.place.id:''});
+  typeof track==='function'&&track(k==='diag'?'level_test_done':'round_end',{round:k,intro:R.intro?1:0,place:R.place?R.place.id:'',n:R.n||0,acc:R.res?Math.round(100*R.res.filter(x=>x==='ok'||x==='typo').length/Math.max(1,R.n)):-1,xp:R.xp||0,combo:R.maxCombo||0,level:LV[curLevel()].id});
   let head='',sub='',extra='';
   if(k==='diag'){
     const lvs=Object.keys(R.lvres);
@@ -4481,7 +4483,8 @@ function gaInit(){
     gtag('config',GA_ID,cfg);
     const sc=document.createElement('script');sc.async=true;sc.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;sc.onerror=()=>{};document.head.appendChild(sc);
     let last='';setInterval(()=>{if(document.visibilityState==='visible'&&view!==last){last=view;track('screen_view',{screen_name:view});}},1000);
-    track('app_open');
+    track('app_open',{standalone:(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone?1:0});
+    window.addEventListener('appinstalled',()=>track('pwa_install'));
   }catch(e){}
 }
 function pwaGo(){if(needMode())modeView();else if(!SET.welcomed&&!S.ans&&!S.diag&&!Object.keys(S.units).length)welcomeView();else if(!runResume())home();}
