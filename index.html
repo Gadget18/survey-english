@@ -1429,6 +1429,9 @@ const ACH_ALL=[
   {id:'star10',n:'Десять зірок',d:'Зберіть 10 зірок',t:()=>totalStars()>=10},
   {id:'star30',n:'Тридцять зірок',d:'Зберіть 30 зірок',t:()=>totalStars()>=30},
   {id:'star60',n:'Шістдесят зірок',d:'Зберіть 60 зірок',t:()=>totalStars()>=60},
+  {id:'star100',n:'Сто зірок',d:'Зберіть 100 зірок',t:()=>totalStars()>=100},
+  {id:'star200',n:'Двісті зірок',d:'Зберіть 200 зірок',t:()=>totalStars()>=200},
+  {id:'star400',n:'Чотириста зірок',d:'Зберіть 400 зірок',t:()=>totalStars()>=400},
   {id:'perf1',n:'Без помилок',d:'Пройдіть раунд без жодної помилки з першого разу',t:()=>S.perfect>=1},
   {id:'perf5',n:'Бездоганна п\'ятірка',d:'П\'ять раундів без помилок',t:()=>S.perfect>=5},
   {id:'combo10',n:'Серія з десяти',d:'Десять правильних відповідей поспіль',t:()=>S.maxCombo>=10},
@@ -1440,11 +1443,20 @@ const ACH_ALL=[
   {id:'ans100',n:'Сотня відповідей',d:'100 відповідей',t:()=>S.ans>=100},
   {id:'ans500',n:'П\'ятсот відповідей',d:'500 відповідей',t:()=>S.ans>=500},
   {id:'ans1500',n:'Півтори тисячі',d:'1500 відповідей',t:()=>S.ans>=1500},
+  {id:'ans3000',n:'Три тисячі відповідей',d:'3000 відповідей',t:()=>S.ans>=3000},
+  {id:'ans5000',n:'П\'ять тисяч відповідей',d:'5000 відповідей',t:()=>S.ans>=5000},
+  {id:'ans10000',n:'Десять тисяч відповідей',d:'10 000 відповідей',t:()=>S.ans>=10000},
   {id:'w20',n:'Двадцять слів',d:'Закріпіть 20 слів',t:()=>knownWords()>=20},
   {id:'w50',n:'П\'ятдесят слів',d:'Закріпіть 50 слів',t:()=>knownWords()>=50},
   {id:'w100',n:'Сто слів',d:'Закріпіть 100 слів',t:()=>knownWords()>=100},
+  {id:'w250',n:'Двісті п\'ятдесят слів',d:'Закріпіть 250 слів',t:()=>knownWords()>=250},
+  {id:'w500',n:'П\'ятсот слів',d:'Закріпіть 500 слів',t:()=>knownWords()>=500},
+  {id:'w1000',n:'Тисяча слів',d:'Закріпіть 1000 слів',t:()=>knownWords()>=1000},
+  {id:'w2500',n:'Дві з половиною тисячі',d:'Закріпіть 2500 слів',t:()=>knownWords()>=2500},
   {id:'ph15',n:'Говорю як на парах',d:'Закріпіть 15 фраз для занять',t:()=>knownPhr()>=15},
+  {id:'phall',n:'Усі фрази для занять',d:'Закріпіть усі фрази для занять',t:()=>PHR.length>0&&knownPhr()>=PHR.length},
   {id:'uk15',n:'По обидва боки Атлантики',d:'Закріпіть 15 пар UK ↔ US',t:()=>knownPairs()>=15},
+  {id:'ukall',n:'Британська й американська',d:'Закріпіть усі пари UK ↔ US',t:()=>PR.length>0&&knownPairs()>=PR.length},
   {id:'back10',n:'Повернув забуте',d:'Закріпіть 10 слів, які раніше забували',t:()=>backWords()>=10},
   {id:'iv25',n:'Двадцять п\'ять дієслів',d:'Закріпіть 25 неправильних дієслів',t:()=>knownV()>=25},
   {id:'iv60',n:'Шістдесят дієслів',d:'Закріпіть 60 неправильних дієслів',t:()=>knownV()>=60},
@@ -1467,6 +1479,7 @@ const ACH_ALL=[
   {id:'dl3',n:'Співрозмовник',d:'Отримайте щонайменше 2 зірки за 3 діалоги',t:()=>(TUN.talk||[]).filter(u=>stars(u)>=2).length>=3},
   {id:'dl15',n:'Мовець на всі випадки',d:'Пройдіть усі діалоги на 2 зірки',t:()=>(TUN.talk||[]).length>0&&TUN.talk.every(u=>stars(u)>=2)},
   {id:'rd3',n:'Уважний читач',d:'Отримайте щонайменше 2 зірки за 3 тексти для читання',t:()=>(TUN.read||[]).filter(u=>stars(u)>=2).length>=3},
+  {id:'rdall',n:'Читач на всі часи',d:'Пройдіть усі тексти для читання на 2 зірки',t:()=>(TUN.read||[]).length>0&&TUN.read.every(u=>stars(u)>=2)},
   {id:'my10',n:'Свій словник',d:'Додайте 10 власних слів',t:()=>MY().length>=10},
   {id:'diag',n:'Розвідка',d:'Пройдіть діагностику рівня',t:()=>S.diag>=1}
 ].concat(LV.map(l=>({id:'fin'+l.id,n:'Підсумок '+l.id,d:'Складіть підсумковий тест рівня '+l.id+' на 80%',t:()=>!!((S.fin||{})[l.id]||{}).pass}))).concat(LV.map(l=>({id:'lv'+l.id,n:'Рівень '+l.id+' пройдено',d:'Досягніть 80% на рівні '+l.id+' ('+l.name+')',t:()=>lvPct(l.id)>=80})));
@@ -1474,7 +1487,7 @@ const ACH=ACH_ALL.filter(a=>GEO?!GEN_ACH.has(a.id):!GEO_ACH.has(a.id));
 /* Значки ачівок: власний малюнок, число й колір рівня для кожної */
 const AGL={"flag":"<path d=\"M6 21V4M6 5h11l-2.5 4 2.5 4H6\"/>","book":"<path d=\"M4 5.5c2-1 5-1 8 .5 3-1.5 6-1.5 8-.5V19c-2-1-5-1-8 .5-3-1.5-6-1.5-8-.5z\"/><path d=\"M12 6v13.5\"/>","star":"<path d=\"M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z\"/>","target":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"1.4\"/>","shield":"<path d=\"M12 3l7 3v5.5c0 4.5-3 8-7 9.5-4-1.5-7-5-7-9.5V6z\"/><path d=\"M8.7 12l2.4 2.4 4.3-4.8\"/>","bolt":"<path d=\"M13 3L5.5 13.5H11L10 21l8-11h-5.5z\"/>","flame":"<path d=\"M12 3c1 3.5 5 5.5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 .3 1.5 1 2.2 2 2.5C10.5 8.5 11 5.5 12 3z\"/>","check":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8 12.3l3 3 5-6\"/>","cards":"<rect x=\"3.5\" y=\"8\" width=\"13\" height=\"10\" rx=\"2\"/><path d=\"M7.5 5.5h11a2 2 0 012 2V15\"/>","chat":"<path d=\"M4 5h16v11H9.5L5.5 20v-4H4z\"/>","swap":"<path d=\"M4 8h13l-3-3M20 16H7l3 3\"/>","undo":"<path d=\"M4 12a8 8 0 108-8\"/><path d=\"M4 4v5h5\"/>","loop":"<path d=\"M20 11a8 8 0 00-14-4M4 4v4h4M4 13a8 8 0 0014 4M20 20v-4h-4\"/>","clock":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3.5 2\"/>","phones":"<path d=\"M4 15v-3a8 8 0 0116 0v3\"/><rect x=\"3.5\" y=\"14\" width=\"4\" height=\"6\" rx=\"1.5\"/><rect x=\"16.5\" y=\"14\" width=\"4\" height=\"6\" rx=\"1.5\"/>","term":"<rect x=\"5\" y=\"3.5\" width=\"14\" height=\"17\" rx=\"2\"/><path d=\"M9 8h6M12 8v8\"/>","abc":"<rect x=\"3.5\" y=\"5\" width=\"17\" height=\"14\" rx=\"2\"/><path d=\"M7 15l2-6 2 6M7.8 13h2.4M14 9v6M14 9h2a1.5 1.5 0 010 3h-2\"/>","cap":"<path d=\"M2.5 9L12 4.5 21.5 9 12 13.5z\"/><path d=\"M6.5 11.5v4.5c0 1.5 2.5 3 5.5 3s5.5-1.5 5.5-3v-4.5M21.5 9v6\"/>","mic":"<rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M6 11a6 6 0 0012 0M12 17v4\"/>","pen":"<path d=\"M4 20l1-4L16 5l3 3L8 19z\"/><path d=\"M14 7l3 3\"/>","wave":"<path d=\"M4 10v4h4l5 4V6l-5 4z\"/><path d=\"M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11\"/>","dialog":"<path d=\"M3.5 4.5h11v7h-5l-3 3v-3h-3z\"/><path d=\"M17 9.5h3.5v7h-1.5v2.5l-3-2.5h-5.5v-2\"/>","page":"<path d=\"M6 3.5h9l3.5 3.5v13.5H6z\"/><path d=\"M9 11h6M9 14h6M9 17h4\"/>","plusbook":"<path d=\"M6 3.5h12v17H6z\"/><path d=\"M12 9v6M9 12h6\"/>","compass":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M15.5 8.5l-2 5-5 2 2-5z\"/>","clip":"<path d=\"M8 4.5h8v3H8z\"/><path d=\"M6 6h12v15H6z\"/><path d=\"M9 14l2 2 4-4\"/>","mount":"<path d=\"M2.5 20l6.5-11 4 6.5 3-4.5 5.5 9z\"/><path d=\"M9 9V4.5l4.5 1.5L9 7.5\"/>"};
 const ATC={"b": "#b8743a", "s": "#6f86a6", "g": "#d99a1a", "v": "#7a56d6", "p": "#3d5bf5"};
-const AIC={"first":["flag","","p"],"read5":["book","5","b"],"star1":["star","1","b"],"star10":["star","10","s"],"star30":["star","30","g"],"star60":["star","60","v"],"perf1":["target","","s"],"perf5":["shield","5","g"],"combo10":["bolt","10","g"],"st3":["flame","3","b"],"st7":["flame","7","s"],"st14":["flame","14","s"],"st30":["flame","30","g"],"st60":["flame","60","v"],"ans100":["check","100","b"],"ans500":["check","500","s"],"ans1500":["check","1500","g"],"w20":["cards","20","b"],"w50":["cards","50","s"],"w100":["cards","100","g"],"ph15":["chat","15","s"],"uk15":["swap","15","s"],"back10":["undo","10","s"],"iv25":["loop","25","b"],"iv60":["loop","60","s"],"iv100":["loop","100","g"],"iv150":["loop","150","v"],"tenses":["clock","","g"],"dn25":["phones","25","s"],"gl30":["term","30","s"],"gl100":["term","✓","g"],"gx30":["abc","30","s"],"gx100":["abc","✓","g"],"ac3":["cap","3","s"],"ac10":["cap","✓","g"],"ph3":["mic","3","s"],"ph11":["mic","✓","g"],"wr3":["pen","3","s"],"wr15":["pen","✓","g"],"pn3":["wave","3","s"],"pn15":["wave","✓","g"],"dl3":["dialog","3","s"],"dl15":["dialog","✓","g"],"rd3":["page","3","s"],"my10":["plusbook","10","b"],"diag":["compass","","p"],"finA1":["clip","A1","b"],"lvA1":["mount","A1","b"],"finA2":["clip","A2","b"],"lvA2":["mount","A2","b"],"finB1":["clip","B1","s"],"lvB1":["mount","B1","s"],"finB2":["clip","B2","s"],"lvB2":["mount","B2","s"],"finC1":["clip","C1","g"],"lvC1":["mount","C1","g"]};
+const AIC={"first":["flag","","p"],"read5":["book","5","b"],"star1":["star","1","b"],"star10":["star","10","s"],"star30":["star","30","g"],"star60":["star","60","v"],"star100":["star","100","v"],"star200":["star","200","v"],"star400":["star","400","p"],"perf1":["target","","s"],"perf5":["shield","5","g"],"combo10":["bolt","10","g"],"st3":["flame","3","b"],"st7":["flame","7","s"],"st14":["flame","14","s"],"st30":["flame","30","g"],"st60":["flame","60","v"],"ans100":["check","100","b"],"ans500":["check","500","s"],"ans1500":["check","1500","g"],"ans3000":["check","3000","v"],"ans5000":["check","5000","v"],"ans10000":["check","10000","p"],"w20":["cards","20","b"],"w50":["cards","50","s"],"w100":["cards","100","g"],"w250":["cards","250","g"],"w500":["cards","500","v"],"w1000":["cards","1000","v"],"w2500":["cards","2500","p"],"ph15":["chat","15","s"],"uk15":["swap","15","s"],"phall":["chat","✓","g"],"ukall":["swap","✓","g"],"back10":["undo","10","s"],"iv25":["loop","25","b"],"iv60":["loop","60","s"],"iv100":["loop","100","g"],"iv150":["loop","150","v"],"tenses":["clock","","g"],"dn25":["phones","25","s"],"gl30":["term","30","s"],"gl100":["term","✓","g"],"gx30":["abc","30","s"],"gx100":["abc","✓","g"],"ac3":["cap","3","s"],"ac10":["cap","✓","g"],"ph3":["mic","3","s"],"ph11":["mic","✓","g"],"wr3":["pen","3","s"],"wr15":["pen","✓","g"],"pn3":["wave","3","s"],"pn15":["wave","✓","g"],"dl3":["dialog","3","s"],"dl15":["dialog","✓","g"],"rd3":["page","3","s"],"rdall":["page","✓","g"],"my10":["plusbook","10","b"],"diag":["compass","","p"],"finA1":["clip","A1","b"],"lvA1":["mount","A1","b"],"finA2":["clip","A2","b"],"lvA2":["mount","A2","b"],"finB1":["clip","B1","s"],"lvB1":["mount","B1","s"],"finB2":["clip","B2","s"],"lvB2":["mount","B2","s"],"finC1":["clip","C1","g"],"lvC1":["mount","C1","g"]};
 function achIcon(id,on){
   const m=AIC[id]||['star','','p'];
   return `<i class="aico ${on?'t-'+m[2]:'t-off'}" aria-hidden="true"><svg viewBox="0 0 24 24">${AGL[m[0]]||''}</svg>${m[1]?`<em>${m[1]}</em>`:''}${on?'':'<u><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></u>'}</i>`;
@@ -1577,7 +1590,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.19.3';const APP_BUILD='11 грудня 2026';
+const APP_VERSION='3.20.0';const APP_BUILD='11 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:50};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||50);}
