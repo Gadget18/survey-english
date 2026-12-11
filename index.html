@@ -1577,7 +1577,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.19.1';const APP_BUILD='11 грудня 2026';
+const APP_VERSION='3.19.2';const APP_BUILD='11 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:50};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||50);}
@@ -2611,7 +2611,11 @@ const TYPO_NO=new Set('a1-alpha a1-plural a1-ps a1-psnq a1-pron a1-poss a2-spell
 const TYPO_FORMS=new Set('were was been being did does done doing has had having goes went gone saw seen took taken got gave given said made came knew known wrote written'.split(' '));
 function typoOK(q){
   if(q.verb||q.kind!=='type')return false;
-  if(q.gram){const u=UBY[q.item.unit];return !!u&&!u.track&&TYPO_LV.has(u.lv)&&!TYPO_NO.has(u.id);}
+  if(q.gram){
+    const u=UBY[q.item.unit],src=q.item.src||{},txt=String(src.q||src.s||q.sentence||'');
+    if(/\([A-Za-z' ]{2,}\)/.test(txt)&&!/\((?:a|an|the)\b/i.test(txt))return false;/* verb in brackets: the form is what is being tested, so a wrong form is never a typo */
+    return !!u&&!u.track&&TYPO_LV.has(u.lv)&&!TYPO_NO.has(u.id);
+  }
   const w=q.item;return !!w&&!w.dict&&!w.gloss&&TYPO_LV.has(w.lv);
 }
 function typoNear(v,t){
