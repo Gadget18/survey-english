@@ -1577,7 +1577,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.19.0';const APP_BUILD='11 грудня 2026';
+const APP_VERSION='3.19.1';const APP_BUILD='11 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:50};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||50);}
@@ -1874,10 +1874,21 @@ function lessonHTML(u){
 }
 
 /* ---------- question builders ---------- */
+const isSent=x=>{const t=String(x.en||'').trim();return t.split(/\s+/).length>=4||/[.?!]$/.test(t);};
+function sentOthers(w,key){
+  const L=w.en.trim().split(/\s+/).length;
+  const mine=pickOthers(w,3,key,MY().filter(x=>x.id!==w.id&&isSent(x)),wordConf);
+  if(mine.length>=3)return mine;
+  const dict=WORDS.filter(x=>x.ex&&x.exUa).map(x=>({id:x.id,en:x.ex.replace(/[\[\]]/g,''),ua:x.exUa}));
+  const near=dict.filter(x=>Math.abs(x.en.split(/\s+/).length-L)<=3);
+  const used=new Set(mine.map(key));
+  const more=pickOthers(w,3-mine.length,key,(near.length>=6?near:dict).filter(x=>!used.has(key(x))),wordConf);
+  return mine.concat(more);
+}
 function buildQuiz(w){
   const eu=Math.random()<.5;
   const key=x=>eu?x.ua:x.en;
-  const oth=pickOthers(w,3,key,w.my?WORDS:wordsOf(w.lv),wordConf);
+  const oth=(w.my&&isSent(w))?sentOthers(w,key):pickOthers(w,3,key,w.my?WORDS:wordsOf(w.lv),wordConf);
   const opts=shuffle([{t:key(w),ok:true}].concat(oth.map(x=>({t:key(x),ok:false}))));
   return {kind:'choice',tag:eu?'Що це означає?':'Як це англійською?',big:eu?w.en:w.ua,speak:eu?w.en:null,pos:w.pos,opts,item:w};
 }
