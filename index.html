@@ -1146,7 +1146,7 @@ let GOAL=50;const GOAL_MIN=12,GOAL_MAX=600;const clampGoal=v=>{v=Math.round(+v);
 
 /* ---------- state ---------- */
 const KEY='survey-english-v2';
-const fresh=()=>({dn:0,xp:0,streak:0,best:0,last:'',today:'',todayN:0,box:{},ans:0,ok:0,units:{},read:{},ach:{},perfect:0,maxCombo:0,goalDays:0,goalDay:'',diag:0,fin:{},cel:{},path:{},epoch:0,ut:{},wm:{},days:{},lap:{},sr:{},my:{},bp:{},tm:{}});
+const fresh=()=>({dn:0,xp:0,streak:0,best:0,last:'',today:'',todayN:0,box:{},ans:0,ok:0,units:{},read:{},ach:{},perfect:0,maxCombo:0,goalDays:0,goalDay:'',diag:0,pre:null,fin:{},cel:{},path:{},epoch:0,ut:{},wm:{},days:{},lap:{},sr:{},my:{},bp:{},tm:{}});
 let S=fresh();
 let R=null,view='home';
 const ui={confirm:false,q:'',wl:null,pm:25,sc:'real',pos:''};
@@ -1209,6 +1209,7 @@ function mergeS(a,b){
     const x=a.days[k]||[0,0],y=b.days[k]||[0,0];
     m.days[k]=[Math.max(x[0],y[0]),Math.max(x[1],y[1])];
   });
+  {const x=a.pre,y=b.pre;m.pre=(!x)?(y||null):(!y)?x:((x.t||0)>=(y.t||0)?x:y);}
   const la=a.last||'',lb=b.last||'',base=la>lb?a:lb>la?b:null;
   if(base){m.streak=base.streak;m.last=base.last;m.today=base.today;m.todayN=base.todayN;m.goalDay=base.goalDay||'';}
   else{m.streak=Math.max(a.streak,b.streak);m.last=la;m.today=a.today||b.today;m.todayN=Math.max(a.todayN,b.todayN);m.goalDay=(a.goalDay>b.goalDay?a.goalDay:b.goalDay)||'';}
@@ -1576,7 +1577,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.18.0';const APP_BUILD='11 грудня 2026';
+const APP_VERSION='3.19.0';const APP_BUILD='11 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:50};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||50);}
@@ -2247,6 +2248,56 @@ function startDiag(lvId,short){
   begin('diag',diagQs(lvId,short),{chain:true,short:!!short,intro:!!short,curLv:lvId,startLv:lvId,dres:{},lvres:{},lvk:null,hideTag:true,lvStart:0});
 }
 
+/* ---------- pre-course test and mini-course (temporary; planned removal after 17 Dec 2026) ---------- */
+const PRE_DEADLINE='2026-12-17';
+const preIds=()=>unitsOf('A1').filter(u=>!u.track&&u.id!=='a1-alpha').map(u=>u.id).concat(['a2-past','a2-irreg','a2-pastnq'].filter(id=>UBY[id]));
+function preQs(ids){
+  const qs=[];
+  ids.forEach(id=>{const u=UBY[id];if(!u)return;shuffle(u.items.slice()).slice(0,3).forEach(it=>{const q=mkGram(it);q.diagUnit=id;qs.push(q);});});
+  return shuffle(qs);
+}
+function startPre(ids){
+  ids=ids&&ids.length?ids:preIds();
+  begin('diag',preQs(ids),{chain:false,pre:true,preIds:ids,curLv:'A1',startLv:'A1',dres:{},lvres:{},lvk:null,hideTag:true,lvStart:0});
+}
+function preWeak(){
+  const r=(S.pre&&S.pre.res)||{};
+  return Object.keys(r).filter(id=>UBY[id]&&r[id].ok<r[id].n).sort((x,y)=>r[x].ok/r[x].n-r[y].ok/r[y].n).map(id=>({id,u:UBY[id],r:r[id],done:stars(UBY[id])>=2}));
+}
+const preOff=()=>new Date().getHours()>=20?1:0;
+function preDaysLeft(){
+  const end=new Date(PRE_DEADLINE+'T00:00:00'),t0=new Date();t0.setHours(0,0,0,0);
+  const n=Math.round((end-t0)/86400000)+1-preOff();
+  return Math.max(1,n);
+}
+const preOpen=()=>{const w=preWeak();return S.pre?w.filter(x=>!x.done).length:0;};
+function preCard(){
+  if(!S.pre)return `<section class="sec"><div class="missions"><button class="mission due" data-act="pre-start">${mico('flag')}<span class="mname">Тест перед курсом</span><span class="mdesc">База A1 і Past Simple: покаже теми, які варто підтягнути до курсу.</span><span class="mmeta">≈ 15–25 хв · є кнопка «Не знаю»</span></button></div></section>`;
+  const w=preWeak(),open=w.filter(x=>!x.done).length;
+  return `<section class="sec"><div class="missions"><button class="mission${open?' due':''}" data-act="pre-plan">${mico('target')}<span class="mname">Міні-курс перед курсом</span><span class="mdesc">${open?'Тем залишилось: '+open+' із '+w.length+'. План до 17 грудня.':'Усі слабкі теми закрито.'}</span><span class="mmeta">${open?'відкрити план':'можна перевірити ще раз'}</span></button></div></section>`;
+}
+function preView(){
+  view='pre';speechCancel();
+  if(!S.pre){startPre();return;}
+  const w=preWeak(),open=w.filter(x=>!x.done),done=w.length-open.length,left=preDaysLeft();
+  const per=Math.max(1,Math.ceil(open.length/left));
+  const off=preOff();
+  const dn=(k)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+off+k);const t=d.toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long'});return (off+k===0?'Сьогодні':off+k===1?'Завтра':t.charAt(0).toUpperCase()+t.slice(1));};
+  const row=x=>`<button class="urow l-${x.u.lv}" data-act="lesson" data-u="${x.id}"><span class="un"><b>${esc(x.u.t)}</b><span>${x.u.lv} · у тесті правильно ${x.r.ok} із ${x.r.n}</span></span><span class="ustat">${x.done?'<span class="gaptag ok">закрито</span>':starsHTML(stars(x.u))}</span></button>`;
+  let plan='';
+  if(open.length){
+    const days=[];for(let i=0;i<open.length;i+=per)days.push(open.slice(i,i+per));
+    plan=days.map((g,i)=>`<section class="sec"><h2>${dn(Math.min(i,left-1))}</h2><div class="ulist">${g.map(row).join('')}</div></section>`).join('');
+  }
+  app.innerHTML=`<div class="wrap"><div class="top"><button class="ghost" data-act="home">← Меню</button></div>
+    <header class="hero"><div class="eyebrow">Міні-курс</div><div class="score">${done} із ${w.length}</div>
+      <p class="lead">${w.length?(open.length?`Слабких тем закрито: ${done} із ${w.length}. Часу до 17 грудня: ${left} ${pl(left,'день','дні','днів')}, по ${per} ${pl(per,'тема','теми','тем')} на день. Тема закрита, коли ви отримали 2 зірки за тренування.`:'Усі слабкі теми закрито. Перевірте себе ще раз, щоб переконатися.'):'У тесті не було помилок: база A1 міцна.'}</p>
+      <div class="meter"><i style="width:${w.length?Math.round(100*done/w.length):100}%"></i></div></header>
+    ${plan}
+    <div class="links">${open.length?'<button class="btn primary" data-act="pre-retest">Перевірити слабкі теми ще раз</button>':''}<button class="btn${open.length?'':' primary'}" data-act="pre-start">Пройти тест заново</button><button class="btn" data-act="home">Меню</button></div></div>`;
+  window.scrollTo(0,0);
+}
+
 const FIN_N=30,FIN_PASS=80;
 function finalQs(lv){
   const per=unitsOf(lv).map(u=>shuffle(u.items.slice())),g=[],want=Math.min(22,per.reduce((a,x)=>a+x.length,0));
@@ -2385,8 +2436,9 @@ function renderQ(){
   app.innerHTML=`<div class="wrap qpg ${modeOf(q)}">
     <div class="top"><button class="ghost" data-act="home" aria-label="Вийти в меню">← Меню</button>
       <div class="bar" id="segs">${segs()}</div><div class="combo${R.combo>=3?' hot':''}" id="combo">${comboTxt()}</div>${sndBtn()}<button class="flag" data-act="rep" aria-label="Повідомити про помилку або залишити відгук" title="Повідомити про помилку">⚑</button></div>
-    <section class="q${lvOfTag(q)&&!modeOf(q)?' l-'+lvOfTag(q):''}"><div class="tag">${lvPlate(q)}${esc(R.hideTag&&q.gram?(R.key==='diag'?(R.intro?'Вступний тест на перевірку рівня англійської · ':'Тест рівня · ')+R.curLv+' · питання '+dpos().k+' з '+dpos().m:R.key==='final'?'Підсумковий тест · '+R.finLv+' · питання '+(R.i+1)+' з '+R.n:'Швидке повторення'):(lvOfTag(q)?String(q.tag).replace(/^[A-C][12]\s*·\s*/,''):q.tag))}${retry?' · повторення':''}</div>${body}</section>
-    ${R.key==='diag'?`<p class="note dnote">Залишилось питань на рівні ${R.curLv}: ${Math.max(0,dpos().m-dpos().k)}. Якщо правильних відповідей не менше 70%, тест перейде на наступний рівень, інакше завершиться.${R.short?' Цей тест займе не більше 20–25 хвилин, а зазвичай менше. Якщо не впевнені, натисніть «Не знаю»: так результат буде чесним.':' Якщо не впевнені, натисніть «Не знаю»: так результат буде чесним.'}</p>`:''}
+    <section class="q${lvOfTag(q)&&!modeOf(q)?' l-'+lvOfTag(q):''}"><div class="tag">${lvPlate(q)}${esc(R.hideTag&&q.gram?(R.key==='diag'?(R.pre?'Перед курсом':(R.intro?'Вступний тест на перевірку рівня англійської · ':'Тест рівня · ')+R.curLv)+' · питання '+dpos().k+' з '+dpos().m:R.key==='final'?'Підсумковий тест · '+R.finLv+' · питання '+(R.i+1)+' з '+R.n:'Швидке повторення'):(lvOfTag(q)?String(q.tag).replace(/^[A-C][12]\s*·\s*/,''):q.tag))}${retry?' · повторення':''}</div>${body}</section>
+    ${R.key==='diag'&&R.pre?`<p class="note dnote">Залишилось питань: ${Math.max(0,dpos().m-dpos().k)}. Якщо не впевнені, натисніть «Не знаю»: так список тем для міні-курсу буде точнішим.</p>`:''}
+    ${R.key==='diag'&&!R.pre?`<p class="note dnote">Залишилось питань на рівні ${R.curLv}: ${Math.max(0,dpos().m-dpos().k)}. Якщо правильних відповідей не менше 70%, тест перейде на наступний рівень, інакше завершиться.${R.short?' Цей тест займе не більше 20–25 хвилин, а зазвичай менше. Якщо не впевнені, натисніть «Не знаю»: так результат буде чесним.':' Якщо не впевнені, натисніть «Не знаю»: так результат буде чесним.'}</p>`:''}
     ${R.key==='diag'?'<div class="row idkrow"><button class="btn block" id="idk" data-act="idk">Не знаю / не впевнений</button></div>':''}
     <div id="fb" aria-live="polite"></div>
     <p class="qfoot">Сьогодні: ${Math.min(todayCount(),GOAL)} з ${GOAL} завдань${streakNow()>0?' · серія '+streakNow()+' '+pl(streakNow(),'день','дні','днів'):''}</p></div>`;
@@ -2847,7 +2899,7 @@ function closeRound(){
     rec.n++;if(R.stars>rec.s)rec.s=R.stars;if(rec.s>=2)rec.gap=false;
   }
   if(k==='diag'){
-    S.diag++;
+    if(!R.pre)S.diag++;
     R.gaps=[];R.tested=[];
     Object.keys(R.dres).forEach(uid=>{
       const r=R.dres[uid],rec=S.units[uid]||(S.units[uid]={s:0,n:0});
@@ -2858,6 +2910,7 @@ function closeRound(){
     let place=null;
     LV.forEach(l=>{const r=R.lvres[l.id];if(r&&r.ok/r.n>=0.7)place=l;else if(r&&place===null)place=null;});
     R.place=place;
+    if(R.pre){const pv=S.pre||{};S.pre={t:Date.now(),first:pv.first||dkey(),n:(pv.n||0)+1,res:Object.assign({},pv.res||{},JSON.parse(JSON.stringify(R.dres)))};}
   }
   if(k==='final'){
     const pct=Math.round(100*R.first/R.n),rec=(S.fin=S.fin||{})[R.finLv]||(S.fin[R.finLv]={best:0,n:0,pass:false});
@@ -2879,7 +2932,14 @@ function summary(){
   const k=R.key,learn=k==='learn';
   typeof track==='function'&&track(k==='diag'?'level_test_done':'round_end',{round:k,intro:R.intro?1:0,place:R.place?R.place.id:'',n:R.n||0,acc:R.res?Math.round(100*R.res.filter(x=>x==='ok'||x==='typo').length/Math.max(1,R.n)):-1,xp:R.xp||0,combo:R.maxCombo||0,level:LV[curLevel()].id});
   let head='',sub='',extra='';
-  if(k==='diag'){
+  if(k==='diag'&&R.pre){
+    const ids=Object.keys(R.dres).sort((x,y)=>R.dres[x].ok/R.dres[x].n-R.dres[y].ok/R.dres[y].n);
+    const tot=ids.reduce((a,id)=>a+R.dres[id].n,0),good=ids.reduce((a,id)=>a+R.dres[id].ok,0);
+    const weak=ids.filter(id=>R.dres[id].ok<R.dres[id].n);
+    head=`${good} із ${tot}`;
+    sub=weak.length?`Тем із помилками: ${weak.length} із ${ids.length}. Вони вже в міні-курсі: його план розкладено до 17 грудня.`:'Помилок не знайдено: базу A1 ви тримаєте. Міні-курс не потрібен.';
+    extra=`<section class="sec"><h2>Теми за результатом</h2><div class="ulist">${ids.map(uid=>{const u=UBY[uid],r=R.dres[uid],bad=r.ok<r.n;return `<button class="urow l-${u.lv}" data-act="lesson" data-u="${uid}"><span class="un"><b>${esc(u.t)}</b><span>${u.lv} · правильно ${r.ok} із ${r.n}</span></span><span class="ustat">${bad?'<span class="gaptag">повторити</span>':'<span class="gaptag ok">добре</span>'}</span></button>`;}).join('')}</div></section>`;
+  }else if(k==='diag'){
     const lvs=Object.keys(R.lvres);
     const lines=lvs.map(id=>{const r=R.lvres[id];return `<li><span>${id} · ${esc(LVBY[id].name)}</span><span>${r.ok} із ${r.n}</span></li>`;}).join('');
     head=R.place?`Ви тримаєте рівень ${R.place.id}`:'Почніть з рівня A1';
@@ -2924,7 +2984,7 @@ function summary(){
   const again=k==='diag'?'':`<button class="btn ${(pathOk||(nxu&&R.stars>=2))?'':'primary'}" data-act="again">${k==='unit'?'Ще раз цю тему':'Ще раунд'}</button>`;
   const nextBtns=pathBtn+((trk||!pathOk)?goNext:'');
   const dl=R.place?R.place.id:'A1';
-  const setl=k==='diag'?`<button class="btn primary" data-act="setlv" data-l="${dl}">Займатися на рівні ${dl}</button>`:'';
+  const setl=(k==='diag'&&R.pre)?'<button class="btn primary" data-act="pre-plan">Відкрити міні-курс</button>':k==='diag'?`<button class="btn primary" data-act="setlv" data-l="${dl}">Займатися на рівні ${dl}</button>`:'';
   const rev=(k!=='diag'&&R.missed.length)?`<button class="btn" data-act="again-missed">Повторити помилки</button>`:'';
   app.innerHTML=`<div class="wrap">
     <section class="hero"><div class="eyebrow">${k==='diag'?'Діагностика завершена':k==='final'?'Підсумковий тест · '+R.finLv:'Раунд завершено'}</div>${k==='final'&&R.passed?'<svg class="planted" viewBox="0 0 130 84" aria-hidden="true"><path class="mt" d="M8 78L52 24l16 20 14-12 40 46Z"/><path class="pole" d="M92 32V6"/><path class="flg" d="M92 6l24 6-24 6Z"/></svg>':''}
@@ -3285,6 +3345,7 @@ function home(){
         ${nd?`<button class="qa due" data-act="mode" data-m="due">${mico('due')}<b>Повторити слова</b><small>${nd?nd+' '+pl(nd,'слово','слова','слів')+' на сьогодні':'усе повторено на сьогодні'}</small><i class="qbadge" aria-hidden="true">${nd>99?'99+':nd}</i></button>`:''}
       </div>
     </section>
+    ${preCard()}
     <section class="sec lvsec">
       <div class="lvbox"><h2 class="sh">Рівні</h2><div class="lvstrip" role="group" aria-label="Рівні A1–C1">${strip}</div>
         <div class="lvnow"><div class="lvnow-h"><b>${esc(cur.id)} · ${esc(cur.name)}</b><span class="mute">${esc(cur.ua)}</span></div>
@@ -4216,6 +4277,9 @@ function zoomClose(){
     case 'mode':startRound(b.dataset.m,{level:b.dataset.l});break;
     case 'diag':startRound('diag',{level:b.dataset.l,short:b.dataset.s==='1'});break;
     case 'final':startRound('final',{level:b.dataset.l});break;
+    case 'pre-start':startPre();break;
+    case 'pre-plan':preView();break;
+    case 'pre-retest':startPre(preWeak().filter(x=>!x.done).map(x=>x.id));break;
     case 'lvopen':{ui.lvOpen=!ui.lvOpen;if(view==='set')settingsView();else home();break;}
     case 'setlv':{
       if(b.dataset.l==='auto')SET.lv='';else SET.lv=b.dataset.l;
