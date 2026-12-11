@@ -1386,7 +1386,7 @@ const todayCount=()=>S.today===dkey()?S.todayN:0;
 
 /* ---------- progress ---------- */
 const stars=u=>(S.units[u.id]&&S.units[u.id].s)||0;
-const totalStars=()=>UNITS.reduce((a,u)=>a+stars(u),0);
+const totalStars=()=>Object.values(UBY).reduce((a,u)=>a+stars(u),0);/* same total as the profile: grammar, reading, dialogues, writing, pronunciation */
 function gPct(lv){const us=unitsOf(lv);return us.length?100*us.reduce((a,u)=>a+stars(u)/3,0)/us.length:0;}
 function vPct(lv){const ws=wordsOf(lv);return ws.length?100*ws.reduce((a,w)=>a+Math.min(S.box[w.id]||0,3)/3,0)/ws.length:0;}
 const lvPct=lv=>Math.round(0.7*gPct(lv)+0.3*vPct(lv));
@@ -1577,7 +1577,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.19.2';const APP_BUILD='11 грудня 2026';
+const APP_VERSION='3.19.3';const APP_BUILD='11 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:50};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||50);}
