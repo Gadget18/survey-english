@@ -1590,7 +1590,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.20.0';const APP_BUILD='11 грудня 2026';
+const APP_VERSION='3.20.1';const APP_BUILD='12 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:50};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||50);}
@@ -1628,19 +1628,26 @@ window.addEventListener('focus',()=>{try{if(AC&&AC.state!=='running'&&AC.state!=
 function snd(name,again){
   if(SET.nosnd)return;
   try{
+    /* after a phone call iOS leaves the engine "interrupted" and its resume() promise may never settle: build a fresh one right here, inside the tap */
+    if(AC&&(AC.state==='interrupted'||AC.state==='closed'))sndKill();
     const a=sndInit();if(!a||!SND[name])return;
     const play=()=>{MG.gain.value=sndVol()*.55;const t=a.currentTime+.01;SND[name].forEach(n=>sndTone(n[0],t+n[1],n[2],n[3],n[4],n[5]));};
     if(a.state==='running'){play();return;}
+    let done=false;
+    const fin=()=>{if(done)return;done=true;if(a!==AC)return;if(a.state==='running')play();else if(!again){sndKill();snd(name,true);}};
     const p=a.resume&&a.resume();
-    Promise.resolve(p).then(()=>{if(a.state==='running')play();else if(!again){sndKill();snd(name,true);}}).catch(()=>{if(!again){sndKill();snd(name,true);}});
+    Promise.resolve(p).then(fin).catch(fin);
+    setTimeout(fin,350);
   }catch(e){}
 }
 function sndUnlock(){
   if(SET.nosnd)return;
+  if(AC&&(AC.state==='interrupted'||AC.state==='closed'))sndKill();
   const a=sndInit();if(!a)return;
   if(a.state==='running')return;
   const go=()=>{try{const s=a.createBufferSource();s.buffer=a.createBuffer(1,1,22050);s.connect(a.destination);s.start(0);}catch(e){}};
   try{Promise.resolve(a.resume()).then(go).catch(()=>{sndKill();});}catch(e){sndKill();}
+  setTimeout(()=>{try{if(a===AC&&a.state!=='running'&&a.state!=='suspended')sndKill();}catch(e){}},400);
 }
 document.addEventListener('pointerdown',sndUnlock,{capture:true,passive:true});
 const sndBtn=()=>`<button class="ghost sndb" data-act="sndt" aria-pressed="${!SET.nosnd}" aria-label="${SET.nosnd?'Увімкнути звуки':'Вимкнути звуки'}">${SET.nosnd?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M15.5 9a4 4 0 010 6M18 6.5a8 8 0 010 11"/></svg>'}</button>`;
