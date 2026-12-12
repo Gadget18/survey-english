@@ -1590,7 +1590,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.20.2';const APP_BUILD='12 грудня 2026';
+const APP_VERSION='3.20.3';const APP_BUILD='12 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:50};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||50);}
@@ -2609,7 +2609,7 @@ function submitAnswer(){
   const near=!ok&&targets.some(a=>lev(v,norm(a))<=1);
   q.slip=!!typoT;
   fillBlank(inp.value,ok?(typoT?'typo':'ok'):'no');
-  finish(ok,q,typoT?'Зараховано, але з одруківкою. Ви написали «'+inp.value.trim()+'», правильно: «'+typoT+'».':near?'Майже: одна літера не така.':'');
+  finish(ok,q,typoT?'Зараховано, але з одруківкою. Ви написали «'+inp.value.trim()+'», правильно: «'+typoT+'».'+(q.item&&!q.item.dict&&!q.picHint?' Слово повернеться в повторення раніше.':''):near?'Майже: одна літера не така.':'');
 }
 /* a missing or wrong comma/full stop does not fail the answer, but it is shown as a slip (yellow note) */
 const pnorm=t=>String(t).toLowerCase().replace(/[’‘ʼ]/g,"'").replace(/\s+([.,!?;:])/g,'$1').replace(/[^a-z' .,!?;:\-]/g,' ').replace(/\s+/g,' ').trim().replace(/[.!?]+$/,m=>m[0]);
@@ -2704,7 +2704,15 @@ function finish(ok,q,extra){
     S.maxCombo=Math.max(S.maxCombo,R.combo);
     if(R.i<R.n&&!q.picHint)R.first++;
     gain=(q.kind==='choice'?(q.picHint?5:10):(q.hinted?9:15))+Math.min(R.combo-1,5)*2;
-    if(q.item.dict)S.dn=(S.dn||0)+1;else if(!q.picHint){S.box[id]=Math.min(4,(S.box[id]||0)+1);sched(id,S.box[id]);}
+    if(q.item.dict)S.dn=(S.dn||0)+1;
+    else if(!q.picHint){
+      if(q.slipRetry){/* the extra try after a typo only reinforces: the lowered box stays */}
+      else if(q.slip){
+        /* credited with a typo: the item does not move up, it steps one box back so it returns sooner, and is asked once more in this round */
+        S.box[id]=Math.max(0,(S.box[id]||0)-1);sched(id,S.box[id]);
+        if(R.key!=='diag'&&R.key!=='final'&&!R.retried.has(id)){R.retried.add(id);const nq=q.rebuild();nq.retry=true;nq.slipRetry=true;R.qs.splice(Math.min(R.i+3,R.qs.length),0,nq);}
+      }else{S.box[id]=Math.min(4,(S.box[id]||0)+1);sched(id,S.box[id]);}
+    }
   }else{
     if(!q.item.dict){if((S.box[id]||0)>=1)S.lap[id]=lapses(id)+1;S.box[id]=0;sched(id,0);}
     R.combo=0;
