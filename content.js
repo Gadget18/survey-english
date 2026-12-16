@@ -3164,7 +3164,7 @@ WORDS.push(
 ["nurse", "медсестра", "n", "A1", "The [nurse] helps the doctor.", "Медсестра допомагає лікареві."],
 ["police", "поліція", "n", "A1", "Call the [police] if you see a fire.", "Телефонуйте в поліцію, якщо побачите пожежу."],
 ["bad", "поганий", "adj", "A1", "The weather is [bad] today.", "Сьогодні погана погода."],
-["hard", "твердий; важкий", "adj", "A1", "The ground is [hard].", "Земля тверда."],
+["hard", "твердий; важкий", "adj", "A1", "The bed is too [hard]. I want a soft one.", "Ліжко надто тверде. Я хочу м'яке."],
 ["light", "легкий; світлий", "adj", "A1", "My bag is [light].", "Моя сумка легка."],
 ["cool", "прохолодний", "adj", "A1", "The water is [cool].", "Вода прохолодна."],
 ["warm", "теплий", "adj", "A1", "The room is [warm].", "У кімнаті тепло."],
