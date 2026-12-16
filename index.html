@@ -1374,7 +1374,7 @@ const pad2=n=>String(n).padStart(2,'0');
 const dkey=d=>{d=d||new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());};
 const yesterday=()=>{const d=new Date();d.setDate(d.getDate()-1);return dkey(d);};
 /* skip-a-day: every 10 days in a row earns one "skip"; a missed day uses it and the streak goes on */
-const FRZ_EVERY=10,FRZ_MAX=3;
+const FRZ_EVERY=10,FRZ_MAX=10;
 const dnum=k=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(k||'');return m?Math.round(Date.UTC(+m[1],+m[2]-1,+m[3])/864e5):null;};
 /* whole days missed since the last goal day (0 = played today or yesterday) */
 function missedDays(){const a=dnum(S.last),b=dnum(dkey());return(a==null||b==null)?0:Math.max(0,b-a-1);}
@@ -1619,7 +1619,7 @@ const starsHTML=n=>`<span class="stars" role="img" aria-label="${n} з 3 зір�
 /* ---------- speech: Claude voices (tts capability) or device voices ---------- */
 const devOK=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
 let T=null,ttsDenied=false;
-const APP_VERSION='3.21.0';const APP_BUILD='16 грудня 2026';
+const APP_VERSION='3.21.1';const APP_BUILD='16 грудня 2026';
 const SKEY='survey-english-set';
 let SET={eng:'claude',cv:'buttery',dv:'',rate:1,tr:false,lv:'',welcomed:false,goal:50};
 function loadSet(){try{const r=localStorage.getItem(SKEY);if(r)SET=Object.assign(SET,JSON.parse(r));}catch(e){}if(typeof SET.geo!=='boolean'){SET.geo=GEO;try{localStorage.setItem(SKEY,JSON.stringify(SET));}catch(e){}}GOAL=clampGoal(SET.goal||50);}
@@ -3639,7 +3639,7 @@ function achView(){
   app.innerHTML=`<div class="wrap">
     ${progTabs('ach')}
     <header class="hero"><div class="eyebrow">Ачівки</div><h2 class="t">${on.length} з ${ACH.length}</h2>
-      <p class="lead">Серія днів зараз: ${streakNow()}. Серія росте, коли ви виконуєте денну норму завдань (її можна змінити в налаштуваннях). Так відкриються й ачівки за серії. За кожні 10 днів поспіль ви отримуєте один пропуск: якщо пропустите день, серія не скинеться (запас до 3). Пропусків у запасі: ${S.frz||0}.</p></header>
+      <p class="lead">Серія днів зараз: ${streakNow()}. Серія росте, коли ви виконуєте денну норму завдань (її можна змінити в налаштуваннях). Так відкриються й ачівки за серії. За кожні 10 днів поспіль ви отримуєте один пропуск: якщо пропустите день, серія не скинеться (запас до 10). Пропусків у запасі: ${S.frz||0}.</p></header>
     <section class="sec"><h2>Попереду</h2><div class="achgrid">${off.map(a=>card(a,false)).join('')}</div></section>
     <section class="sec"><h2>Отримані</h2><div class="achgrid">${on.length?on.map(a=>card(a,true)).join(''):'<p class="note">Поки жодної. Перша чекає після першої правильної відповіді.</p>'}</div></section></div>`;
   window.scrollTo(0,0);
